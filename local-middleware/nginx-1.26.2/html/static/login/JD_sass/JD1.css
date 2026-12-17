@@ -11,10 +11,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   color: #333;
-  background: #f5f5f5;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  background: #fff;
 }
 
 a {
@@ -24,13 +21,14 @@ a:hover {
   color: #e1251b;
 }
 
-/* 顶部 Header（全宽白底，内容区居中对齐 1100px） */
+/* 顶部 Header */
 header {
   width: 100%;
+  max-width: 1100px;
   height: 82px;
+  margin: 0 auto;
+  padding: 0 20px;
   background: #fff;
-  border-bottom: 1px solid #eee;
-  padding: 0 max(24px, calc((100% - 1100px) / 2));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -96,33 +94,50 @@ header .top-1 img {
   color: #333;
 }
 
-/* 主体居中登录区 */
+/* 主体红色横幅区：保留背景大图，登录卡片居中悬浮展示 */
 .top-3 {
   width: 100%;
-  flex: 1;
-  background: #f5f5f5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 16px;
+  background: #e93854;
 }
 .top-3 .top-3-inner {
   width: 100%;
   max-width: 1100px;
+  height: 500px;
   margin: 0 auto;
+  padding: 0 20px;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+.top-3 .img_1 {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: none;
+  z-index: 1;
+}
+.top-3 .img_1 img {
+  height: 500px;
+  width: auto;
+  max-width: none;
+  object-fit: cover;
+  display: block;
 }
 
-/* 登录卡片 */
+/* 登录卡片（屏幕正中悬浮） */
 .top-3 #sign {
-  width: 396px;
-  min-height: 410px;
+  position: relative;
+  z-index: 2;
+  width: 380px;
+  min-height: 400px;
   background: #fff;
-  border: 1px solid #eaeaea;
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 4px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
   overflow: hidden;
   flex-shrink: 0;
   display: flex;
