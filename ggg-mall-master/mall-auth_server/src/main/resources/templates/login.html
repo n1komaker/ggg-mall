@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" type="text/css" href="/static/login/JD_sass/JD1.css" />
+		<script src="/static/login/JD_js/jquery-3.1.1.min.js" type="text/javascript" charset="utf-8"></script>
+		<title>ggg商城 - 欢迎登录</title>
+	</head>
+	<body>
+		<!--顶部logo-->
+		<header>
+			<div class="header-left">
+				<a href="http://mall.ggg.com/"><img src="/static/login/JD_img/logo-ggg.png" alt="ggg商城" /></a>
+				<p>欢迎登录</p>
+			</div>
+			<div class="top-1">
+				<img src="/static/login/JD_img/4de5019d2404d347897dee637895d02b_06.png" /><span>登录页面，改进建议</span>
+			</div>
+		</header>
+
+		<div class="top-2">
+			<div class="top-2a">
+				<img src="/static/login/JD_img/4de5019d2404d347897dee637895d02b_11.png" />
+				<p>依据《网络安全法》，为保障您的账户安全和正常使用，请尽快完成手机号验证！新版《<span>ggg商城隐私政策</span>》已上线，将更有利于保护您的个人隐私。</p>
+			</div>
+		</div>
+
+		<!--主体横幅与登录框-->
+		<div class="top-3">
+			<div class="top-3-inner">
+				<div class="img_1">
+					<img src="/static/login/JD_img/5731485aN1134b4f0.png" alt="ggg商城" />
+				</div>
+				<div id="sign">
+					<div class="si_top">
+						<p><span>ggg商城不会以任何理由要求您转账汇款，谨防诈骗。</span></p>
+					</div>
+					<div class="si_cen">
+						<h2 class="act btn1">账户登录</h2>
+						<h2 class="btn1">扫码登录</h2>
+					</div>
+
+					<!-- 账户登录（默认激活） -->
+					<div class="si_bom1 tab" style="display: block;">
+						<div class="error" id="clientError">请输入账户名和密码</div>
+						<div class="tips" th:if="${session.errors != null}" th:text="${session.errors}"></div>
+						<div class="tips" th:if="${session.msg != null}" th:text="${session.msg}"></div>
+						<form id="loginForm" action="/login" method="post">
+							<ul>
+								<li class="input-row">
+									<img src="/static/login/JD_img/user_03.png" class="err_img1" />
+									<input name="userName" type="text" placeholder="用户名 / 已验证手机" class="user" autocomplete="username" />
+								</li>
+								<li class="input-row">
+									<img src="/static/login/JD_img/user_06.png" class="err_img2" />
+									<input name="password" type="password" placeholder="密码" class="password" autocomplete="current-password" />
+								</li>
+								<li class="bri">
+									<span class="demo-hint">测试账号：demo001 / 123456</span>
+									<a href="http://auth.ggg.com/reg.html">忘记密码？</a>
+								</li>
+								<li class="ent">
+									<button class="btn2" type="submit">登录</button>
+								</li>
+							</ul>
+						</form>
+					</div>
+
+					<!-- 扫码登录 -->
+					<div class="si_bom tab">
+						<img src="/static/login/JD_img/show.png" class="bom_1" />
+						<img src="/static/login/JD_img/phone-orange.png" class="bom_2" />
+						<h6>打开 <span class="red">手机ggg商城</span> 扫描二维码</h6>
+						<p>
+							<span><img src="/static/login/JD_img/4de5019d2404d347897dee637895d02b_15.png" />免输入</span>
+							<span><img src="/static/login/JD_img/4de5019d2404d347897dee637895d02b_17.png" />更快</span>
+							<span><img src="/static/login/JD_img/4de5019d2404d347897dee637895d02b_19.png" />更安全</span>
+						</p>
+					</div>
+
+					<div class="si_out">
+						<ul>
+							<li>
+								<a href="https://api.weibo.com/oauth2/authorize?client_id=4134519082&response_type=code&redirect_uri=http://auth.ggg.com/oauth2/weibo/success">
+									<img src="/static/login/JD_img/weibo.png" alt="微博登录" />
+								</a>
+							</li>
+							<li class="f4">|</li>
+							<li>
+								<a href="javascript:alert('微信登录需配置开放平台密钥，请使用账户登录')">
+									<img src="/static/login/JD_img/weixin.png" alt="微信" />
+									<span>微信</span>
+								</a>
+							</li>
+						</ul>
+						<h5 class="rig">
+							<img src="/static/login/JD_img/4de5019d2404d347897dee637895d02b_25.png" />
+							<a href="http://auth.ggg.com/reg.html">立即注册</a>
+						</h5>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!--底部-->
+		<footer>
+			<ul>
+				<li><a href="http://mall.ggg.com/">商城首页</a></li>
+				<li class="little">|</li>
+				<li><a href="http://search.ggg.com/list.html">全部商品</a></li>
+				<li class="little">|</li>
+				<li><a href="http://auth.ggg.com/reg.html">免费注册</a></li>
+				<li class="little">|</li>
+				<li><a href="http://order.ggg.com/list.html">我的订单</a></li>
+				<li class="little">|</li>
+				<li><a href="http://cart.ggg.com/cart_list">购物车</a></li>
+			</ul>
+			<span>Copyright &copy; 2026 ggg商城 ggg.com 版权所有</span>
+		</footer>
+	</body>
+	<script type="text/javascript">
+		var tabs = document.getElementsByClassName('tab');
+		var btns = document.getElementsByClassName('btn1');
+		for (var i = 0; i < btns.length; i++) {
+			(function (idx) {
+				btns[idx].onclick = function () {
+					for (var j = 0; j < btns.length; j++) {
+						btns[j].className = 'btn1';
+						tabs[j].style.display = 'none';
+					}
+					btns[idx].className = 'act btn1';
+					tabs[idx].style.display = 'block';
+				};
+			})(i);
+		}
+
+		var form = document.getElementById('loginForm');
+		var user = document.getElementsByClassName('user')[0];
+		var pass = document.getElementsByClassName('password')[0];
+		var err = document.getElementById('clientError');
+
+		form.onsubmit = function (e) {
+			var uEmpty = !user.value.trim();
+			var pEmpty = !pass.value.trim();
+			user.parentNode.className = uEmpty ? 'input-row input-err' : 'input-row';
+			pass.parentNode.className = pEmpty ? 'input-row input-err' : 'input-row';
+			if (uEmpty || pEmpty) {
+				err.style.display = 'block';
+				e.preventDefault();
+				return false;
+			}
+			err.style.display = 'none';
+			return true;
+		};
+	</script>
+</html>

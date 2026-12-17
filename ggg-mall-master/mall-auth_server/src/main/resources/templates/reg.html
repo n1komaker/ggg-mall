@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+	<head>
+		<meta charset="utf-8" />
+		<title>ggg商城 - 欢迎注册</title>
+		<link rel="stylesheet" type="text/css" href="/static/reg/css/index.css" />
+		<script src="/static/reg/libs/jquery-1.12.4.min.js" type="text/javascript" charset="utf-8"></script>
+	</head>
+	<body>
+		<!-- 顶部 Header -->
+		<div class="reg-header-wrap">
+			<header>
+				<div class="header-left">
+					<a href="http://mall.ggg.com/"><img src="/static/login/JD_img/logo-ggg.png" alt="ggg商城" /></a>
+					<div class="desc">欢迎注册</div>
+				</div>
+				<div class="dfg">
+					<span>已有账号？</span>
+					<a href="http://auth.ggg.com/login.html">请登录 &gt;</a>
+				</div>
+			</header>
+		</div>
+
+		<!-- 主体注册区 -->
+		<main class="reg-main">
+			<form id="regForm" action="/sms/register" method="post" class="reg-form">
+				<div class="global-error" th:text="${error!=null?(#maps.containsKey(error,'msg')?error.msg:''):''}"></div>
+
+				<div class="register-box">
+					<div class="field-row">
+						<span class="field-label">用 户 名</span>
+						<input id="userName" name="userName" maxlength="15" type="text" placeholder="3~15位字母、数字或下划线" autocomplete="username" />
+					</div>
+					<div class="tips" id="tipUserName" th:text="${error!=null?(#maps.containsKey(error,'userName')?error.userName:''):''}"></div>
+				</div>
+
+				<div class="register-box">
+					<div class="field-row">
+						<span class="field-label">设 置 密 码</span>
+						<input id="password" name="password" maxlength="15" type="password" placeholder="3~15位字符组合" autocomplete="new-password" />
+					</div>
+					<div class="tips" id="tipPassword" th:text="${error!=null?(#maps.containsKey(error,'password')?error.password:''):''}"></div>
+				</div>
+
+				<div class="register-box">
+					<div class="field-row">
+						<span class="field-label">确 认 密 码</span>
+						<input id="confirmPassword" maxlength="15" type="password" placeholder="请再次输入密码" autocomplete="new-password" />
+					</div>
+					<div class="tips" id="tipConfirm"></div>
+				</div>
+
+				<div class="register-box">
+					<div class="field-row">
+						<span class="field-label">中国 +86</span>
+						<input name="phone" class="phone" id="phoneNum" maxlength="11" type="text" placeholder="请输入11位手机号" />
+					</div>
+					<div class="tips" id="tipPhone" th:text="${error!=null?(#maps.containsKey(error,'phone')?error.phone:''):''}"></div>
+				</div>
+
+				<div class="register-box">
+					<div class="field-row">
+						<span class="field-label">短信验证码</span>
+						<input id="codeInput" name="code" maxlength="10" type="text" placeholder="请输入验证码" class="caa" />
+						<a href="javascript:void(0)" id="sendCode" class="send-code-btn">获取验证码</a>
+					</div>
+					<div class="tips" id="tipCode" th:text="${error!=null?(#maps.containsKey(error,'code')?error.code:''):''}"></div>
+				</div>
+
+				<div class="arguement">
+					<label>
+						<input type="checkbox" id="xieyi" checked="checked" />
+						阅读并同意
+						<a href="javascript:alert('ggg商城用户注册协议：本系统为分布式微服务电商演示环境。')">《ggg商城用户注册协议》</a>
+						和
+						<a href="javascript:alert('ggg商城隐私政策：您的测试账号信息仅保存在本机 MySQL 数据库中。')">《隐私政策》</a>
+					</label>
+					<div class="tips" id="tipAgree"></div>
+					<div class="submit_btn">
+						<button type="submit" id="submit_btn">立即注册</button>
+					</div>
+				</div>
+			</form>
+
+			<aside class="reg-side">
+				<div class="side-card">
+					<img src="/static/reg/img/a65a18e877a16246a92e1b755bd88a03_03.png" alt="企业用户" />
+					<div>
+						<h4>企业用户注册</h4>
+						<p>支持批量采购、增值税专用发票与专属企业账期服务</p>
+					</div>
+				</div>
+				<div class="side-card">
+					<img src="/static/reg/img/a65a18e877a16246a92e1b755bd88a03_06.png" alt="海外用户" />
+					<div>
+						<h4>INTERNATIONAL CUSTOMERS</h4>
+						<p>Global shipping &amp; multi-currency checkout support</p>
+					</div>
+				</div>
+				<div class="side-tips">
+					<p>注册小贴士：</p>
+					<p>1. 填写手机号后点击「获取验证码」，本机环境会自动填入测试验证码。</p>
+					<p>2. 注册成功后自动跳转登录页，登录后全站跨子域共享登录态。</p>
+				</div>
+			</aside>
+		</main>
+
+		<!-- 底部 Footer -->
+		<footer>
+			<ul>
+				<li><a href="http://mall.ggg.com/">商城首页</a></li>
+				<li class="little">|</li>
+				<li><a href="http://search.ggg.com/list.html">全部商品</a></li>
+				<li class="little">|</li>
+				<li><a href="http://auth.ggg.com/login.html">用户登录</a></li>
+				<li class="little">|</li>
+				<li><a href="http://order.ggg.com/list.html">我的订单</a></li>
+				<li class="little">|</li>
+				<li><a href="http://cart.ggg.com/cart_list">购物车</a></li>
+			</ul>
+			<span>Copyright &copy; 2026 ggg商城 ggg.com 版权所有</span>
+		</footer>
+
+		<script type="text/javascript">
+			var countdown = 60;
+			function tickCountdown() {
+				var $btn = $("#sendCode");
+				if (countdown <= 0) {
+					$btn.removeClass("d1").text("获取验证码");
+					countdown = 60;
+				} else {
+					$btn.addClass("d1").text(countdown + "s 后重发");
+					countdown--;
+					setTimeout(tickCountdown, 1000);
+				}
+			}
+
+			$(function () {
+				$("#sendCode").on("click", function () {
+					if ($(this).hasClass("d1")) return;
+					var phone = $("#phoneNum").val().trim();
+					if (!/^1[3-9]\d{9}$/.test(phone)) {
+						$("#tipPhone").text("请先输入正确的11位手机号");
+						$("#phoneNum").closest(".field-row").addClass("field-err");
+						$("#phoneNum").focus();
+						return;
+					}
+					$("#tipPhone").text("");
+					$("#phoneNum").closest(".field-row").removeClass("field-err");
+					$.get("/sms/sendCode?phone=" + encodeURIComponent(phone), function (data) {
+						if (data.code != 0) {
+							$("#tipCode").text(data.msg || "发送失败");
+						} else {
+							if (data.smsCode) {
+								$("#codeInput").val(data.smsCode);
+								$("#tipCode").removeClass("hint").css("color", "#2b8a3e").text("本地测试验证码已自动填入：" + data.smsCode);
+							}
+							tickCountdown();
+						}
+					});
+				});
+
+				$("#regForm").on("submit", function (e) {
+					var ok = true;
+					$(".field-row").removeClass("field-err");
+					$("#tipConfirm, #tipAgree").text("");
+
+					var uname = $("#userName").val().trim();
+					if (uname.length < 3 || uname.length > 15) {
+						$("#tipUserName").text("账号必须是3~15位");
+						$("#userName").closest(".field-row").addClass("field-err");
+						ok = false;
+					} else { $("#tipUserName").text(""); }
+
+					var pwd = $("#password").val();
+					if (pwd.length < 3 || pwd.length > 15) {
+						$("#tipPassword").text("密码必须是3~15位");
+						$("#password").closest(".field-row").addClass("field-err");
+						ok = false;
+					} else { $("#tipPassword").text(""); }
+
+					if ($("#confirmPassword").val() !== pwd) {
+						$("#tipConfirm").text("两次输入的密码不一致");
+						$("#confirmPassword").closest(".field-row").addClass("field-err");
+						ok = false;
+					}
+
+					var phone = $("#phoneNum").val().trim();
+					if (!/^1[3-9]\d{9}$/.test(phone)) {
+						$("#tipPhone").text("请输入正确的11位手机号");
+						$("#phoneNum").closest(".field-row").addClass("field-err");
+						ok = false;
+					} else { $("#tipPhone").text(""); }
+
+					if (!$("#codeInput").val().trim()) {
+						$("#tipCode").css("color", "#e1251b").text("请先获取并填写验证码");
+						$("#codeInput").closest(".field-row").addClass("field-err");
+						ok = false;
+					}
+
+					if (!$("#xieyi").is(":checked")) {
+						$("#tipAgree").text("请先阅读并同意用户注册协议");
+						ok = false;
+					}
+
+					if (!ok) {
+						e.preventDefault();
+						return false;
+					}
+					return true;
+				});
+			});
+		</script>
+	</body>
+</html>
