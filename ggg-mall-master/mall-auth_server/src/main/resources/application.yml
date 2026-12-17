@@ -33,3 +33,14 @@ management:
     web:
       exposure:
         include: '*'
+
+# 微信 OAuth2.0 登录配置（mock-enabled=true 走本地仿真授权页；拿到企业开放平台 AppID 后改为 false 即可无缝切换）
+wechat:
+  oauth:
+    mock-enabled: true
+    app-id: wx_local_demo_appid
+    app-secret: wx_local_demo_secret
+    redirect-uri: http://auth.ggg.com/oauth2/wechat/callback
+    authorize-url: https://open.weixin.qq.com/connect/qrconnect
+    token-url: https://api.weixin.qq.com/sns/oauth2/access_token
+    userinfo-url: https://api.weixin.qq.com/sns/userinfo

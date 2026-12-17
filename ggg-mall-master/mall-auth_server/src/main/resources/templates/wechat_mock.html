@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <title>微信登录 - ggg商城</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #333;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .wx-box {
+      width: 380px;
+      background: #fff;
+      color: #333;
+      border-radius: 6px;
+      padding: 28px 30px 26px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .wx-title {
+      font-size: 19px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #222;
+    }
+    .wx-sub {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 18px;
+    }
+    .wx-qr {
+      width: 176px;
+      height: 176px;
+      margin: 0 auto 16px;
+      padding: 8px;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      background: #fff;
+    }
+    .wx-qr img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .wx-badge {
+      display: inline-block;
+      background: #f0f9eb;
+      color: #07c160;
+      border: 1px solid #c2e7b0;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .wx-field {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .wx-field label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    .wx-field input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #d9d9d9;
+      border-radius: 3px;
+      font-size: 13px;
+      outline: none;
+    }
+    .wx-field input:focus {
+      border-color: #07c160;
+    }
+    .wx-btn {
+      width: 100%;
+      height: 40px;
+      margin-top: 6px;
+      background: #07c160;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wx-btn:hover { background: #06ad56; }
+    .wx-back {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 12px;
+      color: #888;
+      text-decoration: none;
+    }
+    .wx-back:hover { color: #333; }
+  </style>
+</head>
+<body>
+  <div class="wx-box">
+    <div class="wx-title">微信登录</div>
+    <div class="wx-sub">ggg商城 · OAuth2.0 标准授权流程（本地仿真模式）</div>
+    <div class="wx-qr">
+      <img src="/static/login/JD_img/show.png" alt="微信扫码" />
+    </div>
+    <div class="wx-badge">已生成防 CSRF state 校验凭证</div>
+    <form action="/oauth2/wechat/mock-confirm" method="post">
+      <input type="hidden" name="state" th:value="${state}" />
+      <div class="wx-field">
+        <label>模拟微信 OpenID（相同 OpenID 自动复用同一会员账号）</label>
+        <input type="text" name="openid" value="o6_ggg_demo_wx001" required />
+      </div>
+      <div class="wx-field">
+        <label>模拟微信昵称</label>
+        <input type="text" name="nickname" value="微信用户_ggg" required />
+      </div>
+      <button type="submit" class="wx-btn">确认扫码授权登录</button>
+    </form>
+    <a class="wx-back" href="http://auth.ggg.com/login.html">返回账号密码登录</a>
+  </div>
+</body>
+</html>

@@ -121,27 +121,45 @@ public class MemberServiceImpl extends ServiceImpl<MemberDao, MemberEntity> impl
         entity.setAccessToken(vo.getAccessToken());
         entity.setExpiresIn(vo.getExpiresIn());
         entity.setSocialUid(vo.getUid());
-        // 通过token调用微博开发的接口来获取用户的相关信息
-        try {
-            Map<String,String> querys = new HashMap<>();
-            querys.put("access_token",vo.getAccessToken());
-            querys.put("uid",vo.getUid());
-            HttpResponse response = HttpUtils.doGet("https://api.weibo.com"
-                    , "/2/users/show.json"
-                    , "get"
-                    , new HashMap<>()
-                    , querys
-            );
-            if(response.getStatusLine().getStatusCode() == 200){
-                String json = EntityUtils.toString(response.getEntity());
-                JSONObject jsonObject = JSON.parseObject(json);
-                String nickName = jsonObject.getString("screen_name");
-                String gender = jsonObject.getString("gender");
-                entity.setNickname(nickName);
-                entity.setGender("m".equals(gender)?1:0);
-            }
-        }catch (Exception e){
+        entity.setUsername(vo.getUid());
+        entity.setStatus(1);
+        entity.setCreateTime(new java.util.Date());
+        MemberLevelEntity defaultLevel = memberLevelService.queryMemberLevelDefault();
+        if (defaultLevel != null) {
+            entity.setLevelId(defaultLevel.getId());
+        }
 
+        // 优先使用第三方登录（如微信 OAuth2）已拉取好的昵称/头像，避免硬耦合微博接口
+        if (!org.springframework.util.StringUtils.isEmpty(vo.getNickname())) {
+            entity.setNickname(vo.getNickname());
+            entity.setHeader(vo.getHeader());
+            entity.setGender(vo.getGender() != null ? vo.getGender() : 1);
+        } else if (!"wechat".equalsIgnoreCase(vo.getProvider())) {
+            // 兼容原微博登录：通过 token 调用微博接口获取昵称与性别
+            try {
+                Map<String,String> querys = new HashMap<>();
+                querys.put("access_token",vo.getAccessToken());
+                querys.put("uid",vo.getUid());
+                HttpResponse response = HttpUtils.doGet("https://api.weibo.com"
+                        , "/2/users/show.json"
+                        , "get"
+                        , new HashMap<>()
+                        , querys
+                );
+                if(response.getStatusLine().getStatusCode() == 200){
+                    String json = EntityUtils.toString(response.getEntity());
+                    JSONObject jsonObject = JSON.parseObject(json);
+                    String nickName = jsonObject.getString("screen_name");
+                    String gender = jsonObject.getString("gender");
+                    entity.setNickname(nickName);
+                    entity.setGender("m".equals(gender)?1:0);
+                }
+            }catch (Exception e){
+
+            }
+        }
+        if (org.springframework.util.StringUtils.isEmpty(entity.getNickname())) {
+            entity.setNickname("ggg用户_" + vo.getUid().substring(Math.max(0, vo.getUid().length() - 6)));
         }
         // 注册用户信息
         this.save(entity);
