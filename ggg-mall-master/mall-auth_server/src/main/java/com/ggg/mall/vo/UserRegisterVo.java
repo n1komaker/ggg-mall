@@ -20,10 +20,7 @@ public class UserRegisterVo {
     @Length(min = 3,max = 15,message = "密码必须是3~15位")
     private String password; // 密码
 
-    @NotEmpty(message = "手机号不能为空")
-    @Pattern(regexp = "^[1][3-9][0-9]{9}$",message = "手机号不合法")
-    private String phone;  // 手机号
+    private String phone;  // 手机号（已改为选填）
 
-    @NotEmpty(message = "验证码不能为空")
-    private String code;  // 验证码
+    private String code;   // 验证码（已取消强制校验）
 }

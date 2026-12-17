@@ -58,13 +58,17 @@ public class MemberServiceImpl extends ServiceImpl<MemberDao, MemberEntity> impl
         MemberLevelEntity memberLevelEntity = memberLevelService.queryMemberLevelDefault();
         entity.setLevelId(memberLevelEntity.getId()); // 设置默认的会员等级
 
-        // 添加对应的账号和手机号是不能重复的
+        // 校验账号唯一；手机号为选填，仅在填写时校验唯一性
         checkUsernameUnique(vo.getUserName());
-        checkPhoneUnique(vo.getPhone());
+        if (!org.springframework.util.StringUtils.isEmpty(vo.getPhone())) {
+            checkPhoneUnique(vo.getPhone());
+            entity.setMobile(vo.getPhone());
+        }
 
         entity.setUsername(vo.getUserName());
         entity.setNickname(vo.getUserName());
-        entity.setMobile(vo.getPhone());
+        entity.setStatus(1);
+        entity.setCreateTime(new java.util.Date());
 
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         String encode = encoder.encode(vo.getPassword());

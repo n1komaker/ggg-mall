@@ -50,23 +50,6 @@
 					<div class="tips" id="tipConfirm"></div>
 				</div>
 
-				<div class="register-box">
-					<div class="field-row">
-						<span class="field-label">中国 +86</span>
-						<input name="phone" class="phone" id="phoneNum" maxlength="11" type="text" placeholder="请输入11位手机号" />
-					</div>
-					<div class="tips" id="tipPhone" th:text="${error!=null?(#maps.containsKey(error,'phone')?error.phone:''):''}"></div>
-				</div>
-
-				<div class="register-box">
-					<div class="field-row">
-						<span class="field-label">短信验证码</span>
-						<input id="codeInput" name="code" maxlength="10" type="text" placeholder="请输入验证码" class="caa" />
-						<a href="javascript:void(0)" id="sendCode" class="send-code-btn">获取验证码</a>
-					</div>
-					<div class="tips" id="tipCode" th:text="${error!=null?(#maps.containsKey(error,'code')?error.code:''):''}"></div>
-				</div>
-
 				<div class="arguement">
 					<label>
 						<input type="checkbox" id="xieyi" checked="checked" />
@@ -81,28 +64,6 @@
 					</div>
 				</div>
 			</form>
-
-			<aside class="reg-side">
-				<div class="side-card">
-					<img src="/static/reg/img/a65a18e877a16246a92e1b755bd88a03_03.png" alt="企业用户" />
-					<div>
-						<h4>企业用户注册</h4>
-						<p>支持批量采购、增值税专用发票与专属企业账期服务</p>
-					</div>
-				</div>
-				<div class="side-card">
-					<img src="/static/reg/img/a65a18e877a16246a92e1b755bd88a03_06.png" alt="海外用户" />
-					<div>
-						<h4>INTERNATIONAL CUSTOMERS</h4>
-						<p>Global shipping &amp; multi-currency checkout support</p>
-					</div>
-				</div>
-				<div class="side-tips">
-					<p>注册小贴士：</p>
-					<p>1. 填写手机号后点击「获取验证码」，本机环境会自动填入测试验证码。</p>
-					<p>2. 注册成功后自动跳转登录页，登录后全站跨子域共享登录态。</p>
-				</div>
-			</aside>
 		</main>
 
 		<!-- 底部 Footer -->
@@ -122,44 +83,7 @@
 		</footer>
 
 		<script type="text/javascript">
-			var countdown = 60;
-			function tickCountdown() {
-				var $btn = $("#sendCode");
-				if (countdown <= 0) {
-					$btn.removeClass("d1").text("获取验证码");
-					countdown = 60;
-				} else {
-					$btn.addClass("d1").text(countdown + "s 后重发");
-					countdown--;
-					setTimeout(tickCountdown, 1000);
-				}
-			}
-
 			$(function () {
-				$("#sendCode").on("click", function () {
-					if ($(this).hasClass("d1")) return;
-					var phone = $("#phoneNum").val().trim();
-					if (!/^1[3-9]\d{9}$/.test(phone)) {
-						$("#tipPhone").text("请先输入正确的11位手机号");
-						$("#phoneNum").closest(".field-row").addClass("field-err");
-						$("#phoneNum").focus();
-						return;
-					}
-					$("#tipPhone").text("");
-					$("#phoneNum").closest(".field-row").removeClass("field-err");
-					$.get("/sms/sendCode?phone=" + encodeURIComponent(phone), function (data) {
-						if (data.code != 0) {
-							$("#tipCode").text(data.msg || "发送失败");
-						} else {
-							if (data.smsCode) {
-								$("#codeInput").val(data.smsCode);
-								$("#tipCode").removeClass("hint").css("color", "#2b8a3e").text("本地测试验证码已自动填入：" + data.smsCode);
-							}
-							tickCountdown();
-						}
-					});
-				});
-
 				$("#regForm").on("submit", function (e) {
 					var ok = true;
 					$(".field-row").removeClass("field-err");
@@ -182,19 +106,6 @@
 					if ($("#confirmPassword").val() !== pwd) {
 						$("#tipConfirm").text("两次输入的密码不一致");
 						$("#confirmPassword").closest(".field-row").addClass("field-err");
-						ok = false;
-					}
-
-					var phone = $("#phoneNum").val().trim();
-					if (!/^1[3-9]\d{9}$/.test(phone)) {
-						$("#tipPhone").text("请输入正确的11位手机号");
-						$("#phoneNum").closest(".field-row").addClass("field-err");
-						ok = false;
-					} else { $("#tipPhone").text(""); }
-
-					if (!$("#codeInput").val().trim()) {
-						$("#tipCode").css("color", "#e1251b").text("请先获取并填写验证码");
-						$("#codeInput").closest(".field-row").addClass("field-err");
 						ok = false;
 					}
 

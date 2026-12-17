@@ -87,33 +87,16 @@ public class LoginController {
             model.addAttribute("error",map);
             return "reg";
         }else{
-            // 验证码是否正确
-            String code = (String)redisTemplate.opsForValue().get(SMSConstant.SMS_CODE_PERFIX + vo.getPhone());
-            if(code == null || !code.contains("_")){
-                map.put("code","验证码已过期或未发送，请重新获取");
-                model.addAttribute("error",map);
-                return "reg";
-            }
-            code = code.split("_")[0];
-            if(!code.equals(vo.getCode())){
-                // 说明验证码不正确
-                map.put("code","验证码错误");
-                model.addAttribute("error",map);
-                return "reg";
+            // 已取消手机短信验证码，直接远程调用会员服务完成账密注册
+            R r = memberFeginService.register(vo);
+            if(r.getCode() == 0){
+                // 注册成功
+                return "redirect:http://auth.ggg.com/login.html";
             }else{
-                // 验证码正确  删除验证码
-                redisTemplate.delete(SMSConstant.SMS_CODE_PERFIX + vo.getPhone());
-                // 远程调用对应的服务 完成注册功能
-                R r = memberFeginService.register(vo);
-                if(r.getCode() == 0){
-                    // 注册成功
-                    return "redirect:http://auth.ggg.com/login.html";
-                }else{
-                    // 注册失败
-                    map.put("msg",r.getCode()+":"+r.get("msg"));
-                    model.addAttribute("error",map);
-                    return "reg";
-                }
+                // 注册失败
+                map.put("msg",r.getCode()+":"+r.get("msg"));
+                model.addAttribute("error",map);
+                return "reg";
             }
         }
 
