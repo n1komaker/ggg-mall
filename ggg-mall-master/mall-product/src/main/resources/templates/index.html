@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>ggg商城 - 正品低价、品质保障</title>
+  <link rel="stylesheet" href="/static/index/css/swiper-3.4.2.min.css">
+  <link rel="stylesheet" href="/static/index/css/GL.css">
+  <script src="/static/index/js/jquery-3.1.1.min.js" type="text/javascript" charset="utf-8"></script>
+
+  <script src="/static/index/js/swiper-3.4.2.jquery.min.js" type="text/javascript" charset="utf-8"></script>
+
+  <script src="/static/index/js/swiper-3.4.2.min.js"></script>
+
+</head>
+
+<body>
+  <div class="top_find">
+    <div class="top_find_son">
+      <img src="/static/index/img/top_find_logo.png" alt="">
+      <div class="input_find">
+        <input id="topSearchText" type="text" placeholder="华为 Mate 70 / iPhone 16 / 小米 15" />
+        <span style="background: url('/static/index/img/img_12.png') 0 -1px;"></span>
+        <a href="javascript:void(0)" onclick="searchTop()"><img src="/static/index/img/img_09.png" /></a>
+      </div>
+    </div>
+  </div>
+  <ul class="left_floor">
+    <li class="left_floor_xiang">享品质</li>
+    <li class="left_floor_fu">服饰美妆</li>
+    <li class="left_floor_jia">家电手机</li>
+    <li class="left_floor_dian">电脑数码</li>
+    <li class="left_floor_3C">3C运动</li>
+    <li class="left_floor_ai">爱吃</li>
+    <li class="left_floor_mu">母婴家居</li>
+    <li class="left_floor_tu">图书汽车</li>
+    <li class="left_floor_you">游戏金融</li>
+    <li class="left_floor_lv">旅行健康</li>
+    <li class="left_floor_hai">还没逛够</li>
+    <li class="left_floor_ding">顶部</li>
+  </ul>
+  <header>
+    <div class="head">
+      <a href="http://search.ggg.com/list.html"><img src="/static/index/img/img_01.png" /></a>
+      <p>X</p>
+    </div>
+    <!--头部-->
+    <div class="header_head">
+      <div class="header_head_box">
+        <a href="http://mall.ggg.com/" class="img"><img src="/static/index/img/logo.jpg" /></a>
+        <b class="header_head_p">
+  						<a href="javascript:void(0)" id="currentCity">
+  							<img src="/static/index/img/img_05.png" style="border-radius: 50%;"/>
+  							<!--<span class="glyphicon glyphicon-map-marker"></span>-->
+  							 北京</a>
+  						<div class="header_head_p_cs">
+  							<a href="#" style="background: #C81623;color: #fff;">北京</a>
+  							<a href="#">上海</a>
+  							<a href="#">天津</a>
+  							<a href="#">重庆</a>
+  							<a href="#">河北</a>
+  							<a href="#">山西</a>
+  							<a href="#">河南</a>
+  							<a href="#">辽宁</a>
+  							<a href="#">吉林</a>
+  							<a href="#">黑龙江</a>
+  							<a href="#">内蒙古</a>
+  							<a href="#">江苏</a>
+  							<a href="#">山东</a>
+  							<a href="#">安徽</a>
+  							<a href="#">浙江</a>
+  							<a href="#">福建</a>
+  							<a href="#">湖北</a>
+  							<a href="#">湖南</a>
+  							<a href="#">广东</a>
+  							<a href="#">广西</a>
+  							<a href="#">江西</a>
+  							<a href="#">四川</a>
+  							<a href="#">海南</a>
+  							<a href="#">贵州</a>
+  							<a href="#">云南</a>
+  							<a href="#">西藏</a>
+  							<a href="#">陕西</a>
+  							<a href="#">甘肃</a>
+  							<a href="#">青海</a>
+  							<a href="#">宁夏</a>
+  							<a href="#">新疆</a>
+  							<a href="#">港澳</a>
+  							<a href="#">台湾</a>
+  							<a href="#">钓鱼岛</a>
+  							<a href="#">海外</a>
+  						</div>
+  					</b>
+        <ul>
+          <li>
+            <a th:if="${session.loginUser == null}" href="http://auth.ggg.com/login.html">你好，请登录</a>
+            <span th:if="${session.loginUser != null}">
+              <a href="http://order.ggg.com/list.html">欢迎，[[${session.loginUser.nickname}]]</a>
+              <a href="http://auth.ggg.com/logout" style="color:#e1251b;margin-left:6px;">[退出]</a>
+            </span>
+          </li>
+          <li>
+            <a href="http://auth.ggg.com/reg.html" class="li_2">免费注册</a>
+          </li>
+          <span>|</span>
+          <li>
+            <a href="http://order.ggg.com/list.html">我的订单</a>
+          </li>
+
+
+        </ul>
+      </div>
+    </div>
+    <!--搜索导航-->
+    <div class="header_sous">
+      <div class="header_form">
+        <input id="searchText" type="text" placeholder="搜索 华为 / Apple / 小米 / ThinkPad / 空调..." />
+        <span style="background: url(../static/index/img/img_12.png) 0 -1px;"></span>
+        <!--<button><i class="glyphicon"></i></button>-->
+        <a href="javascript:void(0)" onclick="search()"><img src="/static/index/img/img_09.png" /></a>
+      </div>
+      <div class="header_ico">
+        <div class="header_gw">
+          <img src="/static/index/img/img_15.png" />
+          <span><a href="http://cart.ggg.com/cart_list">我的购物车</a></span>
+          <span>0</span>
+        </div>
+        <div class="header_ko">
+          <p>购物车中还没有商品，赶紧选购吧！</p>
+        </div>
+      </div>
+      <div class="header_form_nav">
+        <ul>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=%E5%8D%8E%E4%B8%BA" class="aaaaa">华为 Mate 70</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=Apple">iPhone 16 Pro</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=%E5%B0%8F%E7%B1%B3">小米 15 Ultra</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=ThinkPad">ThinkPad</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=%E7%B4%A2%E5%B0%BC">索尼降噪耳机</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=%E7%BE%8E%E7%9A%84">美的空调</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=Nike">Nike 板鞋</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=%E7%BD%97%E6%8A%80">罗技鼠标</a>
+          </li>
+        </ul>
+      </div>
+      <nav>
+        <ul>
+          <li>
+            <a href="javascript:void(0)" onclick="scrollToSeckill()">秒杀</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=%E6%89%8B%E6%9C%BA">优惠券</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?sort=saleCount_desc">闪购</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?sort=skuPrice_desc">拍卖</a>
+          </li>
+        </ul>
+        <div class="spacer">|</div>
+        <ul>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=Nike">服饰</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html">超市</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=%E7%A9%BA%E8%B0%83">家电</a>
+          </li>
+          <li>
+            <a href="http://search.ggg.com/list.html?keyword=Apple">全球购</a>
+          </li>
+        </ul>
+        <div class="spacer">|</div>
+        <ul>
+          <li>
+            <a href="http://order.ggg.com/list.html">我的订单</a>
+          </li>
+        </ul>
+      </nav>
+      <div class="right">
+        <a href="http://search.ggg.com/list.html"><img src="/static/index/img/img_21.png" /></a>
+      </div>
+    </div>
+    <!--轮播主体内容-->
+    <div class="header_main">
+      <div class="header_banner">
+        <!--<div th:text="${categorys}"></div>-->
+        <div class="header_main_left">
+          <ul>
+            <li th:each="c : ${categorys}">
+              <a th:href="'http://search.ggg.com/list.html?keyword=' + ${c.name}" class="header_main_left_a" th:attr="ctg-data=${c.catId}" >
+                <b th:text="${c.name}">家用电器</b>
+              </a>
+            </li>
+          </ul>
+
+        </div>
+        <div class="header_main_center">
+          <div class="swiper-container swiper1">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide">
+                <a href="http://item.ggg.com/101.html"><img src="/static/index/img/lunbo.png" /></a>
+              </div>
+
+              <div class="swiper-slide">
+                <a href="http://item.ggg.com/201.html"><img src="/static/index/img/lunbo3.png" /></a>
+              </div>
+
+              <div class="swiper-slide">
+                <a href="http://item.ggg.com/301.html"><img src="/static/index/img/lunbo6.png" /></a>
+              </div>
+              <div class="swiper-slide">
+                <a href="http://item.ggg.com/401.html"><img src="/static/index/img/lunbo7.png" /></a>
+              </div>
+            </div>
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-next swiper-button-white"></div>
+            <div class="swiper-button-prev swiper-button-white"></div>
+          </div>
+          <div class="header_main_center_b">
+            <a href="http://item.ggg.com/501.html"><img src="/static/index/img/5a13bf0bNe1606e58.jpg" /></a>
+            <a href="http://item.ggg.com/601.html"><img src="/static/index/img/5a154759N5385d5d6.jpg" /></a>
+          </div>
+        </div>
+        <div class="header_main_right">
+          <div class="header_main_right_user">
+            <div class="user_info">
+              <div class="user_info_tou">
+                <a th:href="${session.loginUser != null ? 'http://order.ggg.com/list.html' : 'http://auth.ggg.com/login.html'}"><img class="" src="/static/index/img/touxiang.png"></a>
+              </div>
+              <div class="user_info_show">
+                <p class="">Hi, [[${session.loginUser != null ? session.loginUser.nickname : '欢迎来到ggg商城!'}]]</p>
+                <p th:if="${session.loginUser == null}">
+                  <a href="http://auth.ggg.com/login.html" class="">登录</a>
+                  <a href="http://auth.ggg.com/reg.html" class="">注册</a>
+                </p>
+                <p th:if="${session.loginUser != null}">
+                  <a href="http://order.ggg.com/list.html" class="">我的订单</a>
+                  <a href="http://cart.ggg.com/cart_list" class="">购物车</a>
+                </p>
+              </div>
+            </div>
+            <div class="user_info_hide">
+              <a href="http://auth.ggg.com/reg.html">新人福利</a>
+              <a href="http://order.ggg.com/list.html">PLUS会员</a>
+            </div>
+          </div>
+          <div class="header_main_right_new">
+            <div class="header_new">
+              <div class="header_new_t">
+                <p class="active">
+                  <a href="#">促销</a>
+                </p>
+                <p>
+                  <a href="#">公告</a>
+                </p>
+                <a href="#">更多</a>
+              </div>
+              <div class="header_new_connter">
+                <div class="header_new_connter_1">
+                  <ul>
+                    <li>
+                      <a href="#">全民纸巾大作战</a>
+                    </li>
+                    <li>
+                      <a href="#">家具建材满999减300元</a>
+                    </li>
+                    <li>
+                      <a href="#">黑科技冰箱，下单立减千元</a>
+                    </li>
+                    <li>
+                      <a href="#">抢102减101神券！</a>
+                    </li>
+                  </ul>
+                </div>
+                <div class="header_new_connter_1" style="display: none;">
+                  <ul>
+                    <li>
+                      <a href="#">关于召回普利司通（天津）轮胎有限公司2个规格乘用车轮胎的公告</a>
+                    </li>
+                    <li>
+                      <a href="#">物流推出配送员统一外呼电话"95056”</a>
+                    </li>
+                    <li>
+                      <a href="#">天府大件运营中心开仓公告</a>
+                    </li>
+                    <li>
+                      <a href="#">大件物流“送装一体”服务全面升级！</a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="header_main_right_ser">
+            <div class="ser_box">
+              <ul>
+                <li class="ser_box_item">
+                  <a href="#">
+  											<img src="/static/index/img/huafei.png" />
+  											<span>话费</span>
+  										</a>
+                </li>
+                <li class="ser_box_item">
+                  <a href="#">
+  											<img src="/static/index/img/jipiao.png" />
+  											<span>机票</span>
+  										</a>
+                </li>
+                <li class="ser_box_item">
+                  <a href="#">
+  											<img src="/static/index/img/jiudian.png" />
+  											<span>酒店</span>
+  										</a>
+                </li>
+                <li class="ser_box_item">
+                  <a href="#">
+  											<img src="/static/index/img/youxi.png" />
+  											<span>游戏</span>
+  										</a>
+                </li>
+                <li class="ser_box_item1">
+                  <a href="#">
+  											<img src="/static/index/img/qiyegou.png" />
+  											<span>企业购</span>
+  										</a>
+                </li>
+                <li class="ser_box_item1">
+                  <a href="#">
+  											<img src="/static/index/img/jiayouka.png" />
+  											<span>加油卡</span>
+  										</a>
+                </li>
+                <li class="ser_box_item1">
+                  <a href="#">
+  											<img src="/static/index/img/dianyingpiao.png" />
+  											<span>电影票</span>
+  										</a>
+                </li>
+                <li class="ser_box_item1">
+                  <a href="#">
+  											<img src="/static/index/img/huochepiao.png" style="height:20px;" />
+  											<span>火车票</span>
+  										</a>
+                </li>
+                <li class="ser_box_item1">
+                  <a href="#">
+  											<img src="/static/index/img/zhongchou.png" />
+  											<span>众筹</span>
+  										</a>
+                </li>
+                <li class="ser_box_item1">
+                  <a href="#">
+  											<img src="/static/index/img/licai.png" style="height:22px;" />
+  											<span>理财</span>
+  										</a>
+                </li>
+                <li class="ser_box_item1">
+                  <a href="#">
+  											<img src="/static/index/img/lipinka.png" style="height:14px;" />
+  											<span>礼品卡</span>
+  										</a>
+                </li>
+                <li class="ser_box_item1">
+                  <a href="#">
+  											<img src="/static/index/img/baitiao.png" style="height:20px;" />
+  											<span>白条</span>
+  										</a>
+                </li>
+              </ul>
+              <div class="ser_box_aaa">
+                <div class="ser_box_aaa_one">
+                  <div class="ser_box_aaa_nav">
+                    <ol>
+                      <li class="active">
+                        <a href="#">话费</a>
+                      </li>
+                      <li>
+                        <a href="#">机票</a>
+                      </li>
+                      <li>
+                        <a href="#">酒店</a>
+                      </li>
+                      <li>
+                        <a href="#">游戏</a>
+                      </li>
+                    </ol>
+                    <div class="ser_ol">
+                      <div class="ser_ol_li">
+                        <ul>
+                          <div class="guanbi">X</div>
+                          <a class="active">话费充值</a>
+                          <a>流量充值</a>
+                          <a>套餐变更</a>
+                          <div class="ser_ol_div">
+                            <p>号码<input type="text" /></p>
+                            <p style="margin: 10px 0;">面值
+                              <select name="">
+  																	<option value="">100元</option>
+  																	<option value="">20元</option>
+  																	<option value="">50元</option>
+  																	<option value="">10元</option>
+  																	<option value="">2元</option>
+  																</select>
+                              <span>￥98.0-￥100.0</span></p>
+                          </div>
+                          <button>快速充值</button>
+                          <p class="p">抢99减50元话费</p>
+                        </ul>
+
+                      </div>
+                      <div class="ser_ol_li">
+                        <ul>
+                          <div class="guanbi">X</div>
+                          <a class="active">国际机票</a>
+                          <a>国际/港澳</a>
+                          <a>特惠活动</a>
+                          <div class="ser_ol_div1">
+                            <p>
+                              <input type="radio" name="a" style="vertical-align:middle;" />单程
+                              <input type="radio" name="a" style="vertical-align:middle;" />往返
+                            </p>
+                            <input type="text" placeholder="出发城市" />
+                            <input type="text" placeholder="到达城市" />
+                            <input type="text" placeholder="日期" />
+                          </div>
+                          <button>机票查询</button>
+                          <span class="p">当季热门特惠机票</span>
+                        </ul>
+                      </div>
+                      <div class="ser_ol_li">
+                        <ul>
+                          <div class="guanbi">X</div>
+                          <a class="active" style="width: 50%;">国内港澳台</a>
+                          <a style="width: 50%;">促销活动</a>
+                          <div class="ser_ol_div1">
+                            <input type="text" placeholder="出发城市" style="margin-top: 10px;" />
+                            <input type="text" placeholder="到达城市" />
+                            <input type="text" placeholder="日期" />
+                            <input type="text" placeholder="酒店 商圈 地标" />
+                          </div>
+                          <button>酒店查询</button>
+                          <span class="p">订酒店到</span>
+                        </ul>
+                      </div>
+                      <div class="ser_ol_li">
+                        <ul>
+                          <div class="guanbi">X</div>
+                          <a class="active">点卡</a>
+                          <a>QQ</a>
+                          <a>页游</a>
+                          <div class="ser_ol_div1">
+                            <input type="text" placeholder="游戏" style="margin-top: 15px;" />
+                            <br />面值
+                            <select name="" style="margin: 8px 0;">
+  																<option value="">面值</option>
+  																<option value="">面值</option>
+  																<option value="">面值</option>
+  															</select><span style="color: #C81623;">￥0.00</span>
+                            <p>
+                              <input type="radio" name="a" style="width: 15px;vertical-align:middle;" />直充
+                              <input type="radio" name="a" style="width: 15px;vertical-align:middle;" />卡密
+                            </p>
+                          </div>
+                          <button>快速充值</button>
+                          <span class="p">吃鸡就要快人一步</span>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="header_banner1">
+        <a href="http://search.ggg.com/list.html" class="a">
+  						<img src="/static/index/img/5a1e5ce2N034ce344.png" class="aa" />
+  					</a>
+        <div class="header_banner1_div">
+          <p>X</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="section_second">
+    <!-- 第一层 -->
+    <div class="section_second_header">
+      <p class="section_second_header_img"></p>
+      <div class="section_second_header_left">
+        <p></p>
+        <span class="">秒杀</span>
+        <span>总有你想不到的低价</span>
+        <span>
+        </span>
+      </div>
+      <div class="section_second_header_right">
+        <p>当前场次</p>
+        <span class="section_second_header_right_hours">00</span>
+        <span class="section_second_header_right_mao">：</span>
+        <span class="section_second_header_right_minutes">00</span>
+        <span class="section_second_header_right_mao">：</span>
+        <span class="section_second_header_right_second">00</span>
+        <p>后结束</p>
+      </div>
+    </div>
+    <div class="section_second_list">
+      <div class="swiper-container swiper_section_second_list_left">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">
+            <ul id="seckillSessionContent">
+              <li style="cursor:pointer;" onclick="goItem(101)">
+                <img src="/static/index/img/section_second_list_img1.jpg" alt="">
+                <p>华为 HUAWEI Mate 70 Pro 雅川青 12GB+512GB 鸿蒙AI旗舰</p>
+                <span>¥6999.00</span><s>¥7499.00</s>
+              </li>
+              <li style="cursor:pointer;" onclick="goItem(201)">
+                <img src="/static/index/img/section_second_list_img2.jpg" alt="">
+                <p>Apple iPhone 16 Pro 沙漠色钛金属 256GB 国行正品</p>
+                <span>¥8999.00</span><s>¥9499.00</s>
+              </li>
+              <li style="cursor:pointer;" onclick="goItem(301)">
+                <img src="/static/index/img/section_second_list_img3.jpg" alt="">
+                <p>小米 15 Ultra 徕卡影像 骁龙8至尊版 16GB+512GB</p>
+                <span>¥6499.00</span><s>¥6999.00</s>
+              </li>
+              <li style="cursor:pointer;" onclick="goItem(401)">
+                <img src="/static/index/img/section_second_list_img4.jpg" alt="">
+                <p>联想 ThinkPad X1 Carbon 酷睿Ultra 7 32GB+1TB OLED</p>
+                <span>¥11999.00</span><s>¥12999.00</s>
+              </li>
+              <li style="cursor:pointer;" onclick="goItem(501)">
+                <img src="/static/index/img/section_second_list_img5.jpg" alt="">
+                <p>SONY 索尼 WH-1000XM5 头戴式主动降噪蓝牙耳机 铂金银</p>
+                <span>¥2299.00</span><s>¥2699.00</s>
+              </li>
+            </ul>
+          </div>
+          <div class="swiper-slide">
+            <ul>
+              <li style="cursor:pointer;" onclick="goItem(601)">
+                <img src="/static/index/img/section_second_list_img6.jpg" alt="">
+                <p>美的(Midea) 1.5匹 酷省电 新一级能效 变频冷暖壁挂式空调</p>
+                <span>¥2399.00</span><s>¥2799.00</s>
+              </li>
+              <li style="cursor:pointer;" onclick="goItem(701)">
+                <img src="/static/index/img/section_second_list_img7.jpg" alt="">
+                <p>耐克 Nike Air Force 1 07 男子空军一号经典低帮板鞋 纯白</p>
+                <span>¥749.00</span><s>¥899.00</s>
+              </li>
+              <li style="cursor:pointer;" onclick="goItem(801)">
+                <img src="/static/index/img/section_second_list_img8.jpg" alt="">
+                <p>罗技(Logitech) G PRO X SUPERLIGHT 2 无线轻量化电竞鼠标</p>
+                <span>¥999.00</span><s>¥1299.00</s>
+              </li>
+              <li style="cursor:pointer;" onclick="goItem(102)">
+                <img src="/static/index/img/section_second_list_img9.jpg" alt="">
+                <p>华为 HUAWEI Mate 70 Pro 曜金黑 16GB+1TB 尊享版</p>
+                <span>¥7999.00</span><s>¥8499.00</s>
+              </li>
+              <li style="cursor:pointer;" onclick="goItem(202)">
+                <img src="/static/index/img/section_second_list_img10.jpg" alt="">
+                <p>Apple iPhone 16 Pro 黑色钛金属 512GB 超视网膜XDR屏</p>
+                <span>¥10999.00</span><s>¥11499.00</s>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="swiper-button-prev second_list">
+          <p></p>
+        </div>
+        <div class="swiper-button-next second_list">
+          <p></p>
+        </div>
+      </div>
+      <ul class="section_second_list_right">
+        <li style="cursor:pointer;" onclick="goItem(101)">
+          <img src="/static/index/img/section_second_list_right_img.jpg" alt="">
+        </li>
+        <li style="cursor:pointer;" onclick="goItem(201)">
+          <img src="/static/index/img/section_second_list_right_img.png" alt="">
+        </li>
+        <div class="section_second_list_right_button">
+          <p class="section_second_list_right_button_active"></p>
+          <p></p>
+        </div>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 精选品类频道广场 -->
+  <section class="ggg_channel_wrap">
+    <div class="ggg_channel_hd">
+      <h2>频道广场<span>正品低价 · 精选好物</span></h2>
+      <a href="http://search.ggg.com/list.html">查看全部商品 &gt;</a>
+    </div>
+    <div class="ggg_channel_grid">
+      <a class="ggg_channel_card" href="http://search.ggg.com/list.html?catalog3Id=10001">
+        <div class="ggg_channel_info">
+          <h3>超清电视</h3>
+          <p>OLED / MiniLED 客厅影音</p>
+          <span class="ggg_channel_tag">精选 4K 旗舰</span>
+        </div>
+        <img src="/static/products/cat_1001.png" alt="超清电视">
+      </a>
+      <a class="ggg_channel_card" href="http://search.ggg.com/list.html?catalog3Id=10027">
+        <div class="ggg_channel_info">
+          <h3>5G 手机</h3>
+          <p>华为 / Apple / 小米 / 荣耀</p>
+          <span class="ggg_channel_tag">爆款直降</span>
+        </div>
+        <img src="/static/products/cat_1006.png" alt="5G手机">
+      </a>
+      <a class="ggg_channel_card" href="http://search.ggg.com/list.html?keyword=%E7%94%B5%E8%84%91">
+        <div class="ggg_channel_info">
+          <h3>电脑办公</h3>
+          <p>轻薄本 / 游戏本 / 办公外设</p>
+          <span class="ggg_channel_tag">效率升级</span>
+        </div>
+        <img src="/static/products/cat_1011.png" alt="电脑办公">
+      </a>
+      <a class="ggg_channel_card" href="http://search.ggg.com/list.html?keyword=%E7%A9%BA%E8%B0%83">
+        <div class="ggg_channel_info">
+          <h3>品质家电</h3>
+          <p>新一级能效空调 / 冰箱 / 洗衣机</p>
+          <span class="ggg_channel_tag">以旧换新</span>
+        </div>
+        <img src="/static/products/cat_1002.png" alt="品质家电">
+      </a>
+      <a class="ggg_channel_card" href="http://search.ggg.com/list.html?keyword=%E6%8A%A4%E8%82%A4">
+        <div class="ggg_channel_info">
+          <h3>美妆护肤</h3>
+          <p>大牌精华 / 面霜 / 香水彩妆</p>
+          <span class="ggg_channel_tag">自营正品</span>
+        </div>
+        <img src="/static/products/cat_1026.png" alt="美妆护肤">
+      </a>
+      <a class="ggg_channel_card" href="http://search.ggg.com/list.html?keyword=%E5%A5%B3%E8%A3%85">
+        <div class="ggg_channel_info">
+          <h3>时尚服饰</h3>
+          <p>潮流男女装 / 运动鞋服</p>
+          <span class="ggg_channel_tag">当季上新</span>
+        </div>
+        <img src="/static/products/cat_1021.png" alt="时尚服饰">
+      </a>
+      <a class="ggg_channel_card" href="http://search.ggg.com/list.html?keyword=%E7%94%9F%E9%B2%9C">
+        <div class="ggg_channel_info">
+          <h3>生鲜美食</h3>
+          <p>产地直采 / 冷链速达</p>
+          <span class="ggg_channel_tag">满减特惠</span>
+        </div>
+        <img src="/static/products/cat_1055.png" alt="生鲜美食">
+      </a>
+      <a class="ggg_channel_card" href="http://search.ggg.com/list.html?keyword=%E5%9B%BE%E4%B9%A6">
+        <div class="ggg_channel_info">
+          <h3>图书文娱</h3>
+          <p>计算机 / 文学 / 经管教辅</p>
+          <span class="ggg_channel_tag">好书每满减</span>
+        </div>
+        <img src="/static/products/cat_1066.png" alt="图书文娱">
+      </a>
+    </div>
+  </section>
+
+  <!-- 经典商城页脚 -->
+  <footer class="ggg_footer">
+    <div class="ggg_footer_inner">
+      <div class="ggg_footer_pillars">
+        <div><span>多</span>品类齐全，轻松购物</div>
+        <div><span>快</span>多仓直发，极速配送</div>
+        <div><span>好</span>正品行货，精致服务</div>
+        <div><span>省</span>天天低价，畅选无忧</div>
+      </div>
+      <div class="ggg_footer_copy">
+        Copyright &copy; 2026 ggg 商城 版权所有 · 分布式微服务电商平台
+      </div>
+    </div>
+  </footer>
+
+</body>
+<script type="text/javascript">
+  function search() {
+      var keyword = ($("#searchText").val() || "").trim();
+      window.location.href = "http://search.ggg.com/list.html?keyword=" + encodeURIComponent(keyword);
+  }
+  function searchTop() {
+      var keyword = ($("#topSearchText").val() || "").trim();
+      window.location.href = "http://search.ggg.com/list.html?keyword=" + encodeURIComponent(keyword);
+  }
+  function scrollToSeckill() {
+      var el = $(".section_second");
+      if (el.length) {
+          $("html, body").animate({ scrollTop: el.offset().top - 60 }, 350);
+      }
+  }
+  function goItem(skuId){
+    location.href="http://item.ggg.com/"+skuId+".html"
+  }
+
+  $.get("http://seckill.ggg.com/seckill/currentSeckillSessionSkus",function(resp){
+     if(resp && resp.data && resp.data.length > 0){
+        // 说明有秒杀的数据
+        var seckillList = $.parseJSON(resp.data);
+        if(Array.isArray(seckillList) && seckillList.length > 0){
+          $("#seckillSessionContent").empty();
+          seckillList.forEach(function(item){
+            $("<li style='cursor:pointer;' onclick='goItem("+item.skuId+")'></li>")
+                    .append("<img width='130px' height='130px' src='"+item.skuInfoVo.skuDefaultImg+"'/>")
+                    .append("<p>"+item.skuInfoVo.skuSubtitle+"</p>")
+                    .append("<span>"+item.seckillPrice+"</span>")
+                    .append("<s>"+item.skuInfoVo.price+"</s>")
+                    .appendTo("#seckillSessionContent");
+          })
+        }
+     }
+  })
+
+  $(function () {
+      // 1. 回车触发搜索
+      $("#searchText").on("keydown", function (e) { if (e.keyCode === 13) search(); });
+      $("#topSearchText").on("keydown", function (e) { if (e.keyCode === 13) searchTop(); });
+
+      // 2. 城市选择切换（记住当前选择）
+      var savedCity = localStorage.getItem("ggg_city");
+      if (savedCity) {
+          $("#currentCity").html('<img src="/static/index/img/img_05.png" style="border-radius: 50%;"/> ' + savedCity);
+          $(".header_head_p_cs a").each(function () {
+              var isMatch = $(this).text().trim() === savedCity;
+              $(this).css({ background: isMatch ? "#C81623" : "", color: isMatch ? "#fff" : "" });
+          });
+      }
+      $(".header_head_p_cs a").on("click", function (e) {
+          e.preventDefault();
+          var city = $(this).text().trim();
+          localStorage.setItem("ggg_city", city);
+          $("#currentCity").html('<img src="/static/index/img/img_05.png" style="border-radius: 50%;"/> ' + city);
+          $(".header_head_p_cs a").css({ background: "", color: "" });
+          $(this).css({ background: "#C81623", color: "#fff" });
+      });
+
+      // 3. 促销 / 公告 Tab 切换与条目点击
+      $(".header_new_t > p > a").on("click", function (e) {
+          e.preventDefault();
+          var idx = $(this).parent().index();
+          $(".header_new_t > p").removeClass("active").eq(idx).addClass("active");
+          $(".header_new_connter_1").hide().eq(idx).show();
+      });
+      $(".header_new_t > a").attr("href", "http://search.ggg.com/list.html");
+      $(".header_new_connter_1 a").on("click", function (e) {
+          e.preventDefault();
+          var text = $(this).text().trim();
+          window.location.href = "http://search.ggg.com/list.html?keyword=" + encodeURIComponent(text.slice(0, 6));
+      });
+
+      // 4. 左侧楼层导航点击
+      var floorKeywords = {
+          "享品质": "",
+          "服饰美妆": "Nike",
+          "家电手机": "手机",
+          "电脑数码": "ThinkPad",
+          "3C运动": "罗技",
+          "爱吃": "",
+          "母婴家居": "空调",
+          "图书汽车": "",
+          "游戏金融": "鼠标",
+          "旅行健康": "耳机",
+          "还没逛够": ""
+      };
+      $(".left_floor li").on("click", function () {
+          var label = $(this).text().trim();
+          if (label === "顶部") {
+              $("html, body").animate({ scrollTop: 0 }, 300);
+              return;
+          }
+          var kw = floorKeywords[label] || "";
+          window.location.href = "http://search.ggg.com/list.html" + (kw ? ("?keyword=" + encodeURIComponent(kw)) : "");
+      });
+
+      // 5. 右侧 12 个生活服务入口与弹窗按钮
+      $(".ser_box_item > a").on("click", function (e) {
+          e.preventDefault();
+          var idx = $(this).parent().index();
+          $(".ser_box_aaa").show();
+          $(".ser_box_aaa_nav ol li").removeClass("active").eq(idx).addClass("active");
+          $(".ser_ol .ser_ol_li").hide().eq(idx).show();
+      });
+      $(".ser_box_aaa_nav ol li a").on("click", function (e) {
+          e.preventDefault();
+          var idx = $(this).parent().index();
+          $(".ser_box_aaa_nav ol li").removeClass("active").eq(idx).addClass("active");
+          $(".ser_ol .ser_ol_li").hide().eq(idx).show();
+      });
+      $(".ser_ol .guanbi").on("click", function () {
+          $(".ser_box_aaa").hide();
+      });
+      $(".ser_ol .ser_ol_li button").on("click", function (e) {
+          e.preventDefault();
+          var btnText = $(this).text().trim();
+          var inputs = $(this).closest("ul").find("input[type='text']");
+          var val = inputs.first().val() ? inputs.first().val().trim() : "";
+          if (!val) {
+              alert("请先填写相关信息后再点击「" + btnText + "」");
+              inputs.first().focus();
+              return;
+          }
+          alert("已提交「" + btnText + "」请求（" + val + "），演示环境暂不实际扣费。");
+          $(".ser_box_aaa").hide();
+      });
+      $(".ser_box_item1 > a").on("click", function (e) {
+          e.preventDefault();
+          var name = $(this).find("span").text().trim();
+          alert("「" + name + "」为增值生活服务模块，演示环境暂未接入外部接口，为您跳转精选商品页。");
+          window.location.href = "http://search.ggg.com/list.html";
+      });
+  });
+
+</script>
+<script type="text/javascript" src="/static/index/js/text.js"></script>
+<script type="text/javascript" src="/static/index/js/header.js"></script>
+<script type="text/javascript" src="/static/index/js/secend.js"></script>
+<script type="text/javascript" src="/static/index/js/zz.js"></script>
+<script type="text/javascript" src="/static/index/js/index.js"></script>
+<script type="text/javascript" src="/static/index/js/left,top.js"></script>
+<script type="text/javascript" src="/static/index/js/catalogLoadernew.js"></script>
+</html>
