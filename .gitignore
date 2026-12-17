@@ -1,0 +1,35 @@
+# Build & dependency outputs
+**/target/
+**/node_modules/
+**/dist/
+*.jar
+*.war
+*.class
+
+# Logs & runtime files
+ggg-mall-master/scripts/logs/
+*.log
+*.pid
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+tmp/
+
+# Local middleware binaries & runtime data (keep configs, SQL, and custom Nginx static assets)
+local-middleware/downloads/
+local-middleware/elasticsearch-7.4.2/
+local-middleware/mysql-data/
+local-middleware/nacos/
+local-middleware/node-v16.20.2-win-x64/
+local-middleware/rocketmq-all-4.9.1-bin-release/
+local-middleware/rocketmq-store/
+local-middleware/nginx-1.26.2/nginx.exe
+local-middleware/nginx-1.26.2/logs/
+local-middleware/nginx-1.26.2/temp/
+local-middleware/nginx-1.26.2/contrib/
+local-middleware/nginx-1.26.2/docs/
+local-middleware/nginx-1.26.2/conf/*.default
