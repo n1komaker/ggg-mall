@@ -11,7 +11,10 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   color: #333;
-  background: #fff;
+  background: #f5f5f5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 a {
@@ -21,13 +24,13 @@ a:hover {
   color: #e1251b;
 }
 
-/* 顶部 Header */
+/* 顶部 Header（全宽白底，内容区居中对齐 1100px） */
 header {
   width: 100%;
-  max-width: 1100px;
   height: 82px;
-  margin: 0 auto;
-  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  padding: 0 max(24px, calc((100% - 1100px) / 2));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -93,41 +96,33 @@ header .top-1 img {
   color: #333;
 }
 
-/* 主体红色横幅区 */
+/* 主体居中登录区 */
 .top-3 {
   width: 100%;
-  background: #e93854;
+  flex: 1;
+  background: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
 }
 .top-3 .top-3-inner {
+  width: 100%;
   max-width: 1100px;
-  height: 475px;
   margin: 0 auto;
-  padding: 0 16px;
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-}
-.top-3 .img_1 {
-  flex: 1;
-  height: 475px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-}
-.top-3 .img_1 img {
-  max-height: 475px;
-  max-width: 100%;
-  object-fit: contain;
+  justify-content: center;
 }
 
 /* 登录卡片 */
 .top-3 #sign {
-  width: 360px;
-  min-height: 400px;
+  width: 396px;
+  min-height: 410px;
   background: #fff;
-  border-radius: 3px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+  border: 1px solid #eaeaea;
+  border-radius: 4px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   flex-shrink: 0;
   display: flex;
@@ -182,7 +177,7 @@ header .top-1 img {
 
 /* 账户登录表单 */
 .top-3 #sign .si_bom1 {
-  padding: 20px 26px 16px;
+  padding: 24px 30px 18px;
 }
 .top-3 #sign .si_bom1 .error,
 .top-3 #sign .si_bom1 .tips:not(:empty) {
@@ -235,14 +230,11 @@ header .top-1 img {
 }
 .top-3 #sign .si_bom1 ul li.bri {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   margin-top: -6px;
   margin-bottom: 18px;
   font-size: 12px;
-}
-.top-3 #sign .si_bom1 ul li.bri .demo-hint {
-  color: #999;
 }
 .top-3 #sign .si_bom1 ul li.ent {
   margin-bottom: 8px;
