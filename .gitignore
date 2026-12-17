@@ -6,6 +6,10 @@
 *.war
 *.class
 
+# Local secrets (never push to GitHub)
+**/application-local.yml
+**/application-local.properties
+
 # Logs & runtime files
 ggg-mall-master/scripts/logs/
 *.log

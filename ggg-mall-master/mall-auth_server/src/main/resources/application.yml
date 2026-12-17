@@ -44,3 +44,10 @@ wechat:
     authorize-url: https://open.weixin.qq.com/connect/qrconnect
     token-url: https://api.weixin.qq.com/sns/oauth2/access_token
     userinfo-url: https://api.weixin.qq.com/sns/userinfo
+
+# 微博 OAuth2.0 登录配置（真实密钥写在 gitignored 的 application-local.yml 或环境变量中，不提交到仓库）
+weibo:
+  oauth:
+    client-id: ${WEIBO_APP_KEY:your_weibo_app_key}
+    client-secret: ${WEIBO_APP_SECRET:your_weibo_app_secret}
+    redirect-uri: http://auth.ggg.com/oauth2/weibo/success

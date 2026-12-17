@@ -35,6 +35,7 @@ public class OAuth2Controller {
 
     private static final String WX_STATE_PREFIX = "oauth:wechat:state:";
     private static final String WX_MOCK_CODE_PREFIX = "oauth:wechat:mock_code:";
+    private static final String WB_STATE_PREFIX = "oauth:weibo:state:";
 
     @Autowired
     private MemberFeginService memberFeginService;
@@ -56,6 +57,15 @@ public class OAuth2Controller {
 
     @Value("${wechat.oauth.authorize-url:https://open.weixin.qq.com/connect/qrconnect}")
     private String wechatAuthorizeUrl;
+
+    @Value("${weibo.oauth.client-id:}")
+    private String weiboClientId;
+
+    @Value("${weibo.oauth.client-secret:}")
+    private String weiboClientSecret;
+
+    @Value("${weibo.oauth.redirect-uri:http://auth.ggg.com/oauth2/weibo/success}")
+    private String weiboRedirectUri;
 
     /**
      * 1. 发起微信 OAuth2 登录：生成防 CSRF 的随机 state 写入 Redis，跳转授权页
@@ -198,36 +208,84 @@ public class OAuth2Controller {
         return "redirect:http://mall.ggg.com/home";
     }
 
+    /**
+     * 微博 OAuth2 登录入口：生成防 CSRF state 写入 Redis，再跳转微博官方授权页
+     */
+    @GetMapping("/oauth2/weibo/login")
+    public String weiboLogin() throws Exception {
+        String state = UUID.randomUUID().toString().replace("-", "");
+        redisTemplate.opsForValue().set(WB_STATE_PREFIX + state, "1", 5, TimeUnit.MINUTES);
+        String encodedRedirect = URLEncoder.encode(weiboRedirectUri, StandardCharsets.UTF_8.name());
+        String url = "https://api.weibo.com/oauth2/authorize"
+                + "?client_id=" + weiboClientId
+                + "&response_type=code"
+                + "&redirect_uri=" + encodedRedirect
+                + "&state=" + state;
+        return "redirect:" + url;
+    }
+
+    /**
+     * 微博 OAuth2 授权回调：校验 state -> code 换 token -> 拉取微博昵称/头像 -> 调 mall-member 自动注册/登录 -> 写 Session
+     */
     @RequestMapping("/oauth2/weibo/success")
-    public String weiboOAuth(@RequestParam("code") String code
-                                , HttpSession session, HttpServletResponse response) throws Exception {
-        Map<String,String> body = new HashMap<>();
-        body.put("client_id","4134519082");
-        body.put("client_secret","d5b358e14d327bcfead40da4202ca71d");
-        body.put("grant_type","authorization_code");
-        body.put("redirect_uri","http://auth.ggg.com/oauth2/weibo/success");
-        body.put("code",code);
-        HttpResponse post = HttpUtils.doPost("https://api.weibo.com"
-                , "/oauth2/access_token"
-                , "post"
-                , new HashMap<>()
-                , null
-                , body
-        );
-        int statusCode = post.getStatusLine().getStatusCode();
-        if(statusCode != 200){
+    public String weiboOAuth(@RequestParam("code") String code,
+                             @RequestParam(value = "state", required = false) String state,
+                             HttpSession session, HttpServletResponse response) throws Exception {
+        // 1. 校验并一次性消费 Redis 中的 state，防止 CSRF 伪造回调
+        if (StringUtils.isEmpty(state) || !Boolean.TRUE.equals(redisTemplate.delete(WB_STATE_PREFIX + state))) {
+            session.setAttribute(AuthConstant.AUTH_SESSION_MSG, "微博登录状态已过期或非法，请重新授权");
             return "redirect:http://auth.ggg.com/login.html";
         }
-        String json = EntityUtils.toString(post.getEntity());
+
+        // 2. 用 code + client_id + client_secret 换取 access_token 与 uid
+        Map<String, String> body = new HashMap<>();
+        body.put("client_id", weiboClientId);
+        body.put("client_secret", weiboClientSecret);
+        body.put("grant_type", "authorization_code");
+        body.put("redirect_uri", weiboRedirectUri);
+        body.put("code", code);
+
+        HttpResponse post = HttpUtils.doPost("https://api.weibo.com",
+                "/oauth2/access_token",
+                "post",
+                new HashMap<>(),
+                null,
+                body);
+        if (post.getStatusLine().getStatusCode() != 200) {
+            session.setAttribute(AuthConstant.AUTH_SESSION_MSG, "微博换取令牌失败，请重试");
+            return "redirect:http://auth.ggg.com/login.html";
+        }
+
+        String json = EntityUtils.toString(post.getEntity(), StandardCharsets.UTF_8);
         SocialUser socialUser = JSON.parseObject(json, SocialUser.class);
+        String rawUid = socialUser.getUid();
+
+        // 3. 在认证服务侧拉取微博昵称与头像（让 mall-member 与外部 OAuth 平台解耦）
+        try {
+            Map<String, String> userQuery = new HashMap<>();
+            userQuery.put("access_token", socialUser.getAccessToken());
+            userQuery.put("uid", rawUid);
+            HttpResponse userResp = HttpUtils.doGet("https://api.weibo.com", "/2/users/show.json", "get", new HashMap<>(), userQuery);
+            if (userResp.getStatusLine().getStatusCode() == 200) {
+                JSONObject u = JSON.parseObject(EntityUtils.toString(userResp.getEntity(), StandardCharsets.UTF_8));
+                socialUser.setNickname(u.getString("screen_name"));
+                socialUser.setHeader(u.getString("profile_image_url"));
+                socialUser.setGender("m".equals(u.getString("gender")) ? 1 : 0);
+            }
+        } catch (Exception ignored) {
+        }
+
+        // 4. 加 wb_ 渠道前缀避免与其他平台 UID 冲突，远程调用 mall-member 完成注册/登录
+        socialUser.setUid("wb_" + rawUid);
         socialUser.setProvider("weibo");
         R r = memberFeginService.socialLogin(socialUser);
-        if(r.getCode() != 0){
+        if (r == null || r.getCode() != 0) {
+            session.setAttribute(AuthConstant.AUTH_SESSION_MSG, "微博登录失败，请稍后重试");
             return "redirect:http://auth.ggg.com/login.html";
         }
         String entityJson = (String) r.get("entity");
         MemberVO memberVO = JSON.parseObject(entityJson, MemberVO.class);
-        session.setAttribute(AuthConstant.AUTH_SESSION_REDIS,memberVO);
+        session.setAttribute(AuthConstant.AUTH_SESSION_REDIS, memberVO);
         return "redirect:http://mall.ggg.com/home";
     }
 }
