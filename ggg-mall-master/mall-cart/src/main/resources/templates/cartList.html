@@ -2,13 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 	<head>
 		<meta charset="UTF-8">
-		<title>购物车</title>
-		<link rel="icon" href="static/cart/img/心04.png" type="/image/x-icon" />
-		<link rel="stylesheet" href="static/cart/css/One_bdyStyle.css">
-		<link rel="stylesheet" href="static/cart/css/index.css">
-		<script src="static/cart/js/jquery-3.1.1.min.js" charset="utf-8"></script>
-		<link rel="stylesheet" href="static/cart/css/One_mainFoot.css">
-		<link rel="stylesheet" href="static/cart/css/font-awesome-4.7.0/css/font-awesome.css" />
+		<title>购物车 - g商城</title>
+		<link rel="icon" href="/static/cart/img/心04.png" type="image/x-icon" />
+		<link rel="stylesheet" href="/static/cart/css/One_bdyStyle.css">
+		<link rel="stylesheet" href="/static/cart/css/index.css">
+		<script src="/static/cart/js/jquery-3.1.1.min.js" charset="utf-8"></script>
+		<link rel="stylesheet" href="/static/cart/css/One_mainFoot.css">
+		<link rel="stylesheet" href="/static/cart/css/font-awesome-4.7.0/css/font-awesome.css" />
 	</head>
 	<body>
 		<header>
@@ -17,20 +17,19 @@
 
 					<ul class="header-left">
 						<li>
-
-							<a href="">首页</a>
+							<a href="http://mall.ggg.com/">g商城首页</a>
 						</li>
-
 					</ul>
 					<ul class="header-right">
-						<li th:if="${session.loginUser == null}"><a href="http://auth.ggg.com/login.html" style="color: red;">你好，请登录</a></li>
-						<li th:if="${session.loginUser != null}"><span style="color: red;">[[${session.loginUser.nickname}]]</span></li>
-
-						<li><a href="static/cart./注册页面\index.html">免费注册</a></li>
+						<li th:if="${session.loginUser == null}"><a href="http://auth.ggg.com/login.html?originUrl=http://cart.ggg.com/cart_list" style="color: red;">你好，请登录</a></li>
+						<li th:if="${session.loginUser != null}">
+							<a href="http://order.ggg.com/list.html" style="color: #e1251b;">欢迎，[[${session.loginUser.nickname}]]</a>
+							<a href="http://auth.ggg.com/logout" style="color:#666;margin-left:6px;">[退出]</a>
+						</li>
+						<li th:if="${session.loginUser == null}"><a href="http://auth.ggg.com/reg.html">免费注册</a></li>
 						<li class="spacer"></li>
-						<li><a href="">我的订单</a></li>
+						<li><a href="http://order.ggg.com/list.html">我的订单</a></li>
 						<li class="spacer"></li>
-
 					</ul>
 					<div style="clear: both;"></div>
 				</div>
@@ -46,18 +45,18 @@
 			<div class="one_sousuo">
 				<div class="one_search_top">
 					<div class="one_top_left">
-						<a href="static/cart./" class="one_left_logo"><img src="img/logo1.jpg"></a>
-						<a href="#" class="one_left_link">购物车</a>
+						<a href="http://mall.ggg.com/" class="one_left_logo"><img src="/static/cart/img/logo1.jpg" alt="g商城"></a>
+						<a href="http://cart.ggg.com/cart_list" class="one_left_link">购物车</a>
 					</div>
 					<div class="one_top_right">
-						<input type="text" class="one_right_txt" placeholder="" onfocus="this.placeholder=''" onblur="this.placeholder='' ">
-						<input type="button" value="搜索" class="one_right_btn">
+						<input type="text" id="cartSearchInput" class="one_right_txt" placeholder="搜索 g商城 商品...">
+						<input type="button" id="cartSearchBtn" value="搜索" class="one_right_btn">
 					</div>
 				</div>
 				<div class="one_search_load" th:if="${session.loginUser}==null">
-					<img src="static/cart/img/shop_07.jpg" class="one_load_wraing">
+					<img src="/static/cart/img/shop_07.jpg" class="one_load_wraing">
 					<span>您还没有登录！登录后购物车的商品将保存到您账号中</span>
-					<a href="#"><input type="button" onclick="login()" value="立即登录" class="one_load_btn"></a>
+					<a href="http://auth.ggg.com/login.html?originUrl=http://cart.ggg.com/cart_list"><input type="button" value="立即登录" class="one_load_btn"></a>
 				</div>
 			</div>
 		</div>
@@ -82,10 +81,11 @@
 				</div>
 
 				<div class="One_ShopCon">
-					<h1 th:if="${cart.items == null}">
-						购物车，空空如也....<a href="http://mall.ggg.com/home">赶紧购物去吧</a>
-					</h1>
-					<ul th:if="${cart.items != null}">
+					<div th:if="${cart == null or cart.items == null or #lists.isEmpty(cart.items)}" style="padding:60px 20px;text-align:center;color:#666;font-size:15px;">
+						<p style="margin-bottom:14px;">购物车空空如也，去挑点心仪好物吧~</p>
+						<a href="http://mall.ggg.com/" style="display:inline-block;padding:8px 24px;background:#e1251b;color:#fff;border-radius:4px;text-decoration:none;">去商城逛逛</a>
+					</div>
+					<ul th:if="${cart != null and cart.items != null and !#lists.isEmpty(cart.items)}">
 						<!--<li th:each="cartInfo:${cartList}">
 							<div> </div>
 
@@ -175,13 +175,13 @@
 						<font style="color:#e64346;font-weight:bold;" class="sumNum"> </font>&nbsp;
 
 						<ul>
-							<li><img src="img/buyNumleft.png" alt=""></li>
-							<li><img src="img/buyNumright.png" alt=""></li>
+							<li><img src="/static/cart/img/buyNumleft.png" alt=""></li>
+							<li><img src="/static/cart/img/buyNumright.png" alt=""></li>
 						</ul>
 					</div>
 					<div>
 						<ol>
-							<li>总价:<span style="color:#e64346;font-weight:bold;font-size:16px;" class="fnt">￥0.00</span> </li>
+							<li>总价:<span style="color:#e64346;font-weight:bold;font-size:16px;" class="fnt" th:text="${cart != null and cart.totalAmount != null ? '￥' + #numbers.formatDecimal(cart.totalAmount,1,2) : '￥0.00'}">￥0.00</span> </li>
 
 						</ol>
 					</div>
@@ -845,9 +845,112 @@
 			})
 		});
 		$(".fade li>div a").mouseover(function() {
-			$(this).children("p").children("img").attr("src", "img/one_mian_gwc2.png")
+			$(this).children("p").children("img").attr("src", "/static/cart/img/one_mian_gwc2.png")
 		}).mouseout(function() {
-			$(this).children("p").children("img").attr("src", "img/one_mian_gwc1.png")
+			$(this).children("p").children("img").attr("src", "/static/cart/img/one_mian_gwc1.png")
 		})
+
+		// === 统一接管购物车真实后端持久化交互（数量增减 / 删除 / 全选 / 批量删除 / 搜索 / 精准总价）===
+		$(function() {
+			function recalcCartTotals() {
+				var total = 0, checkedCount = 0, allCount = 0;
+				$(".cart-item-row").each(function() {
+					allCount++;
+					var $row = $(this);
+					var checked = $row.find(".check").is(":checked");
+					var price = parseFloat(($row.find(".dj").text() || "0").replace(/[^0-9.]/g, "")) || 0;
+					var qty = parseInt($row.find(".qty-val").text(), 10) || 1;
+					var sub = price * qty;
+					$row.find(".zj").text("￥" + sub.toFixed(2));
+					if (checked) {
+						total += sub;
+						checkedCount += qty;
+					}
+				});
+				$(".fnt").text("￥" + total.toFixed(2));
+				$(".sumNum").text("已选 " + checkedCount + " 件");
+				var allChecked = allCount > 0 && $(".cart-item-row .check:checked").length === allCount;
+				$(".allCheck").prop("checked", allChecked);
+			}
+
+			// 覆盖旧的仅改DOM的 +/-，改用真实后端 /countItem 持久化
+			$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(4) p:first-child span:last-child").off("click");
+			$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(4) p:first-child span:first-child").off("click");
+			$(".qty-plus").off("click").on("click", function(e) {
+				e.stopPropagation();
+				var skuId = $(this).attr("data-sku-id");
+				var $val = $(this).siblings(".qty-val");
+				var next = (parseInt($val.text(), 10) || 1) + 1;
+				$val.text(next);
+				recalcCartTotals();
+				$.post("/countItem", { skuId: skuId, num: next });
+			});
+			$(".qty-minus").off("click").on("click", function(e) {
+				e.stopPropagation();
+				var skuId = $(this).attr("data-sku-id");
+				var $val = $(this).siblings(".qty-val");
+				var cur = parseInt($val.text(), 10) || 1;
+				if (cur <= 1) return;
+				var next = cur - 1;
+				$val.text(next);
+				recalcCartTotals();
+				$.post("/countItem", { skuId: skuId, num: next });
+			});
+
+			// 单项删除 -> 真实调用 /deleteItem
+			$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(6) p:first-child").off("click");
+			$(".del-item-btn").off("click").on("click", function(e) {
+				e.stopPropagation();
+				var skuId = $(this).attr("data-sku-id");
+				var $row = $(this).closest(".cart-item-row");
+				if (!confirm("确定从购物车删除该商品吗？")) return;
+				$.post("/deleteItem", { skuId: skuId }, function() {
+					$row.remove();
+					recalcCartTotals();
+					if ($(".cart-item-row").length === 0) {
+						location.reload();
+					}
+				});
+			});
+
+			// 全选/反选 -> 同步持久化到后端 /checkCart
+			$(".allCheck").off("click").on("click", function() {
+				var checked = $(this).is(":checked");
+				$(".allCheck").prop("checked", checked);
+				$(".cart-item-row .check").each(function() {
+					$(this).prop("checked", checked);
+					$.post("/checkCart", { skuId: $(this).val(), isChecked: checked ? 1 : 0 });
+				});
+				recalcCartTotals();
+			});
+
+			// 单选变化后重算总价并更新全选状态
+			$(".cart-item-row .check").off("click").on("change", function() {
+				recalcCartTotals();
+			});
+
+			// 删除选中的商品 -> 调用 /clearCheckedItems
+			$(".One_ShopFootBuy>div:first-child ul li:nth-child(2)").off("click").on("click", function() {
+				if ($(".cart-item-row .check:checked").length === 0) {
+					alert("请先勾选要删除的商品！");
+					return;
+				}
+				if (!confirm("确定删除所有已选中的商品吗？")) return;
+				$.post("/clearCheckedItems", function() {
+					location.reload();
+				});
+			});
+
+			// 顶部搜索框
+			function doCartSearch() {
+				var kw = $.trim($("#cartSearchInput").val());
+				location.href = kw ? ("http://search.ggg.com/list.html?keyword=" + encodeURIComponent(kw)) : "http://search.ggg.com/list.html";
+			}
+			$("#cartSearchBtn").click(doCartSearch);
+			$("#cartSearchInput").keydown(function(e) { if (e.which === 13) { e.preventDefault(); doCartSearch(); } });
+
+			// 初始计算一次精准总价与数量
+			recalcCartTotals();
+		});
 	</script>
 </html>

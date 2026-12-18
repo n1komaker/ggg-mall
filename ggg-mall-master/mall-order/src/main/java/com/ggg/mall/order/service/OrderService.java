@@ -44,6 +44,12 @@ public interface OrderService extends IService<OrderEntity> {
 
     List<OrderEntity> listCurrentMemberOrders();
 
+    OrderEntity getOrderDetail(String orderSn);
+
+    boolean cancelOrder(String orderSn);
+
+    boolean confirmReceipt(String orderSn);
+
     void quickCreateOrder(SeckillOrderDto orderDto);
 }
 

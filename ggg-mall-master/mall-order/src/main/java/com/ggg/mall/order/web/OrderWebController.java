@@ -74,6 +74,41 @@ public class OrderWebController {
         return "list";
     }
 
+    @GetMapping("/detail.html")
+    public String orderDetailPage(@RequestParam(value = "orderSn", required = false) String orderSn, Model model) {
+        model.addAttribute("order", orderService.getOrderDetail(orderSn));
+        return "detail";
+    }
+
+    @GetMapping("/payPage")
+    public String payPage(@RequestParam("orderSn") String orderSn, Model model) {
+        com.ggg.mall.order.entity.OrderEntity order = orderService.getOrderDetail(orderSn);
+        if (order == null) {
+            return "redirect:http://order.ggg.com/list.html";
+        }
+        OrderResponseVO responseVO = new OrderResponseVO();
+        responseVO.setCode(0);
+        responseVO.setOrderEntity(order);
+        model.addAttribute("orderResponseVO", responseVO);
+        return "pay";
+    }
+
+    @PostMapping("/order/cancel")
+    @ResponseBody
+    public com.ggg.common.utils.R cancelOrder(@RequestParam("orderSn") String orderSn) {
+        boolean ok = orderService.cancelOrder(orderSn);
+        return ok ? com.ggg.common.utils.R.ok("订单已取消，库存已释放")
+                : com.ggg.common.utils.R.error(400, "仅待付款订单可取消");
+    }
+
+    @PostMapping("/order/confirmReceipt")
+    @ResponseBody
+    public com.ggg.common.utils.R confirmReceipt(@RequestParam("orderSn") String orderSn) {
+        boolean ok = orderService.confirmReceipt(orderSn);
+        return ok ? com.ggg.common.utils.R.ok("已确认收货，订单完成")
+                : com.ggg.common.utils.R.error(400, "当前订单状态不可确认收货");
+    }
+
     @GetMapping("/orderPay/returnUrl")
     public String orderPay(@RequestParam(value = "orderSn",required = false) String orderSn,
                            @RequestParam(value = "out_trade_no",required = false) String out_trade_no){

@@ -1295,3 +1295,90 @@ a {
 .comment-sort-select:focus {
   border-color: #e1251b;
 }
+
+/* 发表评价表单与预约说明样式 */
+.comment-compose {
+  margin: 14px 0 8px;
+  padding: 14px 16px;
+  background: #fafafa;
+  border: 1px solid #eee;
+  border-radius: 4px;
+}
+.comment-compose-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #333;
+}
+.compose-stars .c-star {
+  cursor: pointer;
+  font-size: 18px;
+  color: #ddd;
+  margin-right: 2px;
+  user-select: none;
+}
+.compose-stars .c-star.active {
+  color: #e1251b;
+}
+.comment-compose-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.comment-compose-row textarea {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  font-size: 13px;
+  resize: vertical;
+  outline: none;
+}
+.comment-compose-row textarea:focus {
+  border-color: #e1251b;
+}
+.comment-compose-row button {
+  padding: 0 20px;
+  height: 54px;
+  background: #e1251b;
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.comment-compose-row button:hover {
+  background: #c81623;
+}
+.yuyue-guide {
+  padding: 20px 24px;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  color: #444;
+  line-height: 1.8;
+}
+.yuyue-guide h3 {
+  font-size: 16px;
+  color: #e1251b;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+.yuyue-guide-block {
+  margin-bottom: 14px;
+}
+.yuyue-guide-block h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 4px;
+}
+.yuyue-guide-block p {
+  font-size: 13px;
+  color: #666;
+  margin: 0;
+}

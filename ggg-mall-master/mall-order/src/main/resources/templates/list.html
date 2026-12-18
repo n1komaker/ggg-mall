@@ -20,7 +20,7 @@
      
       <div class="myjd">
         <h3>我的ggg商城</h3>
-        <button onclick="location.href='http://mall.ggg.com/home'">返回ggg商城首页</button>
+        <button onclick="location.href='http://mall.ggg.com/'">返回ggg商城首页</button>
       </div>
       <ul class="nav_ul">
         <li>首页</li>
@@ -147,20 +147,20 @@
         <div class="allOrder">
           <ul class="allOrderTop">
             <li>
-              <ol>
-                <li>全部订单</li>
-                <li>待付款</li>
-                <li>待收货</li>
-                <li>待评价</li>
+              <ol id="orderStatusTabs">
+                <li class="order-tab-active" data-status="all" style="cursor:pointer;color:#e1251b;font-weight:700;">全部订单</li>
+                <li data-status="0" style="cursor:pointer;">待付款</li>
+                <li data-status="1,2" style="cursor:pointer;">待发货/待收货</li>
+                <li data-status="3" style="cursor:pointer;">已完成</li>
+                <li data-status="4" style="cursor:pointer;">已关闭</li>
                 <div style="clear:both;"></div>
               </ol>
             </li>
-            <li class="allOrderTopLi">我的常购商品</li>
-            <li class="allOrderTopLi">好货清仓</li>
+            <li class="allOrderTopLi"><a href="http://mall.ggg.com/" style="color:inherit;text-decoration:none;">继续逛商城</a></li>
+            <li class="allOrderTopLi"><a href="http://cart.ggg.com/cart_list" style="color:inherit;text-decoration:none;">我的购物车</a></li>
             <li class="allOrderTopLastLi">
-              <span>订单回收站</span>
               <div>
-                <input type="text" placeholder="商品名称/商品编号/订单号"><button class="search"></button><button calss="gao">高级<i></i></button>
+                <input type="text" id="orderSearchInput" placeholder="输入订单号或商品名称筛选"><button type="button" id="orderSearchBtn" class="search"></button>
               </div>
             </li>
             <div class="clear:both;"></div>
@@ -203,12 +203,12 @@
         <div th:if="${#lists.isEmpty(orders)}" style="padding:56px 20px;text-align:center;color:#888;font-size:14px;">
           暂无订单记录，<a href="http://mall.ggg.com/" style="color:#e1251b;text-decoration:underline;">去商城逛逛</a>
         </div>
-        <table class="table" th:each="order : ${orders}">
+        <table class="table order-card-table" th:each="order : ${orders}" th:attr="data-status=${order.status},data-sn=${order.orderSn}">
           <tr>
             <td colspan="7" style="background:#F7F7F7">
               <span style="color:#888" th:text="${order.createTime != null ? #dates.format(order.createTime,'yyyy-MM-dd HH:mm:ss') : ''}">2026-12-17</span>
               <span style="margin-left:16px;"><ruby style="color:#888">订单号:</ruby> <b th:text="${order.orderSn}">0</b></span>
-              <span style="margin-left:16px;">ggg商城自营旗舰店<i class="table_i"></i></span>
+              <span style="margin-left:16px;">g商城自营旗舰店<i class="table_i"></i></span>
             </td>
           </tr>
           <tr class="tr" th:each="item,stat : ${order.orderItems}">
@@ -216,7 +216,7 @@
               <a th:href="${'http://item.ggg.com/' + item.skuId + '.html'}" style="display:inline-flex;align-items:center;gap:12px;color:#333;">
                 <img th:src="${item.skuPic != null ? item.skuPic : '/static/products/cat_1001.png'}" alt="" class="img">
                 <div>
-                  <p th:text="${item.skuName != null ? item.skuName : ('商品 SKU #' + item.skuId)}">商品名称</p>
+                  <p class="order-item-title" th:text="${item.skuName != null ? item.skuName : ('商品 SKU #' + item.skuId)}">商品名称</p>
                   <div style="color:#999;font-size:12px;margin-top:4px;" th:text="${item.skuAttrsVals}"></div>
                 </div>
               </a>
@@ -236,15 +236,26 @@
                 <li th:if="${order.status == 2}" style="color:#1890ff;font-weight:700;">已发货</li>
                 <li th:if="${order.status == 3}" style="color:#52c41a;font-weight:700;">已完成</li>
                 <li th:if="${order.status == 4}" style="color:#999;">已关闭</li>
-                <li class="tdLi" style="margin-top:6px;"><a href="http://order.ggg.com/detail.html" style="color:#666;">订单详情</a></li>
+                <li class="tdLi" style="margin-top:6px;"><a th:href="@{/detail.html(orderSn=${order.orderSn})}" style="color:#1890ff;">订单详情</a></li>
               </ul>
             </td>
             <td th:if="${stat.index == 0}" th:rowspan="${#lists.size(order.orderItems)}">
-              <button th:if="${order.status == 0}" th:onclick="|location.href='/orderPay/returnUrl?orderSn=${order.orderSn}'|">立即支付</button>
-              <button th:if="${order.status != 0}" onclick="location.href='http://mall.ggg.com/'">再次购买</button>
+              <div th:if="${order.status == 0}" style="display:flex;flex-direction:column;gap:6px;align-items:center;">
+                <button type="button" style="background:#e1251b;color:#fff;border:none;padding:5px 12px;border-radius:3px;cursor:pointer;" th:onclick="|location.href='/payPage?orderSn=${order.orderSn}'|">去支付</button>
+                <button type="button" class="js-cancel-order" style="background:#fff;color:#666;border:1px solid #ddd;padding:4px 10px;border-radius:3px;cursor:pointer;" th:attr="data-sn=${order.orderSn}">取消订单</button>
+              </div>
+              <div th:if="${order.status == 1 or order.status == 2}" style="display:flex;flex-direction:column;gap:6px;align-items:center;">
+                <button type="button" class="js-confirm-receipt" style="background:#52c41a;color:#fff;border:none;padding:5px 12px;border-radius:3px;cursor:pointer;" th:attr="data-sn=${order.orderSn}">确认收货</button>
+              </div>
+              <div th:if="${order.status == 3 or order.status == 4}">
+                <button type="button" style="background:#f5f5f5;color:#333;border:1px solid #ddd;padding:5px 12px;border-radius:3px;cursor:pointer;" onclick="location.href='http://mall.ggg.com/'">再次购买</button>
+              </div>
             </td>
           </tr>
         </table>
+        <div id="orderFilterEmpty" style="display:none;padding:40px 20px;text-align:center;color:#999;font-size:14px;">
+          当前筛选条件下暂无订单。
+        </div>
 
         <div class="order_btm">
           <div>
@@ -608,7 +619,7 @@
         <a href="javascript:void(0)">违法和不良信息举报电话：4006561155</a>
     </p>
     <p class="p4">
-        <a href="javascript:void(0)">Copyright © 2004 - 2017  ggg商城ggg.com 版权所有</a>
+        <a href="javascript:void(0)">Copyright © 2026  ggg商城ggg.com 版权所有</a>
         <a href="javascript:void(0)">消费者维权热线：4006067733</a>
         <a href="javascript:void(0)">经营证照</a>
     </p>
@@ -653,5 +664,53 @@
 </body>
 <script src="/static/order/list/js/jquery-3.1.1.min.js"></script>
 <script src="/static/order/list/js/index.js"></script>
-
+<script>
+  $(function() {
+    var curStatus = "all";
+    function filterOrders() {
+      var kw = $.trim($("#orderSearchInput").val()).toLowerCase();
+      var shown = 0;
+      $(".order-card-table").each(function() {
+        var $t = $(this);
+        var st = String($t.attr("data-status") || "");
+        var sn = String($t.attr("data-sn") || "").toLowerCase();
+        var title = ($t.find(".order-item-title").text() || "").toLowerCase();
+        var stOk = (curStatus === "all") || (curStatus.split(",").indexOf(st) !== -1);
+        var kwOk = !kw || sn.indexOf(kw) !== -1 || title.indexOf(kw) !== -1;
+        var ok = stOk && kwOk;
+        $t.toggle(ok);
+        if (ok) shown++;
+      });
+      if ($(".order-card-table").length > 0) {
+        $("#orderFilterEmpty").toggle(shown === 0);
+      }
+    }
+    $("#orderStatusTabs li").click(function() {
+      curStatus = $(this).attr("data-status") || "all";
+      $("#orderStatusTabs li").css({ color: "", fontWeight: "" });
+      $(this).css({ color: "#e1251b", fontWeight: "700" });
+      filterOrders();
+    });
+    $("#orderSearchBtn").click(filterOrders);
+    $("#orderSearchInput").on("input keydown", function(e) {
+      if (e.type === "input" || e.which === 13) filterOrders();
+    });
+    $(".js-cancel-order").click(function() {
+      var sn = $(this).attr("data-sn");
+      if (!confirm("确定要取消订单 " + sn + " 吗？取消后将立即释放锁定库存。")) return;
+      $.post("/order/cancel", { orderSn: sn }, function(res) {
+        alert((res && res.msg) ? res.msg : "操作完成");
+        location.reload();
+      });
+    });
+    $(".js-confirm-receipt").click(function() {
+      var sn = $(this).attr("data-sn");
+      if (!confirm("确认已收到商品并完成订单 " + sn + " 吗？")) return;
+      $.post("/order/confirmReceipt", { orderSn: sn }, function(res) {
+        alert((res && res.msg) ? res.msg : "操作完成");
+        location.reload();
+      });
+    });
+  });
+</script>
 </html>

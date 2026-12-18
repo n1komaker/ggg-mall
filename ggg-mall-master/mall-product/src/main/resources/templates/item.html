@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title></title>
+    <title th:text="${item.info != null ? item.info.skuTitle + ' - g商城' : '商品详情 - g商城'}">商品详情 - g商城</title>
     <link rel="stylesheet" type="text/css" href="/static/item/scss/shop.css" />
     <link rel="stylesheet" type="text/css" href="/static/item/scss/jd.css"/>
     <link rel="stylesheet" href="/static/item/scss/header.css" />
@@ -57,10 +57,12 @@
                 </li>
             </ul>
             <ul class="header_ul_right">
-                <li style="border: 0;"><a href="http://auth.ggg.com/login.html" class="aa">
-                    [[${session.loginUser !=null?session.loginUser.nickname:'你好，请登录:'}]]
-                </a></li>
-                <li><a href="http://auth.ggg.com/reg.html" style="color: red;">免费注册</a> |</li>
+                <li style="border: 0;" th:if="${session.loginUser == null}"><a href="http://auth.ggg.com/login.html" class="aa">你好，请登录</a></li>
+                <li style="border: 0;" th:if="${session.loginUser != null}">
+                    <a href="http://order.ggg.com/list.html" class="aa">欢迎，[[${session.loginUser.nickname}]]</a>
+                    <a href="http://auth.ggg.com/logout" style="color:#e1251b;margin-left:6px;">[退出]</a> |
+                </li>
+                <li th:if="${session.loginUser == null}"><a href="http://auth.ggg.com/reg.html" style="color: red;">免费注册</a> |</li>
                 <li><a href="http://order.ggg.com/list.html" class="aa">我的订单</a> |</li>
                 <li class="jingdong"><a href="javascript:void(0)">我的g商城</a><span class="glyphicon glyphicon-menu-down">|</span>
                     <ol class="jingdong_ol">
@@ -254,26 +256,26 @@
         <div class="nav_min">
             <div class="nav_top">
                 <div class="nav_top_one"><a href="http://mall.ggg.com/"><img src="/static/item/img/111.png" alt="g商城"/></a></div>
-                <div class="nav_top_two"><input type="text"/><button>搜索</button></div>
+                <div class="nav_top_two"><input type="text" id="itemSearchInput" placeholder="搜索 g商城 商品..."/><button id="itemSearchBtn" type="button">搜索</button></div>
                 <div class="nav_top_three"><a href="http://cart.ggg.com/cart_list">我的购物车</a><span class="glyphicon glyphicon-shopping-cart"></span>
                     <div class="nav_top_three_1">
-                        <img src="/static/item/img/44.png"/>购物车还没有商品，赶紧选购吧！
+                        <img src="/static/item/img/44.png"/><a href="http://cart.ggg.com/cart_list" style="color:#e1251b;">点击查看我的购物车</a>
                     </div>
                 </div>
             </div>
             <div class="nav_down">
                 <ul class="nav_down_ul">
-                    <li class="nav_down_ul_1" style="width: 24%;float: left;"><a href="javascript:void(0)">全部商品分类</a>
+                    <li class="nav_down_ul_1" style="width: 24%;float: left;"><a href="http://search.ggg.com/list.html">全部商品分类</a>
 
                     </li>
-                    <li class="ul_li"><a href="javascript:void(0)">服装城</a></li>
-                    <li class="ul_li"><a href="javascript:void(0)">美妆馆</a></li>
-                    <li class="ul_li"><a href="javascript:void(0)">超市</a></li>
-                    <li class="ul_li" style="border-right: 1px solid lavender;"><a href="javascript:void(0)">生鲜</a></li>
-                    <li class="ul_li"><a href="javascript:void(0)">全球购</a></li>
-                    <li class="ul_li"><a href="javascript:void(0)">闪购</a></li>
-                    <li class="ul_li" style="border-right: 1px solid lavender;"><a href="javascript:void(0)">拍卖</a></li>
-                    <li class="ul_li"><a href="javascript:void(0)">金融</a></li>
+                    <li class="ul_li"><a href="http://search.ggg.com/list.html?keyword=%E6%9C%8D%E8%A3%85">服装城</a></li>
+                    <li class="ul_li"><a href="http://search.ggg.com/list.html?keyword=%E7%BE%8E%E5%A6%86">美妆馆</a></li>
+                    <li class="ul_li"><a href="http://search.ggg.com/list.html?keyword=%E9%A3%9F%E5%93%81">超市</a></li>
+                    <li class="ul_li" style="border-right: 1px solid lavender;"><a href="http://search.ggg.com/list.html?keyword=%E7%94%9F%E9%B2%9C">生鲜</a></li>
+                    <li class="ul_li"><a href="http://search.ggg.com/list.html?keyword=%E6%89%8B%E6%9C%BA">全球购</a></li>
+                    <li class="ul_li"><a href="http://mall.ggg.com/">闪购</a></li>
+                    <li class="ul_li" style="border-right: 1px solid lavender;"><a href="http://search.ggg.com/list.html?keyword=%E6%95%B0%E7%A0%81">拍卖</a></li>
+                    <li class="ul_li"><a href="http://order.ggg.com/list.html">我的订单</a></li>
                 </ul>
             </div>
         </div>
@@ -983,6 +985,25 @@
                                 </li>
                             </ul>
                         </div>
+                        <!-- 发表新评价 -->
+                        <div class="comment-compose" id="commentCompose">
+                            <div class="comment-compose-header">
+                                <strong>发表评价</strong>
+                                <span class="compose-stars" id="composeStars" data-star="5">
+                                    评分：
+                                    <span class="c-star active" data-val="1">★</span>
+                                    <span class="c-star active" data-val="2">★</span>
+                                    <span class="c-star active" data-val="3">★</span>
+                                    <span class="c-star active" data-val="4">★</span>
+                                    <span class="c-star active" data-val="5">★</span>
+                                    <em id="composeStarLabel" style="font-style:normal;color:#e1251b;margin-left:6px;font-size:12px;">5分 非常满意</em>
+                                </span>
+                            </div>
+                            <div class="comment-compose-row">
+                                <textarea id="commentTextarea" rows="2" maxlength="500" placeholder="分享您的真实使用体验（需登录后发表）..."></textarea>
+                                <button type="button" id="submitCommentBtn" th:attr="data-sku-id=${item.info.skuId},data-spu-id=${item.info.spuId},data-attrs=${item.info.skuTitle}">提交评价</button>
+                            </div>
+                        </div>
                         <!-- 真实评价列表 -->
                         <div class="comment-list" id="commentList" th:attr="data-current-spu=${item.info.spuId}">
                             <div class="comment-item" th:each="c : ${item.comments}"
@@ -1007,7 +1028,23 @@
                             </div>
                         </div>
                     </li>
-                    <li class="shuoming actives" id="li5"></li>
+                    <li class="shuoming actives" id="li5">
+                        <div class="yuyue-guide">
+                            <h3>g商城 预约与抢购说明</h3>
+                            <div class="yuyue-guide-block">
+                                <h4>1. 预约流程</h4>
+                                <p>登录 g商城 账号后，选择心仪的商品颜色与版本规格，点击「加入购物车」或「立即抢购」即可锁定购买资格；秒杀商品请以活动开始时间为准。</p>
+                            </div>
+                            <div class="yuyue-guide-block">
+                                <h4>2. 库存与发货</h4>
+                                <p>提交订单后系统将为您实时锁定仓库库存（30 分钟内未完成支付，订单将自动关闭并释放库存）。付款成功后由 g商城 自营仓极速配货发货。</p>
+                            </div>
+                            <div class="yuyue-guide-block">
+                                <h4>3. 正品与售后保障</h4>
+                                <p>g商城 自营商品均享受全国联保、7 天无理由退货、15 天质量问题换货服务，开具正规电子发票。</p>
+                            </div>
+                        </div>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -1022,77 +1059,77 @@
     </div>
     <div class="table">
         <dl>
-            <dt><a href="http://search.ggg.com/list.html?keyword=%E8%B4%AD%E7%89%A9%E6%8C%87%E5%8D%97">购物指南</a></dt>
+            <dt><a href="javascript:void(0)">购物指南</a></dt>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E8%B4%AD%E7%89%A9%E6%B5%81%E7%A8%8B">购物流程</a>
+                <a href="javascript:void(0)">购物流程</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E4%BC%9A%E5%91%98%E4%BB%8B%E7%BB%8D">会员介绍</a>
+                <a href="javascript:void(0)">会员介绍</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E7%94%9F%E6%B4%BB%E6%97%85%E8%A1%8C/%E5%9B%A2%E8%B4%AD">生活旅行/团购</a>
+                <a href="javascript:void(0)">生活旅行/团购</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98">常见问题</a>
+                <a href="javascript:void(0)">常见问题</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%A4%A7%E5%AE%B6%E7%94%B5">大家电</a>
+                <a href="javascript:void(0)">大家电</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E7%BB%83%E4%B9%A0%E5%AE%A2%E6%9C%8D">练习客服</a>
+                <a href="javascript:void(0)">联系客服</a>
             </dd>
         </dl>
         <dl>
-            <dt><a href="http://search.ggg.com/list.html?keyword=%E9%85%8D%E9%80%81%E6%96%B9%E5%BC%8F">配送方式</a></dt>
+            <dt><a href="javascript:void(0)">配送方式</a></dt>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E4%B8%8A%E9%97%A8%E8%87%AA%E6%8F%90">上门自提</a>
+                <a href="javascript:void(0)">上门自提</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=211%E9%99%90%E6%97%B6%E8%BE%BE">211限时达</a>
+                <a href="javascript:void(0)">211限时达</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E9%85%8D%E9%80%81%E6%9C%8D%E5%8A%A1%E6%9F%A5%E8%AF%A2">配送服务查询</a>
+                <a href="javascript:void(0)">配送服务查询</a>
             </dd>
             <dd>
                 <a href="javascript:void(0)"></a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E6%B5%B7%E5%A4%96%E9%85%8D%E9%80%81">海外配送</a>
+                <a href="javascript:void(0)">海外配送</a>
             </dd>
             <dd></dd>
         </dl>
         <dl>
-            <dt><a href="http://search.ggg.com/list.html?keyword=%E6%94%AF%E4%BB%98%E6%96%B9%E5%BC%8F">支付方式</a></dt>
+            <dt><a href="javascript:void(0)">支付方式</a></dt>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E8%B4%A7%E5%88%B0%E4%BB%98%E6%AC%BE">货到付款</a>
+                <a href="javascript:void(0)">货到付款</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%9C%A8%E7%BA%BF%E6%94%AF%E4%BB%98">在线支付</a>
+                <a href="javascript:void(0)">在线支付</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%88%86%E6%9C%9F%E4%BB%98%E6%AC%BE">分期付款</a>
+                <a href="javascript:void(0)">分期付款</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E9%82%AE%E5%B1%80%E6%B1%87%E6%AC%BE">邮局汇款</a>
+                <a href="javascript:void(0)">邮局汇款</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%85%AC%E5%8F%B8%E8%BD%AC%E8%B4%A6">公司转账</a>
+                <a href="javascript:void(0)">公司转账</a>
             </dd>
             <dd></dd>
         </dl>
         <dl>
-            <dt><a href="http://search.ggg.com/list.html?keyword=%E5%94%AE%E5%90%8E%E6%9C%8D%E5%8A%A1">售后服务</a></dt>
+            <dt><a href="javascript:void(0)">售后服务</a></dt>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%94%AE%E5%90%8E%E6%94%BF%E7%AD%96">售后政策</a>
+                <a href="javascript:void(0)">售后政策</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E4%BB%B7%E6%A0%BC%E4%BF%9D%E6%8A%A4">价格保护</a>
+                <a href="javascript:void(0)">价格保护</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E9%80%80%E6%AC%BE%E8%AF%B4%E6%98%8E">退款说明</a>
+                <a href="javascript:void(0)">退款说明</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E8%BF%94%E4%BF%AE/%E9%80%80%E6%8D%A2%E8%B4%A7">返修/退换货</a>
+                <a href="javascript:void(0)">返修/退换货</a>
             </dd>
             <dd>
                 <a href="http://order.ggg.com/list.html">取消订单</a>
@@ -1100,24 +1137,24 @@
             <dd></dd>
         </dl>
         <dl class="dls">
-            <dt><a href="http://search.ggg.com/list.html?keyword=%E7%89%B9%E8%89%B2%E6%9C%8D%E5%8A%A1">特色服务</a></dt>
+            <dt><a href="javascript:void(0)">特色服务</a></dt>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%A4%BA%E5%AE%9D%E5%B2%9B">夺宝岛</a>
+                <a href="javascript:void(0)">夺宝岛</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=DIY%E8%A3%85%E6%9C%BA">DIY装机</a>
+                <a href="javascript:void(0)">DIY装机</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%BB%B6%E4%BF%9D%E6%9C%8D%E5%8A%A1">延保服务</a>
+                <a href="javascript:void(0)">延保服务</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E4%BA%AC%E4%B8%9CE%E5%8D%A1">g商城E卡</a>
+                <a href="javascript:void(0)">g商城E卡</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E4%BA%AC%E4%B8%9C%E9%80%9A%E4%BF%A1">g商城通信</a>
+                <a href="javascript:void(0)">g商城通信</a>
             </dd>
             <dd>
-                <a href="http://search.ggg.com/list.html?keyword=%E4%BA%AC%E4%B8%9CJD%2B">g商城Plus</a>
+                <a href="javascript:void(0)">g商城Plus</a>
             </dd>
         </dl>
     </div>
@@ -1125,88 +1162,88 @@
     <div class="guanyuwomen">
         <ul>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%85%B3%E4%BA%8E%E6%88%91%E4%BB%AC">关于我们</a>
+                <a href="javascript:void(0)">关于我们</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E8%81%94%E7%B3%BB%E6%88%91%E4%BB%AC">联系我们</a>
+                <a href="javascript:void(0)">联系我们</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E8%81%94%E7%B3%BB%E5%AE%A2%E6%9C%8D">联系客服</a>
+                <a href="javascript:void(0)">联系客服</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%90%88%E4%BD%9C%E6%8B%9B%E5%95%86">合作招商</a>
+                <a href="javascript:void(0)">合作招商</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%95%86%E5%AE%B6%E5%B8%AE%E5%8A%A9">商家帮助</a>
+                <a href="javascript:void(0)">商家帮助</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E8%90%A5%E9%94%80%E4%B8%AD%E5%BF%83">营销中心</a>
+                <a href="javascript:void(0)">营销中心</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E6%89%8B%E6%9C%BA%E4%BA%AC%E4%B8%9C">手机g商城</a>
+                <a href="javascript:void(0)">手机g商城</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E5%8F%8B%E6%83%85%E9%93%BE%E6%8E%A5">友情链接</a>
+                <a href="javascript:void(0)">友情链接</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E9%94%80%E5%94%AE%E8%81%94%E7%9B%9F">销售联盟</a>
+                <a href="javascript:void(0)">销售联盟</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E4%BA%AC%E4%B8%9C%E7%A4%BE%E5%8C%BA">g商城社区</a>
+                <a href="javascript:void(0)">g商城社区</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E9%A3%8E%E9%99%A9%E6%A3%80%E6%B5%8B">风险检测</a>
+                <a href="javascript:void(0)">风险检测</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E9%9A%90%E7%A7%81%E6%94%BF%E7%AD%96">隐私政策</a>
+                <a href="javascript:void(0)">隐私政策</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=%E4%BA%AC%E4%B8%9C%E5%85%AC%E7%9B%8A">g商城公益</a>
+                <a href="javascript:void(0)">g商城公益</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=English%20Si">English Site</a>
+                <a href="javascript:void(0)">English Site</a>
             </li>
             <li>|</li>
             <li>
-                <a href="http://search.ggg.com/list.html?keyword=Mdeila%20%24%20I">Mdeila $ IR</a>
+                <a href="javascript:void(0)">Mdeila $ IR</a>
             </li>
         </ul>
     </div>
     <!--jieshoa-->
     <p class="p1"><img src="/static/item/img/56a0a994Nf1b662dc.png" />
-        <a href="http://search.ggg.com/list.html?keyword=%E4%BA%AC%E5%85%AC%E7%BD%91%E5%AE%89%E5%A4%87%201100"> 京公网安备 11000002000088号</a>|
-        <a href="http://search.ggg.com/list.html?keyword=%E4%BA%ACICP%E8%AF%8107035"> 京ICP证070359号</a>|
-        <a href="http://search.ggg.com/list.html?keyword=%E4%BA%92%E8%81%94%E7%BD%91%E8%8D%AF%E5%93%81%E4%BF%A1%E6%81%AF%E6%9C%8D%E5%8A%A1%E8%B5%84"> 互联网药品信息服务资格证编号(京)-经营性-2014-0008 </a>|
-        <a href="http://search.ggg.com/list.html?keyword=%E6%96%B0%E5%87%BA%E5%8F%91%E4%BA%AC%E9%9B%B6%20%E5%AD%97%E7%AC%AC%E5%A4%A71">新出发京零 字第大120007号</a>
+        <a href="javascript:void(0)"> 京公网安备 11000002000088号</a>|
+        <a href="javascript:void(0)"> 京ICP证070359号</a>|
+        <a href="javascript:void(0)"> 互联网药品信息服务资格证编号(京)-经营性-2014-0008 </a>|
+        <a href="javascript:void(0)">新出发京零 字第大120007号</a>
     </p>
     <p class="p1">
-        <a href="http://search.ggg.com/list.html?keyword=%E4%BA%92%E8%81%94%E7%BD%91%E5%87%BA%E7%89%88%E8%AE%B8%E5%8F%AF%E8%AF%81%E7%BC%96%E5%8F%B7"> 互联网出版许可证编号新出网证(京)字150号</a>|
-        <a href="http://search.ggg.com/list.html?keyword=%E5%87%BA%E7%89%88%E7%89%A9%E7%BB%8F%E8%90%A5%E8%AE%B8%E5%8F%AF%E8%AF%81"> 出版物经营许可证</a>|
-        <a href="http://search.ggg.com/list.html?keyword=%E7%BD%91%E7%BB%9C%E6%96%87%E5%8C%96%E7%BB%8F%E8%90%A5%E8%AE%B8%E5%8F%AF%E8%AF%81%E4%BA%AC"> 网络文化经营许可证京网文 </a>|
-        <a href="http://search.ggg.com/list.html?keyword=%5B2014%5D2148">[2014]2148-348号 </a>|
-        <a href="http://search.ggg.com/list.html?keyword=%E8%BF%9D%E6%B3%95%E5%92%8C%E4%B8%8D%E8%89%AF%E4%BF%A1%E6%81%AF%E4%B8%BE%E6%8A%A5%E7%94%B5"> 违法和不良信息举报电话 </a>|
-        <a href="http://search.ggg.com/list.html?keyword=%EF%BC%9A400656115">：4006561155 </a>
+        <a href="javascript:void(0)"> 互联网出版许可证编号新出网证(京)字150号</a>|
+        <a href="javascript:void(0)"> 出版物经营许可证</a>|
+        <a href="javascript:void(0)"> 网络文化经营许可证京网文 </a>|
+        <a href="javascript:void(0)">[2014]2148-348号 </a>|
+        <a href="javascript:void(0)"> 违法和不良信息举报电话 </a>|
+        <a href="javascript:void(0)">：4006561155 </a>
     </p>
     <p class="p1">
-        <a href="http://search.ggg.com/list.html?keyword=Copyright%20"> Copyright © 2026 g商城 GGG.COM 版权所有</a>|
-        <a href="http://search.ggg.com/list.html?keyword=%E6%B6%88%E8%B4%B9%E8%80%85%E7%BB%B4%E6%9D%83%E7%83%AD%E7%BA%BF%EF%BC%9A40"> 消费者维权热线：4006067733 经营证照</a>|
+        <a href="javascript:void(0)"> Copyright © 2026 g商城 GGG.COM 版权所有</a>|
+        <a href="javascript:void(0)"> 消费者维权热线：4006067733 经营证照</a>|
     </p>
     <p class="p1">
-        <a href="http://search.ggg.com/list.html?keyword=%E4%BA%AC%E4%B8%9C%E6%97%97%E4%B8%8B%E7%BD%91%E7%AB%99%EF%BC%9A%E4%BA%AC%E4%B8%9C%E6%94%AF"> g商城旗下网站：g商城支付</a>|
-        <a href="http://search.ggg.com/list.html?keyword=%E4%BA%AC%E4%B8%9C%E4%BA%91"> g商城云</a>
+        <a href="javascript:void(0)"> g商城旗下网站：g商城支付</a>|
+        <a href="javascript:void(0)"> g商城云</a>
     </p>
     <p class="p3">
         <img src="/static/item/img/54b8871eNa9a7067e.png" />
@@ -1219,7 +1256,7 @@
 </div>
 <div class="Fixedbian">
     <ul>
-        <li class="li1"><a class="aaa" href="http://search.ggg.com/list.html?keyword=%E9%A1%B6%E9%83%A8">顶部</a></li>
+        <li class="li1"><a class="aaa" href="javascript:void(0)" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">顶部</a></li>
     </ul>
 </div>
 <div class="gouwuchexiaguo">
@@ -1358,6 +1395,83 @@
     });
     // 页面加载完成后立即刷新一次实时统计数字与好评度
     applyCommentFilter();
+
+    // 详情页顶部搜索框跳转搜索页
+    function doItemSearch() {
+        var kw = $.trim($("#itemSearchInput").val());
+        location.href = kw ? ("http://search.ggg.com/list.html?keyword=" + encodeURIComponent(kw)) : "http://search.ggg.com/list.html";
+    }
+    $("#itemSearchBtn").click(doItemSearch);
+    $("#itemSearchInput").keydown(function(e) {
+        if (e.which === 13) { e.preventDefault(); doItemSearch(); }
+    });
+
+    // 发表商品评价：选星与提交
+    var starLabels = {1: "1分 很不满意", 2: "2分 不满意", 3: "3分 一般", 4: "4分 满意", 5: "5分 非常满意"};
+    $("#composeStars .c-star").click(function() {
+        var val = parseInt($(this).attr("data-val"), 10) || 5;
+        $("#composeStars").attr("data-star", val);
+        $("#composeStars .c-star").each(function() {
+            $(this).toggleClass("active", parseInt($(this).attr("data-val"), 10) <= val);
+        });
+        $("#composeStarLabel").text(starLabels[val] || (val + "分"));
+    });
+    $("#submitCommentBtn").click(function() {
+        if (!isLogin) {
+            if (confirm("请先登录后再发表评价！是否立即前往登录？")) {
+                location.href = "http://auth.ggg.com/login.html?originUrl=" + encodeURIComponent(window.location.href);
+            }
+            return;
+        }
+        var content = $.trim($("#commentTextarea").val());
+        if (!content) {
+            alert("请输入评价内容！");
+            return;
+        }
+        var $btn = $(this).prop("disabled", true).text("提交中...");
+        var star = parseInt($("#composeStars").attr("data-star"), 10) || 5;
+        $.post("/item/comment/add", {
+            skuId: $btn.attr("data-sku-id"),
+            spuId: $btn.attr("data-spu-id"),
+            star: star,
+            content: content,
+            spuAttributes: $btn.attr("data-attrs") || ""
+        }, function(res) {
+            $btn.prop("disabled", false).text("提交评价");
+            if (res && res.code === 0 && res.comment) {
+                var c = res.comment;
+                var nick = c.memberNickName || "g商城用户";
+                var starsHtml = "";
+                for (var i = 0; i < (c.star || 5); i++) starsHtml += "<span>★</span>";
+                var nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");
+                var $item = $('<div class="comment-item" data-has-img="false"></div>')
+                    .attr("data-star", c.star || 5)
+                    .attr("data-spu", c.spuId || "")
+                    .attr("data-time", Date.now())
+                    .attr("data-idx", -1);
+                $item.append(
+                    $('<div class="comment-user"></div>')
+                        .append($('<span class="comment-avatar"></span>').text(nick.substring(0, 1)))
+                        .append($('<span class="comment-name"></span>').text(nick))
+                );
+                $item.append(
+                    $('<div class="comment-body"></div>')
+                        .append($('<div class="comment-star"></div>').html(starsHtml))
+                        .append($('<p class="comment-content"></p>').text(c.content))
+                        .append($('<div class="comment-meta"></div>').append($('<span></span>').text(nowStr)))
+                );
+                $("#commentList").prepend($item);
+                $("#commentTextarea").val("");
+                applyCommentFilter();
+                alert("评价发表成功，好评度已实时更新！");
+            } else {
+                alert((res && res.msg) ? res.msg : "发表评价失败，请稍后重试");
+            }
+        }).fail(function() {
+            $btn.prop("disabled", false).text("提交评价");
+            alert("网络异常，发表评价失败");
+        });
+    });
     $(".js-contact-service").click(function(e){
         e.preventDefault();
         alert("客服在线时间：09:00-22:00，欢迎咨询 ggg 商城官方客服！");

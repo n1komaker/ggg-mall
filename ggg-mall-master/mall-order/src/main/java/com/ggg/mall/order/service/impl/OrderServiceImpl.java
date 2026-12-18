@@ -298,6 +298,76 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
         return orders;
     }
 
+    @Override
+    public OrderEntity getOrderDetail(String orderSn) {
+        MemberVO memberVO = (MemberVO) AuthInterceptor.threadLocal.get();
+        if (memberVO == null) return null;
+        OrderEntity order;
+        if (!StringUtils.isEmpty(orderSn)) {
+            order = this.getOne(new QueryWrapper<OrderEntity>()
+                    .eq("order_sn", orderSn)
+                    .eq("member_id", memberVO.getId())
+                    .last("LIMIT 1"));
+        } else {
+            order = this.getOne(new QueryWrapper<OrderEntity>()
+                    .eq("member_id", memberVO.getId())
+                    .orderByDesc("id")
+                    .last("LIMIT 1"));
+        }
+        if (order != null) {
+            List<OrderItemEntity> items = orderItemService.list(
+                    new QueryWrapper<OrderItemEntity>().eq("order_sn", order.getOrderSn()));
+            order.setOrderItems(items != null ? items : Collections.emptyList());
+        }
+        return order;
+    }
+
+    @Transactional
+    @Override
+    public boolean cancelOrder(String orderSn) {
+        MemberVO memberVO = (MemberVO) AuthInterceptor.threadLocal.get();
+        if (memberVO == null || StringUtils.isEmpty(orderSn)) return false;
+        OrderEntity order = this.getOne(new QueryWrapper<OrderEntity>()
+                .eq("order_sn", orderSn)
+                .eq("member_id", memberVO.getId())
+                .last("LIMIT 1"));
+        if (order == null || order.getStatus() == null
+                || order.getStatus() != OrderConstant.OrderStateEnum.FOR_THE_PAYMENT.getCode()) {
+            return false;
+        }
+        this.updateOrderStatus(orderSn, OrderConstant.OrderStateEnum.CLOSE.getCode());
+        try {
+            wareFeignService.unlockOrderStock(orderSn);
+        } catch (Exception e) {
+            System.err.println("unlockOrderStock failed on cancel for " + orderSn + ": " + e.getMessage());
+        }
+        return true;
+    }
+
+    @Transactional
+    @Override
+    public boolean confirmReceipt(String orderSn) {
+        MemberVO memberVO = (MemberVO) AuthInterceptor.threadLocal.get();
+        if (memberVO == null || StringUtils.isEmpty(orderSn)) return false;
+        OrderEntity order = this.getOne(new QueryWrapper<OrderEntity>()
+                .eq("order_sn", orderSn)
+                .eq("member_id", memberVO.getId())
+                .last("LIMIT 1"));
+        if (order == null || order.getStatus() == null) return false;
+        int st = order.getStatus();
+        if (st != OrderConstant.OrderStateEnum.TO_SEND_GOODS.getCode()
+                && st != OrderConstant.OrderStateEnum.HAS_BEEN_SHIPPED.getCode()) {
+            return false;
+        }
+        OrderEntity update = new OrderEntity();
+        update.setId(order.getId());
+        update.setStatus(OrderConstant.OrderStateEnum.HAS_BEEN_COMPLETED.getCode());
+        update.setConfirmStatus(1);
+        update.setReceiveTime(new Date());
+        this.updateById(update);
+        return true;
+    }
+
     /**
      * 快速完成订单的处理  秒杀活动
      * @param orderDto

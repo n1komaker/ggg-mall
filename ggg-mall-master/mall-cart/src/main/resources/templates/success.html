@@ -2,11 +2,10 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8"/>
-    <title></title>
+    <title>商品已成功加入购物车 - g商城</title>
     <script type="text/javascript" src="/static/cart/js/jquery-3.1.1.min.js"></script>
     <script type="text/javascript" src="/static/cart/bootstrap/js/bootstrap.js"></script>
     <script type="text/javascript" src="/static/cart/js/swiper.min.js"></script>
-    <script src="js/swiper.min.js"></script>
     <link rel="stylesheet" type="text/css" href="/static/cart/css/swiper.min.css"/>
     <link rel="stylesheet" type="text/css" href="/static/cart/bootstrap/css/bootstrap.css"/>
     <link rel="stylesheet" type="text/css" href="/static/cart/css/success.css"/>
@@ -19,7 +18,7 @@
     <div class="hd_wrap_top">
         <ul class="hd_wrap_left">
             <li class="hd_home"><i class="glyphicon glyphicon-home"></i>
-                <a href="http://mall.ggg.com/home">ggg商城首页</a>
+                <a href="http://mall.ggg.com/">g商城首页</a>
             </li>
 
         </ul>
@@ -27,12 +26,15 @@
         <ul class="hd_wrap_right">
 
             <li th:if="${session.loginUser == null}"><a href="http://auth.ggg.com/login.html" style="color: red;">你好，请登录</a></li>
-            <li th:if="${session.loginUser != null}"><span style="color: red;">[[${session.loginUser.nickname}]]</span></li>
+            <li th:if="${session.loginUser != null}">
+                <a href="http://order.ggg.com/list.html" style="color: #e1251b;">欢迎，[[${session.loginUser.nickname}]]</a>
+                <a href="http://auth.ggg.com/logout" style="color:#666;margin-left:6px;">[退出]</a>
+            </li>
 
             <li class="spacer"></li>
 
             <li>
-                <a href="/javascript:;">我的订单</a>
+                <a href="http://order.ggg.com/list.html">我的订单</a>
             </li>
 
 
@@ -46,11 +48,11 @@
 
         <div class="nav_top">
             <div class="nav_top_one">
-                <a href="http://mall.ggg.com/home"><img src="/static/cart/img/logo1.jpg"
+                <a href="http://mall.ggg.com/"><img src="/static/cart/img/logo1.jpg"
                                                         style="height: 60px;width:180px;"/></a>
             </div>
-            <div class="nav_top_two"><input type="text"/>
-                <button>搜索</button>
+            <div class="nav_top_two"><input type="text" id="succSearchInput" placeholder="搜索 g商城 商品..."/>
+                <button id="succSearchBtn" type="button">搜索</button>
             </div>
 
 
@@ -70,7 +72,7 @@
                             <h3 class="ftx-02">商品已成功加入购物车</h3></div>
                         <div class="p-item">
                             <div class="p-img">
-                                <a href="/javascript:;" target="_blank">
+                                <a th:href="|http://item.ggg.com/${item.skuId}.html|">
                                     <img style="height: 60px;width:60px;" th:src="${item.image}"></a>
                             </div>
                             <div class="p-info">
@@ -101,5 +103,12 @@
 </div>
 </body>
 <script type="text/javascript" src="/static/cart/js/success.js"></script>
-
+<script type="text/javascript">
+    function doSuccSearch() {
+        var kw = $.trim($("#succSearchInput").val());
+        location.href = kw ? ("http://search.ggg.com/list.html?keyword=" + encodeURIComponent(kw)) : "http://search.ggg.com/list.html";
+    }
+    $("#succSearchBtn").click(doSuccSearch);
+    $("#succSearchInput").keydown(function(e){ if(e.which === 13){ e.preventDefault(); doSuccSearch(); } });
+</script>
 </html>
