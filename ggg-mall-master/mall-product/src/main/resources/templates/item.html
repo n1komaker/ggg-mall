@@ -1278,22 +1278,20 @@
         $(this).attr("data-idx", idx);
     });
     function applyCommentFilter() {
-        var cntAll = 0, cntGood = 0, cntMid = 0, cntBad = 0, cntImg = 0, visible = 0;
+        var totalAll = 0, totalGood = 0, cntMid = 0, cntBad = 0, cntImg = 0, visible = 0;
         $("#commentList .comment-item").each(function() {
             var $el = $(this);
             var star = parseInt($el.attr("data-star"), 10) || 5;
             var hasImg = $el.attr("data-has-img") === "true";
             var text = $el.find(".comment-content").text() || "";
-            // 先按当前选中的标签统计实时好评度与各分类数量
-            var kwOk = !commentFilterState.kw || text.indexOf(commentFilterState.kw) !== -1;
-            if (kwOk) {
-                cntAll++;
-                if (star >= 4) cntGood++;
-                else if (star === 3) cntMid++;
-                else cntBad++;
-                if (hasImg) cntImg++;
-            }
-            var ok = kwOk;
+            // 始终按当前商品全部评价统计好评度与分类数（不随标签筛选变动）
+            totalAll++;
+            if (star >= 4) totalGood++;
+            else if (star === 3) cntMid++;
+            else cntBad++;
+            if (hasImg) cntImg++;
+
+            var ok = !commentFilterState.kw || text.indexOf(commentFilterState.kw) !== -1;
             if (commentFilterState.type === "good" && star < 4) ok = false;
             if (commentFilterState.type === "mid" && star !== 3) ok = false;
             if (commentFilterState.type === "bad" && star > 2) ok = false;
@@ -1301,12 +1299,12 @@
             $el.toggle(ok);
             if (ok) visible++;
         });
-        $("#cntAll").text(cntAll);
-        $("#cntGood").text(cntGood);
+        $("#cntAll").text(totalAll);
+        $("#cntGood").text(totalGood);
         $("#cntMid").text(cntMid);
         $("#cntBad").text(cntBad);
         $("#cntImg").text(cntImg);
-        var rate = cntAll > 0 ? Math.round(cntGood * 100 / cntAll) : 0;
+        var rate = totalAll > 0 ? Math.round(totalGood * 100 / totalAll) : 0;
         $("#goodRateVal").text(rate + "%");
         $("#commentEmptyTip").toggle(visible === 0);
     }
