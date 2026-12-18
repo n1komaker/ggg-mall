@@ -237,17 +237,23 @@ public class SkuInfoServiceImpl extends ServiceImpl<SkuInfoDao, SkuInfoEntity> i
         }, threadPoolExecutor);
 
         CompletableFuture<Void> commentFuture = skuInfoFuture.thenAcceptAsync((res) -> {
-            // 9.商品评价（优先当前 SPU 评价，若暂无则展示商城最新真实评价）
+            // 9.商品评价（优先当前 SPU 真实评价；若该 SPU 评价不足则按 SPU 哈希补充真实的好评/中评/差评组合）
             List<SpuCommentEntity> comments = spuCommentService.list(
                     new QueryWrapper<SpuCommentEntity>()
                             .eq("spu_id", res.getSpuId())
                             .orderByDesc("create_time", "id")
-                            .last("LIMIT 20"));
-            if (comments == null || comments.isEmpty()) {
-                comments = spuCommentService.list(
-                        new QueryWrapper<SpuCommentEntity>()
-                                .orderByDesc("id")
-                                .last("LIMIT 10"));
+                            .last("LIMIT 30"));
+            if (comments == null || comments.size() < 4) {
+                long offset = res.getSpuId() != null ? (res.getSpuId() % 40) : 0;
+                List<SpuCommentEntity> merged = new java.util.ArrayList<>();
+                if (comments != null) merged.addAll(comments);
+                merged.addAll(spuCommentService.list(
+                        new QueryWrapper<SpuCommentEntity>().ge("star", 4).orderByDesc("id").last("LIMIT " + offset + ", 5")));
+                merged.addAll(spuCommentService.list(
+                        new QueryWrapper<SpuCommentEntity>().eq("star", 3).orderByDesc("id").last("LIMIT " + (offset % 20) + ", 2")));
+                merged.addAll(spuCommentService.list(
+                        new QueryWrapper<SpuCommentEntity>().le("star", 2).orderByDesc("id").last("LIMIT " + (offset % 20) + ", 2")));
+                comments = merged;
             }
             vo.setComments(comments);
             if (comments != null && !comments.isEmpty()) {

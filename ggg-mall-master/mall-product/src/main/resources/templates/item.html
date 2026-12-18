@@ -949,7 +949,7 @@
                         <div class="nav">
                             <div class="left">
                                 <p class="haoping">好评度</p>
-                                <p><span>[[${item.goodRate}]]%</span></p>
+                                <p><span id="goodRateVal">[[${item.goodRate}]]%</span></p>
                             </div>
                             <div class="right">
                                 <ul>
@@ -960,8 +960,7 @@
                                     <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="颜值">颜值很高</a></li>
                                     <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="顺手">使用顺手</a></li>
                                     <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="客服">客服耐心</a></li>
-                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="好评">五星好评</a></li>
-                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="">全部标签</a></li>
+                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="慢">物流偏慢</a></li>
                                 </ul>
                             </div>
                         </div>
@@ -969,12 +968,18 @@
                         <div class="allpingjia">
                             <ul>
                                 <li class="comment-tab-active"><a href="javascript:void(0)" class="js-comment-filter" data-filter="all">全部评价（<span id="cntAll">[[${item.comments != null ? item.comments.size() : 0}]]</span>）</a></li>
-                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="good">好评</a></li>
-                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="mid">中评</a></li>
-                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="bad">差评</a></li>
-                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="img">晒图</a></li>
-                                <li><label style="cursor:pointer;font-size:12px;color:#666;"><input type="checkbox" id="onlyCurrentSpu" style="vertical-align:middle;margin-right:4px;"/>只看当前商品</label></li>
-                                <li class="imga" style="float: right;"><a href="javascript:void(0)" class="js-comment-sort" data-sort="time">按时间排序 <img src="/static/item/img/animaite.png"/> </a>
+                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="good">好评（<span id="cntGood">0</span>）</a></li>
+                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="mid">中评（<span id="cntMid">0</span>）</a></li>
+                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="bad">差评（<span id="cntBad">0</span>）</a></li>
+                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="img">晒图（<span id="cntImg">0</span>）</a></li>
+                                <li class="imga" style="float: right;">
+                                    <select id="commentSortSelect" class="comment-sort-select" aria-label="评价排序">
+                                        <option value="default">推荐排序</option>
+                                        <option value="time_desc">时间由新到旧</option>
+                                        <option value="time_asc">时间由旧到新</option>
+                                        <option value="star_desc">评分由高到低</option>
+                                        <option value="star_asc">评分由低到高</option>
+                                    </select>
                                 </li>
                             </ul>
                         </div>
@@ -1267,59 +1272,94 @@
         $(this).find("span").text(!followed ? "✓ 已关注" : "关注").css("color", !followed ? "#e1251b" : "");
     });
 
-    // 商品评价页内筛选与排序（不跳转搜索页）
-    var commentFilterState = { type: "all", kw: "", onlyCurrent: false, sortAsc: false };
+    // 商品评价页内筛选、实时统计好评度、再次点击取消选中、下拉排序
+    var commentFilterState = { type: "all", kw: "" };
+    $("#commentList .comment-item").each(function(idx) {
+        $(this).attr("data-idx", idx);
+    });
     function applyCommentFilter() {
-        var currentSpu = String($("#commentList").attr("data-current-spu") || "");
-        var visible = 0;
+        var cntAll = 0, cntGood = 0, cntMid = 0, cntBad = 0, cntImg = 0, visible = 0;
         $("#commentList .comment-item").each(function() {
             var $el = $(this);
             var star = parseInt($el.attr("data-star"), 10) || 5;
             var hasImg = $el.attr("data-has-img") === "true";
-            var spu = String($el.attr("data-spu") || "");
             var text = $el.find(".comment-content").text() || "";
-            var ok = true;
+            // 先按当前选中的标签统计实时好评度与各分类数量
+            var kwOk = !commentFilterState.kw || text.indexOf(commentFilterState.kw) !== -1;
+            if (kwOk) {
+                cntAll++;
+                if (star >= 4) cntGood++;
+                else if (star === 3) cntMid++;
+                else cntBad++;
+                if (hasImg) cntImg++;
+            }
+            var ok = kwOk;
             if (commentFilterState.type === "good" && star < 4) ok = false;
             if (commentFilterState.type === "mid" && star !== 3) ok = false;
             if (commentFilterState.type === "bad" && star > 2) ok = false;
             if (commentFilterState.type === "img" && !hasImg) ok = false;
-            if (commentFilterState.kw && text.indexOf(commentFilterState.kw) === -1) ok = false;
-            if (commentFilterState.onlyCurrent && spu !== currentSpu) ok = false;
             $el.toggle(ok);
             if (ok) visible++;
         });
+        $("#cntAll").text(cntAll);
+        $("#cntGood").text(cntGood);
+        $("#cntMid").text(cntMid);
+        $("#cntBad").text(cntBad);
+        $("#cntImg").text(cntImg);
+        var rate = cntAll > 0 ? Math.round(cntGood * 100 / cntAll) : 0;
+        $("#goodRateVal").text(rate + "%");
         $("#commentEmptyTip").toggle(visible === 0);
     }
+    // 点击筛选分类（好评/中评/差评/晒图）：再次点击同一项取消勾选并回到“全部评价”
     $(".js-comment-filter").click(function(e) {
         e.preventDefault();
-        commentFilterState.type = $(this).attr("data-filter") || "all";
+        var clicked = $(this).attr("data-filter") || "all";
+        if (clicked !== "all" && commentFilterState.type === clicked) {
+            commentFilterState.type = "all";
+        } else {
+            commentFilterState.type = clicked;
+        }
         $(".allpingjia li").removeClass("comment-tab-active");
-        $(this).closest("li").addClass("comment-tab-active");
+        $('.allpingjia .js-comment-filter[data-filter="' + commentFilterState.type + '"]').closest("li").addClass("comment-tab-active");
         applyCommentFilter();
     });
+    // 点击评价标签：再次点击已选中标签可取消勾选
     $(".js-comment-tag").click(function(e) {
         e.preventDefault();
-        commentFilterState.kw = $(this).attr("data-kw") || "";
-        $(".PINgjia .nav .right li").removeClass("comment-tag-active");
-        $(this).closest("li").addClass("comment-tag-active");
+        var $li = $(this).closest("li");
+        var kw = $(this).attr("data-kw") || "";
+        if ($li.hasClass("comment-tag-active")) {
+            $li.removeClass("comment-tag-active");
+            commentFilterState.kw = "";
+        } else {
+            $(".PINgjia .nav .right li").removeClass("comment-tag-active");
+            $li.addClass("comment-tag-active");
+            commentFilterState.kw = kw;
+        }
         applyCommentFilter();
     });
-    $("#onlyCurrentSpu").change(function() {
-        commentFilterState.onlyCurrent = $(this).is(":checked");
-        applyCommentFilter();
-    });
-    $(".js-comment-sort").click(function(e) {
-        e.preventDefault();
-        commentFilterState.sortAsc = !commentFilterState.sortAsc;
+    // 排序下拉框切换
+    $("#commentSortSelect").change(function() {
+        var mode = $(this).val() || "default";
         var items = $("#commentList .comment-item").get();
         items.sort(function(a, b) {
             var ta = parseInt($(a).attr("data-time"), 10) || 0;
             var tb = parseInt($(b).attr("data-time"), 10) || 0;
-            return commentFilterState.sortAsc ? (ta - tb) : (tb - ta);
+            var sa = parseInt($(a).attr("data-star"), 10) || 5;
+            var sb = parseInt($(b).attr("data-star"), 10) || 5;
+            var ia = parseInt($(a).attr("data-idx"), 10) || 0;
+            var ib = parseInt($(b).attr("data-idx"), 10) || 0;
+            if (mode === "time_desc") return tb - ta;
+            if (mode === "time_asc") return ta - tb;
+            if (mode === "star_desc") return (sb - sa) || (tb - ta);
+            if (mode === "star_asc") return (sa - sb) || (tb - ta);
+            return ia - ib;
         });
         $.each(items, function(_, el) { $("#commentList").append(el); });
         $("#commentList").append($("#commentEmptyTip"));
     });
+    // 页面加载完成后立即刷新一次实时统计数字与好评度
+    applyCommentFilter();
     $(".js-contact-service").click(function(e){
         e.preventDefault();
         alert("客服在线时间：09:00-22:00，欢迎咨询 ggg 商城官方客服！");
