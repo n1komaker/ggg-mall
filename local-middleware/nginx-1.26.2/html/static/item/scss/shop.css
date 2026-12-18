@@ -123,7 +123,17 @@ a {
           background: #f7f7f7; }
           .Shop .ShopXiangqing .allquanbushop .shopjieshao li a {
             color: #666666;
-            font-size: 600; }
+            font-weight: 600;
+            text-decoration: none;
+            outline: none; }
+          .Shop .ShopXiangqing .allquanbushop .shopjieshao li a:focus,
+          .Shop .ShopXiangqing .allquanbushop .shopjieshao li a:active,
+          .Shop .ShopXiangqing .allquanbushop .shopjieshao li a:hover {
+            outline: none !important;
+            box-shadow: none !important;
+            text-decoration: none !important; }
+          .Shop .ShopXiangqing .allquanbushop .shopjieshao li {
+            cursor: pointer; }
     .Shop .ShopXiangqing .Lijiyuyuessss {
       padding: 0 18px;
       position: absolute;
@@ -1252,4 +1262,18 @@ a {
   color: #999;
   display: flex;
   gap: 16px;
+}
+
+/* 消除 Bootstrap 默认 a:focus / button:focus 点击后的黑色焦点框 */
+.Shop a:focus,
+.Shop a:active,
+.Shop button:focus,
+.Shop button:active,
+.shopjieshaos li a:focus,
+.shopjieshaos li a:active,
+.PINgjia a:focus,
+.PINgjia a:active {
+  outline: none !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
 }
