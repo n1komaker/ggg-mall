@@ -389,18 +389,18 @@
 							</span>
                 </li>
                 <li>
-                    <a href="http://search.ggg.com/list.html?keyword=%E8%81%94%E7%B3%BB%E4%BE%9B%E5%BA%94%E5%95%86">
+                    <a href="javascript:void(0)" class="js-contact-service">
                         <img src="/static/item/img/f5831b9848b32440b381bcd30a3d96c7.png" alt="" /> 联系供应商
                     </a>
                 </li>
                 <li>
-                    <a href="http://search.ggg.com/list.html?keyword=JIMI">
+                    <a href="javascript:void(0)" class="js-contact-service">
                         <img src="/static/item/img/81a6326edc82d343a5a8860a6970f93b.png" alt="" /> JIMI
                     </a>
                 </li>
                 <li>
-                    <a href="http://search.ggg.com/list.html?keyword=%E5%85%B3%E6%B3%A8%E5%BA%97%E9%93%BA">
-                        <img src="/static/item/img/a400e3d61d5645459f769b00d9f431e7.png" alt="" /> 关注店铺
+                    <a href="javascript:void(0)" class="js-follow-shop">
+                        <img src="/static/item/img/a400e3d61d5645459f769b00d9f431e7.png" alt="" /> <span>关注店铺</span>
                     </a>
                 </li>
             </ul>
@@ -416,8 +416,8 @@
 
                 </ul>
                 <div class="contact-two">
-                    <span><img src="/static/item/img/a400e3d61d5645459f769b00d9f431e7.png" alt="" />进店逛逛</span>
-                    <span><img src="/static/item/img/a400e3d61d5645459f769b00d9f431e7.png" alt="" />关注店铺</span>
+                    <span class="js-enter-shop" style="cursor:pointer;"><img src="/static/item/img/a400e3d61d5645459f769b00d9f431e7.png" alt="" />进店逛逛</span>
+                    <span class="js-follow-shop" style="cursor:pointer;"><img src="/static/item/img/a400e3d61d5645459f769b00d9f431e7.png" alt="" /><span>关注店铺</span></span>
                 </div>
             </div>
         </div>
@@ -460,10 +460,10 @@
                 <div class="boxx-one">
                     <ul>
                         <li>
-									<span>
-										<img src="/static/item/img/b769782fe4ecca40913ad375a71cb92d.png" alt="" />关注
+									<span class="js-follow-item" style="cursor:pointer;">
+										<img src="/static/item/img/b769782fe4ecca40913ad375a71cb92d.png" alt="" /><span>关注</span>
 									</span>
-                            <span>
+                            <span class="js-compare-item" style="cursor:pointer;">
 										<img src="/static/item/img/9224fcea62bfff479a6712ba3a6b47cc.png" alt="" />
 										对比
 									</span>
@@ -518,7 +518,7 @@
                             </span>
                         </li>
                         <li>
-                            <a href="http://search.ggg.com/list.html?keyword=%E9%A2%84%E7%BA%A6%E8%AF%B4%E6%98%8E">
+                            <a href="javascript:void(0)" class="js-jump-yuyue">
                                 预约说明
                             </a>
                         </li>
@@ -609,7 +609,8 @@
                     <div class="box-attr clear"th:each="attr:${item.saleAttrs}">
                         <dl >
                             <dt > [[${attr.attrName}]]  </dt>
-                            <dd th:each="val:${#strings.listSplit(attr.attrValue,',')}">
+                            <dd th:each="val:${#strings.listSplit(attr.attrValue,',')}"
+                                th:classappend="${#strings.contains(item.info.skuTitle, #strings.trim(val)) ? 'attr-active' : ''}">
                                 <a class="sale-attr-link" th:href="@{/sku/switch(spuId=${item.info.spuId},attrValue=${#strings.trim(val)},currentSkuId=${item.info.skuId})}">
                                      [[${val}]]
                                 </a>
@@ -726,30 +727,30 @@
             <div class="dangeshopxingqing">
                 <ul class="shopdange">
                     <li>
-                        <a href="javascript:void(0)"><img src="/static/item/img/5a0afeddNb34732af.jpg" /></a>
+                        <a href="http://item.ggg.com/801.html"><img src="/static/item/img/5a0afeddNb34732af.jpg" /></a>
                         <p>
-                            <a href="http://search.ggg.com/list.html?keyword=OPPO%20R11s%20">OPPO R11s Plus 双卡双待全面屏拍照手机香槟色 全网通(6G RAM+64G ROM)标配</a>
+                            <a href="http://item.ggg.com/801.html">OPPO R11s Plus 双卡双待全面屏拍照手机香槟色 全网通(6G RAM+64G ROM)标配</a>
                         </p>
                         <p><strong class="J-p-20015341974">￥3699.00</strong></p>
                     </li>
                     <li>
-                        <a href="javascript:void(0)"><img src="/static/item/img/5a12873eN41754123.jpg" /></a>
+                        <a href="http://item.ggg.com/101.html"><img src="/static/item/img/5a12873eN41754123.jpg" /></a>
                         <p>
-                            <a target="_blank" title="詹姆士（GEMRY） R19plus全网通4G 智能手机 双卡双待 6+128GB 鳄鱼纹雅致版（新品预约）" href="http://item.ggg.com/101.html">詹姆士（GEMRY） R19plus全网通4G 智能手机 双卡双待 6+128GB 鳄鱼纹雅致版（新品预约）</a>
+                            <a title="詹姆士（GEMRY） R19plus全网通4G 智能手机 双卡双待 6+128GB 鳄鱼纹雅致版（新品预约）" href="http://item.ggg.com/101.html">詹姆士（GEMRY） R19plus全网通4G 智能手机 双卡双待 6+128GB 鳄鱼纹雅致版（新品预约）</a>
                         </p>
                         <p><strong class="J-p-20348283521">￥13999.00</strong></p>
                     </li>
                     <li>
-                        <a href="javascript:void(0)"><img src="/static/item/img/59ec0131Nf239df75.jpg" /></a>
+                        <a href="http://item.ggg.com/201.html"><img src="/static/item/img/59ec0131Nf239df75.jpg" /></a>
                         <p>
-                            <a target="_blank" title="斐纳（TOMEFON） 德国家用无线无绳手持立式充电吸尘器 静音大吸力吸尘器TF-X60" href="http://item.ggg.com/201.html">斐纳（TOMEFON） 德国家用无线无绳手持立式充电吸尘器 静音大吸力吸尘器TF-X60</a>
+                            <a title="斐纳（TOMEFON） 德国家用无线无绳手持立式充电吸尘器 静音大吸力吸尘器TF-X60" href="http://item.ggg.com/201.html">斐纳（TOMEFON） 德国家用无线无绳手持立式充电吸尘器 静音大吸力吸尘器TF-X60</a>
                         </p>
                         <p><strong class="J-p-16683419775">￥1599.00</strong></p>
                     </li>
                     <li>
-                        <a href="javascript:void(0)"><img src="/static/item/img/59015444N27317512.jpg" /></a>
+                        <a href="http://item.ggg.com/301.html"><img src="/static/item/img/59015444N27317512.jpg" /></a>
                         <p>
-                            <a target="_blank" title="斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金" href="http://item.ggg.com/301.html">斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金</a>
+                            <a title="斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金" href="http://item.ggg.com/301.html">斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金</a>
                         </p>
                         <p><strong class="J-p-12187770381">￥2599.00</strong></p>
                     </li>
@@ -762,30 +763,30 @@
             <div class="dangeshopxingqing">
                 <ul class="shopdange">
                     <li>
-                        <a href="javascript:void(0)"><img src="/static/item/img/59e55e01N369f98f2.jpg" /></a>
+                        <a href="http://item.ggg.com/401.html"><img src="/static/item/img/59e55e01N369f98f2.jpg" /></a>
                         <p>
-                            <a target="_blank" title="华为（HUAWEI） 华为 Mate10 4G手机  双卡双待 亮黑色 全网通(6GB RAM+128GB ROM)" href="http://item.ggg.com/401.html">华为（HUAWEI） 华为 Mate10 4G手机 双卡双待 亮黑色 全网通(6GB RAM+128GB ROM)</a>
+                            <a title="华为（HUAWEI） 华为 Mate10 4G手机  双卡双待 亮黑色 全网通(6GB RAM+128GB ROM)" href="http://item.ggg.com/401.html">华为（HUAWEI） 华为 Mate10 4G手机 双卡双待 亮黑色 全网通(6GB RAM+128GB ROM)</a>
                         <p><strong class="J-p-17931625443">￥4766.00</strong></p>
                     </li>
                     <li>
-                        <a href="javascript:void(0)"><img src="/static/item/img/584fcc3eNdb0ab94c.jpg" /></a>
+                        <a href="http://item.ggg.com/501.html"><img src="/static/item/img/584fcc3eNdb0ab94c.jpg" /></a>
                         <p>
-                            <a target="_blank" title="华为 Mate 9 Pro 6GB+128GB版 琥珀金 移动联通电信4G手机 双卡双待" href="http://item.ggg.com/501.html">华为 Mate 9 Pro 6GB+128GB版 琥珀金 移动联通电信4G手机 双卡双待</a>
+                            <a title="华为 Mate 9 Pro 6GB+128GB版 琥珀金 移动联通电信4G手机 双卡双待" href="http://item.ggg.com/501.html">华为 Mate 9 Pro 6GB+128GB版 琥珀金 移动联通电信4G手机 双卡双待</a>
                         </p>
                         <p><strong class="J-p-3749093">￥4899.00</strong></p>
                     </li>
                     <li>
                         <!--shopjieshao-->
-                        <a href="javascript:void(0)"><img src="/static/item/img/59eb0df9Nd66d7585.jpg" /></a>
+                        <a href="http://item.ggg.com/601.html"><img src="/static/item/img/59eb0df9Nd66d7585.jpg" /></a>
                         <p>
-                            <a target="_blank" title="华为（HUAWEI） 华为 Mate10 手机 亮黑色 全网通(4+64G)标准版" href="http://item.ggg.com/601.html">华为（HUAWEI） 华为 Mate10 手机 亮黑色 全网通(4+64G)标准版</a>
+                            <a title="华为（HUAWEI） 华为 Mate10 手机 亮黑色 全网通(4+64G)标准版" href="http://item.ggg.com/601.html">华为（HUAWEI） 华为 Mate10 手机 亮黑色 全网通(4+64G)标准版</a>
                         </p>
                         <p><strong class="J-p-12306211773">￥4088.00</strong></p>
                     </li>
                     <li>
-                        <a href="javascript:void(0)"><img src="/static/item/img/5a002ba3N126c2f73.jpg" /></a>
+                        <a href="http://item.ggg.com/701.html"><img src="/static/item/img/5a002ba3N126c2f73.jpg" /></a>
                         <p>
-                            <a target="_blank" title="斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金" href="http://item.ggg.com/701.html">斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金</a>
+                            <a title="斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金" href="http://item.ggg.com/701.html">斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金</a>
                         </p>
                         <p><strong class="J-p-12187770381">￥2599.00</strong></p>
                     </li>
@@ -800,16 +801,16 @@
                     <a href="javascript:void(0)" style="color: white;">商品介绍</a>
                 </li>
                 <li class="baozhuang">
-                    <a >规格与包装</a>
+                    <a href="javascript:void(0)">规格与包装</a>
                 </li>
                 <li class="baozhang">
                     <a href="javascript:void(0)">售后保障</a>
                 </li>
                 <li class="pingjia">
-                    <a href="http://search.ggg.com/list.html?keyword=%E5%95%86%E5%93%81%E8%AF%84%E4%BB%B7%284%E4%B8%87%2B%29">商品评价(4万+)</a>
+                    <a href="javascript:void(0)">商品评价(4万+)</a>
                 </li>
                 <li class="shuoming">
-                    <a href="http://search.ggg.com/list.html?keyword=%E9%A2%84%E7%BA%A6%E8%AF%B4%E6%98%8E">预约说明</a>
+                    <a href="javascript:void(0)">预约说明</a>
                 </li>
 
             </ul>
@@ -1272,16 +1273,35 @@
         return false;
     });
 
-    $("#jia").click(function(e){
+    // 关注店铺 / 关注商品 / 客服交互（不再误跳搜索页）
+    $(".js-follow-shop").click(function(e){
         e.preventDefault();
-        var v = parseInt($("#numInput").val(), 10) || 1;
-        $("#numInput").val(v + 1);
+        var followed = $(this).data("followed");
+        $(".js-follow-shop").data("followed", !followed);
+        $(".js-follow-shop span").text(!followed ? "✓ 已关注店铺" : "关注店铺").css("color", !followed ? "#e1251b" : "");
     });
-
-    $("#jian").click(function(e){
+    $(".js-follow-item").click(function(e){
         e.preventDefault();
-        var v = parseInt($("#numInput").val(), 10) || 1;
-        if (v > 1) $("#numInput").val(v - 1);
+        var followed = $(this).data("followed");
+        $(this).data("followed", !followed);
+        $(this).find("span").text(!followed ? "✓ 已关注" : "关注").css("color", !followed ? "#e1251b" : "");
+    });
+    $(".js-contact-service").click(function(e){
+        e.preventDefault();
+        alert("客服在线时间：09:00-22:00，欢迎咨询 ggg 商城官方客服！");
+    });
+    $(".js-enter-shop").click(function(e){
+        e.preventDefault();
+        location.href = "http://mall.ggg.com";
+    });
+    $(".js-compare-item").click(function(e){
+        e.preventDefault();
+        alert("已加入商品对比清单！");
+    });
+    $(".js-jump-yuyue").click(function(e){
+        e.preventDefault();
+        $(".shopjieshao li.shuoming").trigger("click");
+        $("html, body").animate({ scrollTop: $(".allquanbushop").offset().top - 20 }, 300);
     });
 
     $(".box-btns-three").css("cursor", "pointer").click(function(){

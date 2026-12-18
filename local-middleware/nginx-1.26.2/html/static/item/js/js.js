@@ -61,73 +61,75 @@ $(function(){
 
 	
 
-		$(".box-attr dd").click(function() {
-			$(this).css({
-				"border": "solid 1px red"
-			}).siblings("dd").css({
-				"border": "solid 1px #ccc"
-			})
-		})
+		//销售属性由服务端根据当前SKU渲染 .attr-active 选中框
 
        //红边框
 		$(".box-attr-2 dd").click(function() {
 			$(this).addClass("redborder").siblings("dd").removeClass("redborder");
             switchSkuId();
 		})
-		//加减
-		$("#jia").click(function() {
-			var n = $(this).parent().parent().prev("input").val()
-			var num = parseInt(n) + 1
-			if(num == 0) {
-				return;
-			}
-			$(this).parent().parent().prev("input").val(num)
+		//加减（唯一事件绑定，防止重复触发 +2/-2）
+		$("#jia").click(function(e) {
+			e.preventDefault();
+			var $input = $("#numInput");
+			var n = parseInt($input.val(), 10) || 1;
+			$input.val(n + 1);
 		})
 
-		$("#jian").click(function() {
-			var n = $(this).parent().parent().prev("input").val()
-			var num = parseInt(n) - 1
-			if(num == 0) {
+		$("#jian").click(function(e) {
+			e.preventDefault();
+			var $input = $("#numInput");
+			var n = parseInt($input.val(), 10) || 1;
+			if (n <= 1) {
 				return;
 			}
-			$(this).parent().parent().prev("input").val(num)
+			$input.val(n - 1);
 		})
 
-		//左右滚动
+		//缩略图左右滚动（根据实际图片宽度计算边界，避免滑出空白视图）
+		var thumbOffset = 0;
+		function getThumbBounds() {
+			var $ul = $(".box-lh-one ul");
+			var $items = $ul.find("li");
+			var wrapW = $(".box-lh-one").width() || 297;
+			var itemW = $items.length ? ($items.first().outerWidth(true) || 62) : 62;
+			var totalW = $items.length * itemW;
+			var maxScroll = Math.max(0, totalW - wrapW);
+			return { $ul: $ul, itemW: itemW, maxScroll: maxScroll };
+		}
 		$("#left").click(function() {
-			$(".box-lh-one ul").stop().animate({
-				"left": "-297px"
-			})
-			$(this).css({
-				"color": "#000"
-			})
-			$("#right").css({
-				"color": "#ccc"
-			})
+			var b = getThumbBounds();
+			if (b.maxScroll <= 0) {
+				b.$ul.stop().animate({ "left": "0px" }, 150);
+				return;
+			}
+			thumbOffset = Math.max(0, thumbOffset - b.itemW);
+			b.$ul.stop().animate({ "left": -thumbOffset + "px" }, 200);
 		})
 		$("#right").click(function() {
-			$(".box-lh-one ul").stop().animate({
-				"left": 0
-			})
-			$(this).css({
-				"color": "#000"
-			})
-			$("#left").css({
-				"color": "#ccc"
-			})
+			var b = getThumbBounds();
+			if (b.maxScroll <= 0) {
+				b.$ul.stop().animate({ "left": "0px" }, 150);
+				return;
+			}
+			thumbOffset = Math.min(b.maxScroll, thumbOffset + b.itemW);
+			b.$ul.stop().animate({ "left": -thumbOffset + "px" }, 200);
 		})
 
-		//换图片
-		$(".box-lh-one li").mouseover(function() {
+		//换图片（悬停或点击缩略图同步切换主图与放大镜大图）
+		$(".box-lh-one li").on("mouseover click", function() {
 			$(this).css({
 				"padding": "0",
-				"border": "solid 1px red"
-
+				"border": "solid 1px #e1251b"
 			}).siblings().css({
 				"padding": "1px",
 				"border": "none"
-			})
-
+			});
+			var src = $(this).find("img").attr("src");
+			if (src) {
+				$(".probox img.img1").attr("src", src);
+				$(".showbox img.img1").attr("src", src);
+			}
 		})
 
 		//地区出现
