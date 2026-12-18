@@ -112,14 +112,18 @@ public class LoginController {
      */
     @PostMapping("/login")
     public String login(LoginVo loginVo ,
+                        @RequestParam(value = "originUrl", required = false) String originUrl,
                         HttpSession session){
         R r = memberFeginService.login(loginVo);
         if(r.getCode() == 0){
             String entityJson = (String) r.get("entity");
             MemberVO memberVO = JSON.parseObject(entityJson, MemberVO.class);
             session.setAttribute(AuthConstant.AUTH_SESSION_REDIS,memberVO);
-            // 表示登录成功
-            return "redirect:http://mall.ggg.com/home";
+            // 若携带合法站内回跳地址则回到原页面，否则回到商城首页
+            if (originUrl != null && originUrl.startsWith("http://") && originUrl.contains(".ggg.com")) {
+                return "redirect:" + originUrl;
+            }
+            return "redirect:http://mall.ggg.com/";
         }
 
         session.setAttribute("errors",r.get("msg"));

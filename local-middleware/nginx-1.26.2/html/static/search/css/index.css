@@ -1941,3 +1941,8 @@ body {
   background: #e1251b !important;
   color: #fff !important;
 }
+
+/* 防止 1280px 视口出现横向滚动条 */
+html, body {
+  overflow-x: hidden;
+}

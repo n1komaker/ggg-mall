@@ -48,6 +48,7 @@
 						<form id="loginForm" action="/login" method="post">
 							<ul>
 								<li class="input-row">
+									<input type="hidden" name="originUrl" th:value="${param.originUrl != null ? param.originUrl[0] : ''}" />
 									<img src="/static/login/JD_img/user_03.png" class="err_img1" />
 									<input name="userName" type="text" placeholder="用户名 / 已验证手机" class="user" autocomplete="username" />
 								</li>

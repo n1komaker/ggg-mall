@@ -288,102 +288,32 @@
     <div class="w">
         <div class="crumb">
             <div class="crumb-item">
-                <a href="http://search.ggg.com/list.html?keyword=%E6%89%8B%E6%9C%BA">手机</a>
+                <a href="http://mall.ggg.com/">g商城首页</a>
             </div>
             <div class="crumb-item sep">></div>
             <div class="crumb-item">
-                <a href="http://search.ggg.com/list.html?keyword=%E6%89%8B%E6%9C%BA%E9%80%9A%E8%AE%AF">手机通讯</a>
+                <a th:href="|http://search.ggg.com/list.html?catalog3Id=${item.info.catalogId}|" th:text="${item.catalogName != null ? item.catalogName : '精选分类'}">精选分类</a>
             </div>
             <div class="crumb-item sep">></div>
             <div class="crumb-item">
-                <a href="http://search.ggg.com/list.html?keyword=%E6%89%8B%E6%9C%BA">手机</a>
+                <a th:href="|http://search.ggg.com/list.html?keyword=${item.brandName != null ? item.brandName : ''}|" th:text="${item.brandName != null ? item.brandName : 'g商城自营'}">品牌</a>
             </div>
             <div class="crumb-item sep">></div>
-            <div class="crumb-item">
-                <div class="crumb-item-one">
-                    华为 (HUAWEI)
-                    <img src="/static/item/img/4a79b87a68623d4e8a73aff3e25fa99b.png" alt="" class="img" />
-                    <div class="crumb-item-two ">
-                        <div class="crumb-item-con clear">
-                            <ul class="con-ul">
-                                <li>
-                                    <img src="/static/item/img/5825a5a6Nde8ecb75.jpg" alt="" />
-                                </li>
-                                <li>
-                                    <p>
-                                        荣耀8青春版 全网通标配 3GB+32GB 幻海蓝
-                                    </p>
-                                    <p>
-                                        ￥1099.00
-                                    </p>
-                                </li>
-                            </ul>
-                            <ul class="con-ul">
-                                <li>
-                                    <img src="/static/item/img/5919637aN271a1301.jpg" alt="" />
-                                </li>
-                                <li>
-                                    <p>
-                                        荣耀8青春版 全网通标配 3GB+32GB 幻海蓝
-                                    </p>
-                                    <p>
-                                        ￥1099.00
-                                    </p>
-                                </li>
-                            </ul>
-                            <ul class="con-ul">
-                                <li>
-                                    <img src="/static/item/img/599a806bN9d829c1c.jpg" alt="" />
-                                </li>
-                                <li>
-                                    <p>
-                                        荣耀8青春版 全网通标配 3GB+32GB 幻海蓝
-                                    </p>
-                                    <p>
-                                        ￥1099.00
-                                    </p>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="crumb-item-cons clear">
-                            <ul>
-                                <li>华为(huawei)</li>
-                                <li>小米(xiaomi)</li>
-                                <li>APPle</li>
-                                <li>魅族(meizu)</li>
-                                <li>锤子</li>
-
-                            </ul>
-                            <ul>
-                                <li>三星</li>
-                                <li>vivo</li>
-                                <li>飞利浦</li>
-                                <li>360</li>
-                                <li>更多>></li>
-
-                            </ul>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-            <div class="crumb-item sep">></div>
-            <div class="crumb-item">
-                华为Mate 10
+            <div class="crumb-item" style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" th:text="${item.info.skuName != null ? item.info.skuName : item.info.skuTitle}">
+                商品详情
             </div>
         </div>
 
         <div class="contact">
             <ul class="contact-ul">
                 <li>
-                    <a href="http://search.ggg.com/list.html?keyword=%E5%8D%8E%E4%B8%BA%E4%BA%AC%E4%B8%9C%E8%87%AA%E8%90%A5%E5%AE%98%E6%96%B9%E6%97%97%E8%88%B0">
-                        华为g商城自营官方旗舰店
+                    <a th:href="|http://search.ggg.com/list.html?keyword=${item.brandName != null ? item.brandName : ''}|">
+                        [[${item.brandName != null ? item.brandName : 'g商城'}]]自营官方旗舰店
                     </a>
 
                     <span class="contact-sp">
 								<span class="contact-sp1">
-								JD
+								g商城
 							</span>
 							<span class="contact-sp2">
 								自营
@@ -484,7 +414,7 @@
                 <div class="box-hide" th:text="${item.info.skuSubtitle}">预订用户预计11月30日左右陆续发货！麒麟970芯片！AI智能拍照！
                     <a href="http://search.ggg.com/list.html?keyword=%E5%8D%8E%E4%B8%BA%20HUAWEI%20"><u>华为 HUAWEI Mate 10 Pro 10:08 限时限量抢！</u></a>
                 </div>
-                <div class="box-yuyue">
+                <div class="box-yuyue" th:if="${item.seckillVO != null}">
                     <div class="yuyue-one">
                         <img src="/static/item/img/7270ffc3baecdd448958f9f5e69cf60f.png" alt="" /> 预约抢购
                     </div>
@@ -676,7 +606,7 @@
                     <div class="box-footer">
                         <dl>
                             <dt>温馨提示</dt>
-                            <dd>·本商品不能使用 东券 京券</dd>
+                            <dd>·本商品支持 7 天无理由退货与优惠券满减</dd>
                             <dd>·请完成预约后及时抢购！</dd>
                         </dl>
                     </div>
@@ -1051,11 +981,11 @@
     </div>
 </div>
 <div class="headera">
-    <div class="Logo-tu">
-        <span><img src="/static/item/img/service_items_1.png"/></span>
-        <span><img src="/static/item/img/service_items_2.png"/></span>
-        <span><img src="/static/item/img/service_items_3.png"/></span>
-        <span><img src="/static/item/img/service_items_4.png"/></span>
+    <div class="Logo-tu" style="display:flex;justify-content:space-around;align-items:center;padding:24px 0;border-bottom:1px solid #eee;max-width:1210px;margin:0 auto;">
+        <span style="display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#444;"><b style="display:inline-block;width:36px;height:36px;line-height:36px;text-align:center;border:2px solid #e1251b;border-radius:50%;color:#e1251b;font-size:16px;">多</b>品类齐全，轻松购物</span>
+        <span style="display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#444;"><b style="display:inline-block;width:36px;height:36px;line-height:36px;text-align:center;border:2px solid #e1251b;border-radius:50%;color:#e1251b;font-size:16px;">快</b>多仓直发，极速配送</span>
+        <span style="display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#444;"><b style="display:inline-block;width:36px;height:36px;line-height:36px;text-align:center;border:2px solid #e1251b;border-radius:50%;color:#e1251b;font-size:16px;">好</b>正品行货，精致服务</span>
+        <span style="display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#444;"><b style="display:inline-block;width:36px;height:36px;line-height:36px;text-align:center;border:2px solid #e1251b;border-radius:50%;color:#e1251b;font-size:16px;">省</b>天天低价，畅选无忧</span>
     </div>
     <div class="table">
         <dl>
@@ -1283,7 +1213,27 @@
         return false;
     });
 
-    // 关注店铺 / 关注商品（未登录禁止关注并引导登录）
+    // 关注店铺 / 关注商品（真实对接 MySQL pms_member_favorite 持久化，未登录禁止关注并引导登录）
+    var currentSkuIdForFav = [[${item.info != null ? item.info.skuId : 101}]];
+    var currentShopIdForFav = [[${item.info != null and item.info.brandId != null ? item.info.brandId : 1}]];
+    var currentSkuTitleForFav = "[[${item.info != null ? item.info.skuTitle : ''}]]";
+    var currentSkuImgForFav = "[[${item.info != null ? item.info.skuDefaultImg : ''}]]";
+    var currentSkuPriceForFav = [[${item.info != null and item.info.price != null ? item.info.price : 0}]];
+    var currentShopTitleForFav = "[[${item.brandName != null ? item.brandName : 'g商城'}]]自营官方旗舰店";
+
+    function renderFollowUI(shopFollowed, itemFollowed) {
+        $(".js-follow-shop").data("followed", !!shopFollowed);
+        $(".js-follow-shop span").text(shopFollowed ? "已关注" : "关注店铺").css("color", shopFollowed ? "#e1251b" : "");
+        $(".js-follow-item").data("followed", !!itemFollowed);
+        $(".js-follow-item span").text(itemFollowed ? "✓ 已关注" : "关注").css("color", itemFollowed ? "#e1251b" : "");
+    }
+    if (isLogin) {
+        $.get("/item/favorite/status", { skuId: currentSkuIdForFav, shopId: currentShopIdForFav }, function(res) {
+            if (res && res.code === 0) {
+                renderFollowUI(res.shopFollowed, res.itemFollowed);
+            }
+        });
+    }
     $(".js-follow-shop").click(function(e){
         e.preventDefault();
         if (!isLogin) {
@@ -1292,9 +1242,17 @@
             }
             return;
         }
-        var followed = $(this).data("followed");
-        $(".js-follow-shop").data("followed", !followed);
-        $(".js-follow-shop span").text(!followed ? "已关注" : "关注店铺").css("color", !followed ? "#e1251b" : "");
+        $.post("/item/favorite/toggle", {
+            targetType: 2,
+            targetId: currentShopIdForFav,
+            targetTitle: currentShopTitleForFav,
+            targetImg: currentSkuImgForFav,
+            targetPrice: 0
+        }, function(res) {
+            if (res && res.code === 0) {
+                renderFollowUI(res.followed, $(".js-follow-item").data("followed"));
+            }
+        });
     });
     $(".js-follow-item").click(function(e){
         e.preventDefault();
@@ -1304,9 +1262,17 @@
             }
             return;
         }
-        var followed = $(this).data("followed");
-        $(this).data("followed", !followed);
-        $(this).find("span").text(!followed ? "✓ 已关注" : "关注").css("color", !followed ? "#e1251b" : "");
+        $.post("/item/favorite/toggle", {
+            targetType: 1,
+            targetId: currentSkuIdForFav,
+            targetTitle: currentSkuTitleForFav,
+            targetImg: currentSkuImgForFav,
+            targetPrice: currentSkuPriceForFav
+        }, function(res) {
+            if (res && res.code === 0) {
+                renderFollowUI($(".js-follow-shop").data("followed"), res.followed);
+            }
+        });
     });
 
     // 商品评价页内筛选、实时统计好评度、再次点击取消选中、下拉排序

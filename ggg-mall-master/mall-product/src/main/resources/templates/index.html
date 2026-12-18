@@ -517,13 +517,32 @@
       </div>
       <div class="section_second_header_right">
         <p>当前场次</p>
-        <span class="section_second_header_right_hours">00</span>
+        <span class="section_second_header_right_hours" id="secCdH">01</span>
         <span class="section_second_header_right_mao">：</span>
-        <span class="section_second_header_right_minutes">00</span>
+        <span class="section_second_header_right_minutes" id="secCdM">59</span>
         <span class="section_second_header_right_mao">：</span>
-        <span class="section_second_header_right_second">00</span>
+        <span class="section_second_header_right_second" id="secCdS">59</span>
         <p>后结束</p>
       </div>
+      <script>
+        (function(){
+          function pad(n){ return n < 10 ? ('0' + n) : String(n); }
+          function tick(){
+            var now = new Date();
+            var nextEven = new Date(now.getTime());
+            var h = now.getHours();
+            nextEven.setHours(h + (2 - (h % 2)), 0, 0, 0);
+            var diff = Math.max(0, Math.floor((nextEven - now) / 1000));
+            var hh = Math.floor(diff / 3600), mm = Math.floor((diff % 3600) / 60), ss = diff % 60;
+            var eH = document.getElementById('secCdH'), eM = document.getElementById('secCdM'), eS = document.getElementById('secCdS');
+            if(eH) eH.textContent = pad(hh);
+            if(eM) eM.textContent = pad(mm);
+            if(eS) eS.textContent = pad(ss);
+          }
+          tick();
+          setInterval(tick, 1000);
+        })();
+      </script>
     </div>
     <div class="section_second_list">
       <div class="swiper-container swiper_section_second_list_left">
@@ -531,27 +550,27 @@
           <div class="swiper-slide">
             <ul id="seckillSessionContent">
               <li style="cursor:pointer;" onclick="goItem(101)">
-                <img src="/static/index/img/section_second_list_img1.jpg" alt="">
+                <img src="/static/products/cat_1006.png" alt="华为 Mate 70 Pro">
                 <p>华为 HUAWEI Mate 70 Pro 雅川青 12GB+512GB 鸿蒙AI旗舰</p>
                 <span>¥6999.00</span><s>¥7499.00</s>
               </li>
               <li style="cursor:pointer;" onclick="goItem(201)">
-                <img src="/static/index/img/section_second_list_img2.jpg" alt="">
+                <img src="/static/products/cat_1006.png" alt="iPhone 16 Pro">
                 <p>Apple iPhone 16 Pro 沙漠色钛金属 256GB 国行正品</p>
                 <span>¥8999.00</span><s>¥9499.00</s>
               </li>
               <li style="cursor:pointer;" onclick="goItem(301)">
-                <img src="/static/index/img/section_second_list_img3.jpg" alt="">
+                <img src="/static/products/cat_1007.png" alt="小米 15 Ultra">
                 <p>小米 15 Ultra 徕卡影像 骁龙8至尊版 16GB+512GB</p>
                 <span>¥6499.00</span><s>¥6999.00</s>
               </li>
               <li style="cursor:pointer;" onclick="goItem(401)">
-                <img src="/static/index/img/section_second_list_img4.jpg" alt="">
+                <img src="/static/products/cat_1015.png" alt="ThinkPad X1 Carbon">
                 <p>联想 ThinkPad X1 Carbon 酷睿Ultra 7 32GB+1TB OLED</p>
                 <span>¥11999.00</span><s>¥12999.00</s>
               </li>
               <li style="cursor:pointer;" onclick="goItem(501)">
-                <img src="/static/index/img/section_second_list_img5.jpg" alt="">
+                <img src="/static/products/cat_1009.png" alt="SONY WH-1000XM5">
                 <p>SONY 索尼 WH-1000XM5 头戴式主动降噪蓝牙耳机 铂金银</p>
                 <span>¥2299.00</span><s>¥2699.00</s>
               </li>

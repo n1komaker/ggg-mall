@@ -30,6 +30,9 @@ public class OrderWebController {
     @Autowired
     AlipayTemplate alipayTemplate;
 
+    @Autowired
+    com.ggg.mall.order.fegin.MemberFeginService memberFeginService;
+
     @GetMapping("/toTrade")
     public String toTrade(Model model){
         // TODO 查询订单确认页需要的信息
@@ -107,6 +110,49 @@ public class OrderWebController {
         boolean ok = orderService.confirmReceipt(orderSn);
         return ok ? com.ggg.common.utils.R.ok("已确认收货，订单完成")
                 : com.ggg.common.utils.R.error(400, "当前订单状态不可确认收货");
+    }
+
+    /**
+     * 新增当前登录会员的真实收货地址（持久化至 mall-member ums_member_receive_address）
+     */
+    @PostMapping("/order/address/add")
+    @ResponseBody
+    public com.ggg.common.utils.R addAddress(@RequestParam("name") String name,
+                                             @RequestParam("phone") String phone,
+                                             @RequestParam(value = "province", defaultValue = "") String province,
+                                             @RequestParam(value = "city", defaultValue = "") String city,
+                                             @RequestParam(value = "region", defaultValue = "") String region,
+                                             @RequestParam("detailAddress") String detailAddress) {
+        com.ggg.common.vo.MemberVO member = (com.ggg.common.vo.MemberVO) com.ggg.mall.order.interceptor.AuthInterceptor.threadLocal.get();
+        if (member == null) {
+            return com.ggg.common.utils.R.error(401, "请先登录");
+        }
+        if (StringUtils.isBlank(name) || StringUtils.isBlank(phone) || StringUtils.isBlank(detailAddress)) {
+            return com.ggg.common.utils.R.error(400, "收货人、手机号和详细地址不能为空");
+        }
+        com.ggg.mall.order.vo.MemberAddressVo vo = new com.ggg.mall.order.vo.MemberAddressVo();
+        vo.setMemberId(member.getId());
+        vo.setName(name.trim());
+        vo.setPhone(phone.trim());
+        vo.setProvince(province.trim());
+        vo.setCity(city.trim());
+        vo.setRegion(region.trim());
+        vo.setDetailAddress(detailAddress.trim());
+        vo.setDefaultStatus(0);
+        return memberFeginService.saveAddress(vo);
+    }
+
+    /**
+     * 删除收货地址
+     */
+    @PostMapping("/order/address/delete")
+    @ResponseBody
+    public com.ggg.common.utils.R deleteAddress(@RequestParam("id") Long id) {
+        com.ggg.common.vo.MemberVO member = (com.ggg.common.vo.MemberVO) com.ggg.mall.order.interceptor.AuthInterceptor.threadLocal.get();
+        if (member == null) {
+            return com.ggg.common.utils.R.error(401, "请先登录");
+        }
+        return memberFeginService.deleteAddress(new Long[]{id});
     }
 
     @GetMapping("/orderPay/returnUrl")

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 @Controller
+@CrossOrigin(origins = {"http://mall.ggg.com", "http://item.ggg.com", "http://localhost:18081", "http://localhost:18083"}, allowCredentials = "true")
 @RequestMapping("/seckill")
 public class SeckillController {
 

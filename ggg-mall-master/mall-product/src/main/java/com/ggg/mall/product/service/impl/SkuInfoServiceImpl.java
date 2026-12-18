@@ -67,6 +67,12 @@ public class SkuInfoServiceImpl extends ServiceImpl<SkuInfoDao, SkuInfoEntity> i
     @Autowired
     SpuCommentService spuCommentService;
 
+    @Autowired
+    BrandService brandService;
+
+    @Autowired
+    CategoryService categoryService;
+
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
         IPage<SkuInfoEntity> page = this.page(
@@ -262,8 +268,19 @@ public class SkuInfoServiceImpl extends ServiceImpl<SkuInfoDao, SkuInfoEntity> i
             }
         }, threadPoolExecutor);
 
+        CompletableFuture<Void> metaFuture = skuInfoFuture.thenAcceptAsync((res) -> {
+            if (res.getBrandId() != null) {
+                com.ggg.mall.product.entity.BrandEntity brand = brandService.getById(res.getBrandId());
+                if (brand != null) vo.setBrandName(brand.getName());
+            }
+            if (res.getCatalogId() != null) {
+                com.ggg.mall.product.entity.CategoryEntity cat = categoryService.getById(res.getCatalogId());
+                if (cat != null) vo.setCatalogName(cat.getName());
+            }
+        }, threadPoolExecutor);
+
         CompletableFuture.allOf(saleFuture, spuFuture, imageFuture, groupFuture, seckillFuture,
-                currentAttrFuture, recommendFuture, commentFuture).get();
+                currentAttrFuture, recommendFuture, commentFuture, metaFuture).get();
         return vo;
     }
 

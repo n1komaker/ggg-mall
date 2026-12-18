@@ -45,6 +45,9 @@ public class ItemController {
     @Autowired
     SpuCommentService spuCommentService;
 
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
     /**
      * 根据前端传递的SkuId我们需要查询出对有的商品信息
      * @param skuId
@@ -168,5 +171,76 @@ public class ItemController {
         entity.setResources("");
         spuCommentService.save(entity);
         return R.ok().put("comment", entity);
+    }
+
+    /**
+     * 查询当前登录用户对某商品与店铺的真实收藏/关注状态（持久化于 pms_member_favorite）
+     */
+    @GetMapping("/item/favorite/status")
+    @ResponseBody
+    public R favoriteStatus(@RequestParam("skuId") Long skuId,
+                            @RequestParam(value = "shopId", defaultValue = "1") Long shopId,
+                            HttpSession session) {
+        MemberVO loginUser = (MemberVO) session.getAttribute(AuthConstant.AUTH_SESSION_REDIS);
+        if (loginUser == null) {
+            return R.ok().put("itemFollowed", false).put("shopFollowed", false);
+        }
+        Integer itemCnt = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM pms_member_favorite WHERE member_id=? AND target_type=1 AND target_id=?",
+                Integer.class, loginUser.getId(), skuId);
+        Integer shopCnt = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM pms_member_favorite WHERE member_id=? AND target_type=2 AND target_id=?",
+                Integer.class, loginUser.getId(), shopId);
+        return R.ok()
+                .put("itemFollowed", itemCnt != null && itemCnt > 0)
+                .put("shopFollowed", shopCnt != null && shopCnt > 0);
+    }
+
+    /**
+     * 切换关注商品（targetType=1）或关注店铺（targetType=2），真实写入/删除 MySQL
+     */
+    @PostMapping("/item/favorite/toggle")
+    @ResponseBody
+    public R toggleFavorite(@RequestParam("targetType") Integer targetType,
+                            @RequestParam("targetId") Long targetId,
+                            @RequestParam(value = "targetTitle", required = false, defaultValue = "") String targetTitle,
+                            @RequestParam(value = "targetImg", required = false, defaultValue = "") String targetImg,
+                            @RequestParam(value = "targetPrice", required = false, defaultValue = "0") java.math.BigDecimal targetPrice,
+                            HttpSession session) {
+        MemberVO loginUser = (MemberVO) session.getAttribute(AuthConstant.AUTH_SESSION_REDIS);
+        if (loginUser == null) {
+            return R.error(401, "请先登录后再关注");
+        }
+        Integer cnt = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM pms_member_favorite WHERE member_id=? AND target_type=? AND target_id=?",
+                Integer.class, loginUser.getId(), targetType, targetId);
+        if (cnt != null && cnt > 0) {
+            jdbcTemplate.update(
+                    "DELETE FROM pms_member_favorite WHERE member_id=? AND target_type=? AND target_id=?",
+                    loginUser.getId(), targetType, targetId);
+            return R.ok().put("followed", false);
+        } else {
+            jdbcTemplate.update(
+                    "INSERT INTO pms_member_favorite (member_id, target_type, target_id, target_title, target_img, target_price) VALUES (?,?,?,?,?,?)",
+                    loginUser.getId(), targetType, targetId, targetTitle, targetImg, targetPrice);
+            return R.ok().put("followed", true);
+        }
+    }
+
+    /**
+     * 获取当前登录用户的真实关注列表
+     */
+    @GetMapping("/item/favorite/list")
+    @ResponseBody
+    public R listFavorites(HttpSession session) {
+        MemberVO loginUser = (MemberVO) session.getAttribute(AuthConstant.AUTH_SESSION_REDIS);
+        if (loginUser == null) {
+            return R.error(401, "未登录");
+        }
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT id, target_type, target_id, target_title, target_img, target_price, create_time " +
+                "FROM pms_member_favorite WHERE member_id=? ORDER BY id DESC LIMIT 50",
+                loginUser.getId());
+        return R.ok().put("list", rows);
     }
 }

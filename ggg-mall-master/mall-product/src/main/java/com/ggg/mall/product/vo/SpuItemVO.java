@@ -46,4 +46,8 @@ public class SpuItemVO {
     // 10.好评率（百分比整数，如 98）
     int goodRate = 98;
 
+    // 11.真实品牌名与分类名（用于动态面包屑与店铺名）
+    String brandName;
+    String catalogName;
+
 }

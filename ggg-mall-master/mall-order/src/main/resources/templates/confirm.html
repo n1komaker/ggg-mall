@@ -593,12 +593,45 @@
 			<!--收货人信息-->
 			<div class="top-2">
 				<span>收货人信息</span>
-				<span>新增收货地址</span>
+				<span id="openAddAddrModal" style="cursor:pointer;color:#1890ff;font-weight:600;">+ 新增收货地址</span>
 			</div>
 
 			<!--地址-->
-			<div class="top-3" th:each="addr:${confirmVo.address}">
-				<p>[[${addr.name}]]</p><span>[[${addr.name}]]  [[${addr.city}]]  [[${addr.detailAddress}]] [[${addr.phone}]]</span>
+			<div th:if="${confirmVo.address == null or #lists.isEmpty(confirmVo.address)}" style="padding:14px 20px;color:#e1251b;font-size:13px;">
+				暂无收货地址，请点击右上角「+ 新增收货地址」添加真实收货地址。
+			</div>
+			<div class="top-3 addr-card" th:each="addr,stat:${confirmVo.address}"
+				 th:attr="data-id=${addr.id},data-name=${addr.name},data-phone=${addr.phone},data-full=${(addr.province != null ? addr.province : '') + ' ' + (addr.city != null ? addr.city : '') + ' ' + (addr.region != null ? addr.region : '') + ' ' + (addr.detailAddress != null ? addr.detailAddress : '')}"
+				 style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding-right:16px;">
+				<div style="display:flex;align-items:center;">
+					<p class="addr-badge" th:style="${stat.index == 0 ? 'border:2px solid #e1251b;color:#e1251b;font-weight:700;' : ''}">[[${addr.name}]]</p>
+					<span>[[${addr.name}]] &nbsp; [[${addr.province}]] [[${addr.city}]] [[${addr.region}]] [[${addr.detailAddress}]] &nbsp; [[${addr.phone}]]</span>
+				</div>
+				<a href="javascript:void(0)" class="js-del-addr" th:attr="data-id=${addr.id}" style="color:#999;font-size:12px;">删除</a>
+			</div>
+
+			<!-- 新增收货地址弹窗 -->
+			<div id="addAddrModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;">
+				<div style="background:#fff;width:440px;max-width:92vw;border-radius:6px;padding:22px 24px;box-shadow:0 8px 30px rgba(0,0,0,.2);">
+					<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:16px;">
+						<strong style="font-size:16px;color:#333;">新增收货地址</strong>
+						<a href="javascript:void(0)" id="closeAddAddrModal" style="color:#999;font-size:18px;">✕</a>
+					</div>
+					<div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+						<input id="newAddrName" type="text" placeholder="收货人姓名（必填）" style="padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
+						<input id="newAddrPhone" type="text" placeholder="手机号码（必填）" style="padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
+						<div style="display:flex;gap:8px;">
+							<input id="newAddrProvince" type="text" placeholder="省（如 北京市）" style="flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
+							<input id="newAddrCity" type="text" placeholder="市（如 北京市）" style="flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
+							<input id="newAddrRegion" type="text" placeholder="区（如 海淀区）" style="flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
+						</div>
+						<input id="newAddrDetail" type="text" placeholder="详细地址（街道/门牌号，必填）" style="padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
+						<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+							<button type="button" id="cancelAddAddrBtn" style="padding:7px 16px;background:#f5f5f5;border:1px solid #ddd;border-radius:4px;cursor:pointer;">取消</button>
+							<button type="button" id="saveAddAddrBtn" style="padding:7px 20px;background:#e1251b;color:#fff;border:none;border-radius:4px;font-weight:600;cursor:pointer;">保存收货地址</button>
+						</div>
+					</div>
+				</div>
 			</div>
 			<p class="p2">更多地址︾</p>
 			<div class="hh1"/></div>
@@ -733,7 +766,12 @@
 
 			<div class="yfze">
 				<p class="yfze_a"><span class="z">应付总额：</span><span class="hq">￥[[${confirmVo.getPayTotal()}]]</span></p>
-				<p class="yfze_b">寄送至： 北京 朝阳区 三环到四环之间 朝阳北路复兴国际大厦23层麦田房产 IT-中心研发二部 收货人：赵存权 188****5052</p>
+				<p class="yfze_b" id="selectedAddrSummary" th:if="${!#lists.isEmpty(confirmVo.address)}">
+					寄送至：[[${confirmVo.address[0].province}]] [[${confirmVo.address[0].city}]] [[${confirmVo.address[0].region}]] [[${confirmVo.address[0].detailAddress}]] &nbsp; 收货人：[[${confirmVo.address[0].name}]] [[${confirmVo.address[0].phone}]]
+				</p>
+				<p class="yfze_b" id="selectedAddrSummary" th:if="${#lists.isEmpty(confirmVo.address)}">
+					寄送至：请先新增并选择收货地址
+				</p>
 			</div>
 			<div th:if="${msg != null}" style="color:#e1251b;font-weight:700;padding:8px 16px;text-align:right;" th:text="${msg}"></div>
 			<form action="http://order.ggg.com/orderSubmit" method="post" >
@@ -973,6 +1011,52 @@
                 },function(){
                     $('.h-r-1').css('display','none')
                 })
+
+                // 收货地址真实切换、新增、删除
+                $(".addr-card").click(function() {
+                    var id = $(this).attr("data-id");
+                    var name = $(this).attr("data-name") || "";
+                    var phone = $(this).attr("data-phone") || "";
+                    var full = $(this).attr("data-full") || "";
+                    $("#submitAddrId").val(id);
+                    $(".addr-badge").css({ border: "", color: "", fontWeight: "" });
+                    $(this).find(".addr-badge").css({ border: "2px solid #e1251b", color: "#e1251b", fontWeight: "700" });
+                    $("#selectedAddrSummary").text("寄送至：" + full + "   收货人：" + name + " " + phone);
+                });
+                $("#openAddAddrModal").click(function() { $("#addAddrModal").css("display", "flex"); });
+                $("#closeAddAddrModal, #cancelAddAddrBtn").click(function() { $("#addAddrModal").hide(); });
+                $("#saveAddAddrBtn").click(function() {
+                    var name = $.trim($("#newAddrName").val());
+                    var phone = $.trim($("#newAddrPhone").val());
+                    var detail = $.trim($("#newAddrDetail").val());
+                    if (!name || !phone || !detail) {
+                        alert("请填写收货人姓名、手机号和详细地址！");
+                        return;
+                    }
+                    $.post("/order/address/add", {
+                        name: name,
+                        phone: phone,
+                        province: $.trim($("#newAddrProvince").val()),
+                        city: $.trim($("#newAddrCity").val()),
+                        region: $.trim($("#newAddrRegion").val()),
+                        detailAddress: detail
+                    }, function(res) {
+                        if (res && res.code === 0) {
+                            location.reload();
+                        } else {
+                            alert((res && res.msg) ? res.msg : "保存地址失败");
+                        }
+                    });
+                });
+                $(".js-del-addr").click(function(e) {
+                    e.stopPropagation();
+                    var id = $(this).attr("data-id");
+                    if (!confirm("确定删除该收货地址吗？")) return;
+                    $.post("/order/address/delete", { id: id }, function(res) {
+                        if (res && res.code === 0) location.reload();
+                        else alert("删除失败");
+                    });
+                });
             })
 
 
