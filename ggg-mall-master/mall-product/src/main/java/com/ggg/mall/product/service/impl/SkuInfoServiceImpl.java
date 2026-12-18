@@ -3,6 +3,8 @@ package com.ggg.mall.product.service.impl;
 import com.alibaba.fastjson.JSON;
 import com.ggg.common.utils.R;
 import com.ggg.mall.product.entity.SkuImagesEntity;
+import com.ggg.mall.product.entity.SkuSaleAttrValueEntity;
+import com.ggg.mall.product.entity.SpuCommentEntity;
 import com.ggg.mall.product.entity.SpuInfoDescEntity;
 import com.ggg.mall.product.fegin.SeckillFeignService;
 import com.ggg.mall.product.service.*;
@@ -17,12 +19,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.stream.Collectors;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -58,6 +63,9 @@ public class SkuInfoServiceImpl extends ServiceImpl<SkuInfoDao, SkuInfoEntity> i
 
     @Autowired
     SeckillFeignService seckillFeignService;
+
+    @Autowired
+    SpuCommentService spuCommentService;
 
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
@@ -190,8 +198,66 @@ public class SkuInfoServiceImpl extends ServiceImpl<SkuInfoDao, SkuInfoEntity> i
             }
         }, threadPoolExecutor);
 
+        CompletableFuture<Void> currentAttrFuture = CompletableFuture.runAsync(() -> {
+            // 3.1 当前 SKU 的真实销售属性值集合（精准高亮选中框）
+            List<SkuSaleAttrValueEntity> curAttrs = skuSaleAttrValueService.list(
+                    new QueryWrapper<SkuSaleAttrValueEntity>().eq("sku_id", skuId));
+            Set<String> valSet = curAttrs == null ? Collections.emptySet()
+                    : curAttrs.stream()
+                    .filter(a -> a.getAttrValue() != null)
+                    .map(a -> a.getAttrValue().trim())
+                    .collect(Collectors.toSet());
+            vo.setCurrentAttrValues(valSet);
+        }, threadPoolExecutor);
 
-        CompletableFuture.allOf(saleFuture,spuFuture,imageFuture,groupFuture,seckillFuture).get();
+        CompletableFuture<Void> recommendFuture = skuInfoFuture.thenAcceptAsync((res) -> {
+            // 7.火热预约（热销真实SKU）
+            List<SkuInfoEntity> hotSkus = this.list(
+                    new QueryWrapper<SkuInfoEntity>()
+                            .ne("sku_id", skuId)
+                            .orderByDesc("sale_count", "sku_id")
+                            .last("LIMIT 4"));
+            vo.setHotSkus(hotSkus);
+
+            // 8.看了又看（同分类真实推荐SKU）
+            List<SkuInfoEntity> relatedSkus = this.list(
+                    new QueryWrapper<SkuInfoEntity>()
+                            .eq("catalog_id", res.getCatalogId())
+                            .ne("sku_id", skuId)
+                            .orderByAsc("sku_id")
+                            .last("LIMIT 4"));
+            if (relatedSkus == null || relatedSkus.size() < 4) {
+                relatedSkus = this.list(
+                        new QueryWrapper<SkuInfoEntity>()
+                                .ne("sku_id", skuId)
+                                .orderByAsc("sku_id")
+                                .last("LIMIT 4"));
+            }
+            vo.setRelatedSkus(relatedSkus);
+        }, threadPoolExecutor);
+
+        CompletableFuture<Void> commentFuture = skuInfoFuture.thenAcceptAsync((res) -> {
+            // 9.商品评价（优先当前 SPU 评价，若暂无则展示商城最新真实评价）
+            List<SpuCommentEntity> comments = spuCommentService.list(
+                    new QueryWrapper<SpuCommentEntity>()
+                            .eq("spu_id", res.getSpuId())
+                            .orderByDesc("create_time", "id")
+                            .last("LIMIT 20"));
+            if (comments == null || comments.isEmpty()) {
+                comments = spuCommentService.list(
+                        new QueryWrapper<SpuCommentEntity>()
+                                .orderByDesc("id")
+                                .last("LIMIT 10"));
+            }
+            vo.setComments(comments);
+            if (comments != null && !comments.isEmpty()) {
+                long goodCnt = comments.stream().filter(c -> c.getStar() == null || c.getStar() >= 4).count();
+                vo.setGoodRate((int) Math.round(goodCnt * 100.0 / comments.size()));
+            }
+        }, threadPoolExecutor);
+
+        CompletableFuture.allOf(saleFuture, spuFuture, imageFuture, groupFuture, seckillFuture,
+                currentAttrFuture, recommendFuture, commentFuture).get();
         return vo;
     }
 

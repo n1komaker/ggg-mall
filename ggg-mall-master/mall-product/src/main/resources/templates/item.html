@@ -610,13 +610,16 @@
                         <dl >
                             <dt > [[${attr.attrName}]]  </dt>
                             <dd th:each="val:${#strings.listSplit(attr.attrValue,',')}"
-                                th:classappend="${#strings.contains(item.info.skuTitle, #strings.trim(val)) ? 'attr-active' : ''}">
-                                <a class="sale-attr-link" th:href="@{/sku/switch(spuId=${item.info.spuId},attrValue=${#strings.trim(val)},currentSkuId=${item.info.skuId})}">
+                                th:classappend="${item.currentAttrValues != null and item.currentAttrValues.contains(#strings.trim(val)) ? 'attr-active' : ''}">
+                                <a class="sale-attr-link" th:href="@{/sku/switch(spuId=${item.info.spuId},attrId=${attr.attrId},attrValue=${#strings.trim(val)},currentSkuId=${item.info.skuId})}">
                                      [[${val}]]
                                 </a>
                             </dd>
 
                         </dl>
+                    </div>
+                    <div id="skuAdjustedTip" style="display:none;margin:6px 10px 8px;padding:6px 10px;background:#fff8e6;border:1px solid #ffd591;color:#ad6800;font-size:12px;border-radius:3px;">
+                        提示：您选择的规格组合暂无独立库存 SKU，已自动为您匹配最接近的在售规格。
                     </div>
 
                 </div>
@@ -726,33 +729,14 @@
             </div>
             <div class="dangeshopxingqing">
                 <ul class="shopdange">
-                    <li>
-                        <a href="http://item.ggg.com/801.html"><img src="/static/item/img/5a0afeddNb34732af.jpg" /></a>
+                    <li th:each="sku : ${item.hotSkus}">
+                        <a th:href="|http://item.ggg.com/${sku.skuId}.html|">
+                            <img th:src="${sku.skuDefaultImg}" th:alt="${sku.skuTitle}" />
+                        </a>
                         <p>
-                            <a href="http://item.ggg.com/801.html">OPPO R11s Plus 双卡双待全面屏拍照手机香槟色 全网通(6G RAM+64G ROM)标配</a>
+                            <a th:href="|http://item.ggg.com/${sku.skuId}.html|" th:title="${sku.skuTitle}" th:text="${sku.skuTitle}">热销商品</a>
                         </p>
-                        <p><strong class="J-p-20015341974">￥3699.00</strong></p>
-                    </li>
-                    <li>
-                        <a href="http://item.ggg.com/101.html"><img src="/static/item/img/5a12873eN41754123.jpg" /></a>
-                        <p>
-                            <a title="詹姆士（GEMRY） R19plus全网通4G 智能手机 双卡双待 6+128GB 鳄鱼纹雅致版（新品预约）" href="http://item.ggg.com/101.html">詹姆士（GEMRY） R19plus全网通4G 智能手机 双卡双待 6+128GB 鳄鱼纹雅致版（新品预约）</a>
-                        </p>
-                        <p><strong class="J-p-20348283521">￥13999.00</strong></p>
-                    </li>
-                    <li>
-                        <a href="http://item.ggg.com/201.html"><img src="/static/item/img/59ec0131Nf239df75.jpg" /></a>
-                        <p>
-                            <a title="斐纳（TOMEFON） 德国家用无线无绳手持立式充电吸尘器 静音大吸力吸尘器TF-X60" href="http://item.ggg.com/201.html">斐纳（TOMEFON） 德国家用无线无绳手持立式充电吸尘器 静音大吸力吸尘器TF-X60</a>
-                        </p>
-                        <p><strong class="J-p-16683419775">￥1599.00</strong></p>
-                    </li>
-                    <li>
-                        <a href="http://item.ggg.com/301.html"><img src="/static/item/img/59015444N27317512.jpg" /></a>
-                        <p>
-                            <a title="斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金" href="http://item.ggg.com/301.html">斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金</a>
-                        </p>
-                        <p><strong class="J-p-12187770381">￥2599.00</strong></p>
+                        <p><strong>￥[[${#numbers.formatDecimal(sku.price,1,2)}]]</strong></p>
                     </li>
                 </ul>
             </div>
@@ -762,33 +746,14 @@
             </div>
             <div class="dangeshopxingqing">
                 <ul class="shopdange">
-                    <li>
-                        <a href="http://item.ggg.com/401.html"><img src="/static/item/img/59e55e01N369f98f2.jpg" /></a>
+                    <li th:each="sku : ${item.relatedSkus}">
+                        <a th:href="|http://item.ggg.com/${sku.skuId}.html|">
+                            <img th:src="${sku.skuDefaultImg}" th:alt="${sku.skuTitle}" />
+                        </a>
                         <p>
-                            <a title="华为（HUAWEI） 华为 Mate10 4G手机  双卡双待 亮黑色 全网通(6GB RAM+128GB ROM)" href="http://item.ggg.com/401.html">华为（HUAWEI） 华为 Mate10 4G手机 双卡双待 亮黑色 全网通(6GB RAM+128GB ROM)</a>
-                        <p><strong class="J-p-17931625443">￥4766.00</strong></p>
-                    </li>
-                    <li>
-                        <a href="http://item.ggg.com/501.html"><img src="/static/item/img/584fcc3eNdb0ab94c.jpg" /></a>
-                        <p>
-                            <a title="华为 Mate 9 Pro 6GB+128GB版 琥珀金 移动联通电信4G手机 双卡双待" href="http://item.ggg.com/501.html">华为 Mate 9 Pro 6GB+128GB版 琥珀金 移动联通电信4G手机 双卡双待</a>
+                            <a th:href="|http://item.ggg.com/${sku.skuId}.html|" th:title="${sku.skuTitle}" th:text="${sku.skuTitle}">推荐商品</a>
                         </p>
-                        <p><strong class="J-p-3749093">￥4899.00</strong></p>
-                    </li>
-                    <li>
-                        <!--shopjieshao-->
-                        <a href="http://item.ggg.com/601.html"><img src="/static/item/img/59eb0df9Nd66d7585.jpg" /></a>
-                        <p>
-                            <a title="华为（HUAWEI） 华为 Mate10 手机 亮黑色 全网通(4+64G)标准版" href="http://item.ggg.com/601.html">华为（HUAWEI） 华为 Mate10 手机 亮黑色 全网通(4+64G)标准版</a>
-                        </p>
-                        <p><strong class="J-p-12306211773">￥4088.00</strong></p>
-                    </li>
-                    <li>
-                        <a href="http://item.ggg.com/701.html"><img src="/static/item/img/5a002ba3N126c2f73.jpg" /></a>
-                        <p>
-                            <a title="斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金" href="http://item.ggg.com/701.html">斐纳（TOMEFON） 扫地机器人德国智能导航规划全自动超薄扫地机器人吸尘器TF-D60 香槟金</a>
-                        </p>
-                        <p><strong class="J-p-12187770381">￥2599.00</strong></p>
+                        <p><strong>￥[[${#numbers.formatDecimal(sku.price,1,2)}]]</strong></p>
                     </li>
                 </ul>
                 <img src="/static/item/img/5a084a1aNa1aa0a71.jpg" />
@@ -984,61 +949,57 @@
                         <div class="nav">
                             <div class="left">
                                 <p class="haoping">好评度</p>
-                                <p><span>100%</span></p>
+                                <p><span>[[${item.goodRate}]]%</span></p>
                             </div>
                             <div class="right">
                                 <ul>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E5%B0%B1%E6%98%AF%E5%BF%AB%EF%BC%88424%EF%BC%89">就是快（424）</a>
-                                    </li>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E7%89%A9%E6%B5%81%E5%BE%88%E5%BF%AB%EF%BC%88254%EF%BC%89">物流很快（254） </a>
-                                    </li>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E8%B4%A7%E7%9C%9F%E4%BB%B7%E5%AE%9E%EF%BC%88168%EF%BC%89">货真价实（168）</a>
-                                    </li>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E6%9C%89%E6%A1%A3%E6%AC%A1%EF%BC%88158%EF%BC%89">有档次（158）</a>
-                                    </li>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E5%9B%BD%E4%BA%A7%E5%93%81%E7%89%8C%EF%BC%88133%EF%BC%89">国产品牌（133）</a>
-                                    </li>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E5%A4%96%E5%BD%A2%E7%BE%8E%E8%A7%82%EF%BC%88103%EF%BC%89">外形美观（103）</a>
-                                    </li>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E5%BE%88%E7%BB%99%E5%8A%9B%EF%BC%8875%EF%BC%89">很给力（75）</a>
-                                    </li>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E5%8F%8D%E5%BA%94%E7%81%B5%E6%95%8F%EF%BC%8868%EF%BC%89">反应灵敏（68）</a>
-                                    </li>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E6%80%A7%E4%BB%B7%E6%AF%94%E9%AB%98%EF%BC%8860%EF%BC%89">性价比高（60）</a>
-                                    </li>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E4%BB%B7%E6%A0%BC%E4%BC%98%E6%83%A0%EF%BC%8850%EF%BC%89">价格优惠（50）</a>
-                                    </li>
-                                    <li>
-                                        <a href="http://search.ggg.com/list.html?keyword=%E5%8A%9F%E8%83%BD%E9%BD%90%E5%85%A8%EF%BC%8849%EF%BC%89">功能齐全（49）</a>
-                                    </li>
-                                    <li style="background: gainsboro;">
-                                        <a href="http://search.ggg.com/list.html?keyword=%E9%80%9F%E5%BA%A6%E5%A4%AA%E6%85%A2%EF%BC%885%EF%BC%89">速度太慢（5）</a>
+                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="快">物流很快</a></li>
+                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="包装">包装完好</a></li>
+                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="正品">正品保障</a></li>
+                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="划算">价格划算</a></li>
+                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="颜值">颜值很高</a></li>
+                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="顺手">使用顺手</a></li>
+                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="客服">客服耐心</a></li>
+                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="好评">五星好评</a></li>
+                                    <li><a href="javascript:void(0)" class="js-comment-tag" data-kw="">全部标签</a></li>
                                 </ul>
                             </div>
                         </div>
                         <!--全部评价-->
                         <div class="allpingjia">
                             <ul>
-                                <li><a href="http://search.ggg.com/list.html?keyword=%E5%85%A8%E9%83%A8%E8%AF%84%E4%BB%B7%EF%BC%884.2%E4%B8%87%EF%BC%89">全部评价（4.2万）</a></li>
-                                <li><a href="http://search.ggg.com/list.html?keyword=%E6%99%92%E5%9B%BE%EF%BC%88500%EF%BC%89">晒图（500）</a></li>
-                                <li><a href="http://search.ggg.com/list.html?keyword=%E8%BF%BD%E6%8B%BC%EF%BC%88200%2B%EF%BC%89">追拼（200+）</a></li>
-                                <li><a href="http://search.ggg.com/list.html?keyword=%E5%A5%BD%E8%AF%84%EF%BC%884.1%E4%B8%87%EF%BC%89">好评（4.1万）</a></li>
-                                <li><a href="http://search.ggg.com/list.html?keyword=%E4%B8%AD%E8%AF%84%EF%BC%88100%2B%EF%BC%89">中评（100+）</a></li>
-                                <li><a href="http://search.ggg.com/list.html?keyword=%E5%B7%AE%E8%AF%84%EF%BC%88100%2B%EF%BC%89">差评（100+）</a></li>
-                                <li><a href="http://search.ggg.com/list.html?keyword=%E5%8F%AA%E7%9C%8B%E5%BD%93%E5%89%8D%E5%95%86%E5%93%81%E4%BB%B7%E6%A0%BC"><input type="checkbox"/>只看当前商品价格</a></li>
-                                <li class="imga" style="float: right;"><a href="http://search.ggg.com/list.html?keyword=%E6%8E%A8%E8%8D%90%E6%8E%92%E5%BA%8F">推荐排序 <img src="/static/item/img/animaite.png"/> </a>
+                                <li class="comment-tab-active"><a href="javascript:void(0)" class="js-comment-filter" data-filter="all">全部评价（<span id="cntAll">[[${item.comments != null ? item.comments.size() : 0}]]</span>）</a></li>
+                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="good">好评</a></li>
+                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="mid">中评</a></li>
+                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="bad">差评</a></li>
+                                <li><a href="javascript:void(0)" class="js-comment-filter" data-filter="img">晒图</a></li>
+                                <li><label style="cursor:pointer;font-size:12px;color:#666;"><input type="checkbox" id="onlyCurrentSpu" style="vertical-align:middle;margin-right:4px;"/>只看当前商品</label></li>
+                                <li class="imga" style="float: right;"><a href="javascript:void(0)" class="js-comment-sort" data-sort="time">按时间排序 <img src="/static/item/img/animaite.png"/> </a>
                                 </li>
                             </ul>
+                        </div>
+                        <!-- 真实评价列表 -->
+                        <div class="comment-list" id="commentList" th:attr="data-current-spu=${item.info.spuId}">
+                            <div class="comment-item" th:each="c : ${item.comments}"
+                                 th:attr="data-star=${c.star != null ? c.star : 5},data-spu=${c.spuId},data-has-img=${c.resources != null and c.resources != ''},data-time=${c.createTime != null ? c.createTime.time : 0}">
+                                <div class="comment-user">
+                                    <span class="comment-avatar">[[${c.memberNickName != null and c.memberNickName.length() > 0 ? #strings.substring(c.memberNickName,0,1) : '用'}]]</span>
+                                    <span class="comment-name" th:text="${c.memberNickName != null ? c.memberNickName : '匿名用户'}">匿名用户</span>
+                                </div>
+                                <div class="comment-body">
+                                    <div class="comment-star">
+                                        <span th:each="i : ${#numbers.sequence(1, c.star != null ? c.star : 5)}">★</span>
+                                    </div>
+                                    <p class="comment-content" th:text="${c.content}">商品很好，物流很快！</p>
+                                    <div class="comment-meta">
+                                        <span th:if="${c.spuAttributes != null and c.spuAttributes != ''}" th:text="${c.spuAttributes}"></span>
+                                        <span th:if="${c.createTime != null}" th:text="${#dates.format(c.createTime, 'yyyy-MM-dd HH:mm')}">2026-12-18</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="commentEmptyTip" style="display:none;padding:36px 0;text-align:center;color:#999;font-size:13px;">
+                                暂无符合该筛选条件的评价，可点击“全部评价”查看全部。
+                            </div>
                         </div>
                     </li>
                     <li class="shuoming actives" id="li5"></li>
@@ -1266,6 +1227,13 @@
 <script src="/static/item/js/js.js" type="text/javascript" charset="utf-8"></script>
 <script type="text/javascript">
 
+    var isLogin = [[${session.loginUser != null}]];
+
+    // 若因规格组合不存在自动切换到了最近在售SKU，给出清晰提示
+    if (window.location.search.indexOf("adjusted=1") !== -1) {
+        $("#skuAdjustedTip").show();
+    }
+
     $("#addCart").click(function(){
         var num = parseInt($("#numInput").val(), 10) || 1;
         var skuId = $(this).attr("skuId");
@@ -1273,18 +1241,84 @@
         return false;
     });
 
-    // 关注店铺 / 关注商品 / 客服交互（不再误跳搜索页）
+    // 关注店铺 / 关注商品（未登录禁止关注并引导登录）
     $(".js-follow-shop").click(function(e){
         e.preventDefault();
+        if (!isLogin) {
+            if (confirm("请先登录后再关注店铺！是否立即前往登录？")) {
+                location.href = "http://auth.ggg.com/login.html?originUrl=" + encodeURIComponent(window.location.href);
+            }
+            return;
+        }
         var followed = $(this).data("followed");
         $(".js-follow-shop").data("followed", !followed);
-        $(".js-follow-shop span").text(!followed ? "✓ 已关注店铺" : "关注店铺").css("color", !followed ? "#e1251b" : "");
+        $(".js-follow-shop span").text(!followed ? "已关注" : "关注店铺").css("color", !followed ? "#e1251b" : "");
     });
     $(".js-follow-item").click(function(e){
         e.preventDefault();
+        if (!isLogin) {
+            if (confirm("请先登录后再关注商品！是否立即前往登录？")) {
+                location.href = "http://auth.ggg.com/login.html?originUrl=" + encodeURIComponent(window.location.href);
+            }
+            return;
+        }
         var followed = $(this).data("followed");
         $(this).data("followed", !followed);
         $(this).find("span").text(!followed ? "✓ 已关注" : "关注").css("color", !followed ? "#e1251b" : "");
+    });
+
+    // 商品评价页内筛选与排序（不跳转搜索页）
+    var commentFilterState = { type: "all", kw: "", onlyCurrent: false, sortAsc: false };
+    function applyCommentFilter() {
+        var currentSpu = String($("#commentList").attr("data-current-spu") || "");
+        var visible = 0;
+        $("#commentList .comment-item").each(function() {
+            var $el = $(this);
+            var star = parseInt($el.attr("data-star"), 10) || 5;
+            var hasImg = $el.attr("data-has-img") === "true";
+            var spu = String($el.attr("data-spu") || "");
+            var text = $el.find(".comment-content").text() || "";
+            var ok = true;
+            if (commentFilterState.type === "good" && star < 4) ok = false;
+            if (commentFilterState.type === "mid" && star !== 3) ok = false;
+            if (commentFilterState.type === "bad" && star > 2) ok = false;
+            if (commentFilterState.type === "img" && !hasImg) ok = false;
+            if (commentFilterState.kw && text.indexOf(commentFilterState.kw) === -1) ok = false;
+            if (commentFilterState.onlyCurrent && spu !== currentSpu) ok = false;
+            $el.toggle(ok);
+            if (ok) visible++;
+        });
+        $("#commentEmptyTip").toggle(visible === 0);
+    }
+    $(".js-comment-filter").click(function(e) {
+        e.preventDefault();
+        commentFilterState.type = $(this).attr("data-filter") || "all";
+        $(".allpingjia li").removeClass("comment-tab-active");
+        $(this).closest("li").addClass("comment-tab-active");
+        applyCommentFilter();
+    });
+    $(".js-comment-tag").click(function(e) {
+        e.preventDefault();
+        commentFilterState.kw = $(this).attr("data-kw") || "";
+        $(".PINgjia .nav .right li").removeClass("comment-tag-active");
+        $(this).closest("li").addClass("comment-tag-active");
+        applyCommentFilter();
+    });
+    $("#onlyCurrentSpu").change(function() {
+        commentFilterState.onlyCurrent = $(this).is(":checked");
+        applyCommentFilter();
+    });
+    $(".js-comment-sort").click(function(e) {
+        e.preventDefault();
+        commentFilterState.sortAsc = !commentFilterState.sortAsc;
+        var items = $("#commentList .comment-item").get();
+        items.sort(function(a, b) {
+            var ta = parseInt($(a).attr("data-time"), 10) || 0;
+            var tb = parseInt($(b).attr("data-time"), 10) || 0;
+            return commentFilterState.sortAsc ? (ta - tb) : (tb - ta);
+        });
+        $.each(items, function(_, el) { $("#commentList").append(el); });
+        $("#commentList").append($("#commentEmptyTip"));
     });
     $(".js-contact-service").click(function(e){
         e.preventDefault();

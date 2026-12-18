@@ -14,7 +14,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
@@ -44,22 +47,74 @@ public class ItemController {
     }
 
     /**
-     * 点击销售属性（颜色/版本）切换到同 SPU 下对应的 SKU
+     * 点击销售属性（颜色/版本）切换到同 SPU 下最匹配的 SKU：
+     * 1. 优先匹配「刚点击的新属性 + 当前 SKU 的其他所有属性」完全一致的 SKU；
+     * 2. 若该组合在库存表里不存在（如测试数据仅存在部分规格组合），则回退到重合度最高的 SKU，并附带 ?adjusted=1 提示用户。
      */
     @GetMapping("/sku/switch")
     public String switchSku(@RequestParam("spuId") Long spuId,
+                            @RequestParam(value = "attrId", required = false) Long attrId,
                             @RequestParam("attrValue") String attrValue,
                             @RequestParam(value = "currentSkuId", required = false) Long currentSkuId) {
+        String targetVal = attrValue == null ? "" : attrValue.trim();
         List<SkuInfoEntity> skus = skuInfoService.list(new QueryWrapper<SkuInfoEntity>().eq("spu_id", spuId));
         if (skus != null && !skus.isEmpty()) {
             List<Long> skuIds = skus.stream().map(SkuInfoEntity::getSkuId).collect(Collectors.toList());
-            List<SkuSaleAttrValueEntity> matched = skuSaleAttrValueService.list(
-                    new QueryWrapper<SkuSaleAttrValueEntity>()
-                            .in("sku_id", skuIds)
-                            .eq("attr_value", attrValue.trim()));
-            if (matched != null && !matched.isEmpty()) {
-                Long targetSkuId = matched.get(0).getSkuId();
-                return "redirect:http://item.ggg.com/" + targetSkuId + ".html";
+            List<SkuSaleAttrValueEntity> allAttrs = skuSaleAttrValueService.list(
+                    new QueryWrapper<SkuSaleAttrValueEntity>().in("sku_id", skuIds));
+
+            // 按 skuId 分组：skuId -> { attrId -> attrValue }
+            Map<Long, Map<Long, String>> skuAttrMap = new HashMap<>();
+            for (SkuSaleAttrValueEntity e : allAttrs) {
+                if (e.getAttrId() == null || e.getAttrValue() == null) continue;
+                skuAttrMap.computeIfAbsent(e.getSkuId(), k -> new HashMap<>())
+                        .put(e.getAttrId(), e.getAttrValue().trim());
+            }
+
+            // 构造期望的属性组合：保留 currentSkuId 的其他维度，仅替换当前点击的维度
+            Map<Long, String> desired = new HashMap<>();
+            if (currentSkuId != null && skuAttrMap.containsKey(currentSkuId)) {
+                desired.putAll(skuAttrMap.get(currentSkuId));
+            }
+            Long clickedAttrId = attrId;
+            if (clickedAttrId == null) {
+                for (SkuSaleAttrValueEntity e : allAttrs) {
+                    if (e.getAttrValue() != null && e.getAttrValue().trim().equals(targetVal)) {
+                        clickedAttrId = e.getAttrId();
+                        break;
+                    }
+                }
+            }
+            if (clickedAttrId != null) {
+                desired.put(clickedAttrId, targetVal);
+            }
+
+            // 在包含所点击属性的候选 SKU 中，选择与 desired 重合维度最多的那个
+            Long bestSkuId = null;
+            int bestScore = -1;
+            int totalDims = desired.size();
+            for (Map.Entry<Long, Map<Long, String>> entry : skuAttrMap.entrySet()) {
+                Map<Long, String> attrs = entry.getValue();
+                boolean hasClicked = clickedAttrId != null
+                        ? targetVal.equals(attrs.get(clickedAttrId))
+                        : attrs.containsValue(targetVal);
+                if (!hasClicked) continue;
+
+                int score = 0;
+                for (Map.Entry<Long, String> d : desired.entrySet()) {
+                    if (Objects.equals(d.getValue(), attrs.get(d.getKey()))) {
+                        score++;
+                    }
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestSkuId = entry.getKey();
+                }
+            }
+
+            if (bestSkuId != null) {
+                boolean adjusted = totalDims > 1 && bestScore < totalDims;
+                return "redirect:http://item.ggg.com/" + bestSkuId + ".html" + (adjusted ? "?adjusted=1" : "");
             }
         }
         Long fallback = currentSkuId != null ? currentSkuId : 101L;

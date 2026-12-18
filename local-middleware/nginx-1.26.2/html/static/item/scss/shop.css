@@ -552,12 +552,24 @@ a {
         height: 100px; }
       .crumb-wrap .contact .contact-one .contact-two {
         background: #F2F2F2;
-        height: 30px;
-        line-height: 30px; }
-        .crumb-wrap .contact .contact-one .contact-two span {
-          display: inline-block;
+        height: 34px;
+        line-height: 34px;
+        display: flex;
+        align-items: center;
+        padding: 0 4px;
+        box-sizing: border-box; }
+        .crumb-wrap .contact .contact-one .contact-two > span {
+          flex: 1;
           text-align: center;
-          width: 48%; }
+          white-space: nowrap;
+          font-size: 12px;
+          overflow: hidden;
+          text-overflow: ellipsis; }
+        .crumb-wrap .contact .contact-one .contact-two > span img {
+          width: 14px;
+          height: 14px;
+          vertical-align: -2px;
+          margin-right: 3px; }
 
 .box {
   margin-top: 10px;
@@ -1148,4 +1160,77 @@ a {
 .box-btns-one a:hover {
   background: #f5f5f5;
   color: #e1251b;
+}
+
+
+/* 商品评价真实列表与筛选高亮样式 */
+.PINgjia .nav .right li.comment-tag-active {
+  border-color: #e1251b !important;
+  background: #fff1f0 !important;
+}
+.PINgjia .nav .right li.comment-tag-active a {
+  color: #e1251b !important;
+  font-weight: 600;
+}
+.PINgjia .allpingjia li.comment-tab-active a {
+  color: #e1251b !important;
+  font-weight: 700;
+}
+.comment-list {
+  margin-top: 12px;
+  border-top: 1px solid #eee;
+}
+.comment-item {
+  display: flex;
+  padding: 16px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  gap: 18px;
+}
+.comment-user {
+  width: 130px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: #666;
+}
+.comment-avatar {
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 50%;
+  background: #e1251b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.comment-name {
+  line-height: 28px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comment-body {
+  flex: 1;
+}
+.comment-star {
+  color: #e1251b;
+  font-size: 14px;
+  margin-bottom: 6px;
+  letter-spacing: 2px;
+}
+.comment-content {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #333;
+  margin: 0 0 8px 0;
+}
+.comment-meta {
+  font-size: 12px;
+  color: #999;
+  display: flex;
+  gap: 16px;
 }
