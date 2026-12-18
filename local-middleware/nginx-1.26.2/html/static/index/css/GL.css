@@ -9797,13 +9797,13 @@ header .header_main .header_banner .header_main_right {
 }
 
 
-/* ====== Fix Category Menu vs Seckill Overlap ====== */
+/* ====== Fix Category Menu vs Seckill Overlap (use direct child > to avoid breaking submenu li) ====== */
 header .header_main {
   position: relative;
   z-index: 20;
   padding-bottom: 18px !important;
 }
-header .header_main .header_banner .header_main_left ul {
+header .header_main .header_banner .header_main_left > ul {
   display: flex !important;
   flex-direction: column;
   justify-content: space-between;
@@ -9812,16 +9812,27 @@ header .header_main .header_banner .header_main_left ul {
   box-sizing: border-box !important;
   margin: 0 !important;
 }
-header .header_main .header_banner .header_main_left ul li {
+header .header_main .header_banner .header_main_left > ul > li {
   flex: 1 1 0;
   height: auto !important;
   line-height: 25px !important;
   display: flex;
   align-items: center;
   padding: 0 14px !important;
+  position: static !important;
+  overflow: visible !important;
 }
-header .header_main .header_banner .header_main_left .header_main_left_main {
+header .header_main .header_banner .header_main_left > ul > li > .header_main_left_main {
+  left: 210px !important;
+  top: 0 !important;
   z-index: 999 !important;
+}
+header .header_main .header_banner .header_main_left .header_ol li {
+  display: block !important;
+  height: auto !important;
+  line-height: 30px !important;
+  margin-left: 126px !important;
+  padding: 6px 0 !important;
 }
 .section_second {
   position: relative;
