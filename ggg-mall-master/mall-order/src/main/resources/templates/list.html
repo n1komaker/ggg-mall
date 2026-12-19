@@ -1,205 +1,425 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <title>个人中心 - 我的订单 - g商城</title>
-  <link rel="stylesheet" href="/static/order/list/css/index.css">
   <link rel="stylesheet" href="/static/common/modern-mall.css">
+  <script src="/static/order/list/js/jquery-3.1.1.min.js"></script>
   <style>
-    .pc-nav-link { color: #fff; text-decoration: none; }
-    .pc-nav-link:hover { text-decoration: underline; }
-    .pc-sidebar-link { color: inherit; text-decoration: none; display: block; padding: 4px 0; cursor: pointer; }
-    .pc-sidebar-link:hover, .pc-sidebar-link.active { color: #e1251b; font-weight: 700; }
-    .pc-footer { text-align: center; padding: 28px 16px; color: #999; font-size: 12px; border-top: 1px solid #eceef2; margin-top: 32px; background: #fff; }
-    .pc-order-summary { padding: 14px 4px 4px; color: #666; font-size: 13px; text-align: right; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #f4f5f7 !important;
+      color: #1f2329;
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+    /* 顶部全站工具栏 */
+    .topbar { background: #f0f2f5; border-bottom: 1px solid #e6e8ec; height: 34px; line-height: 34px; font-size: 12px; color: #646a73; }
+    .topbar .wrap { display: flex; justify-content: space-between; align-items: center; }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .topbar .sep { color: #d5d8de; }
+    .topbar a:hover { color: #e1251b; }
+
+    /* 品牌头部 */
+    .pc-header { background: #fff; border-bottom: 2px solid #e1251b; padding: 16px 0; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
+    .pc-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .pc-brand { display: flex; align-items: center; gap: 14px; }
+    .pc-brand img { height: 44px; width: auto; display: block; }
+    .pc-brand-tag { font-size: 18px; font-weight: 700; color: #1f2329; padding-left: 14px; border-left: 1px solid #e5e7eb; letter-spacing: .5px; }
+    .pc-header-right { display: flex; align-items: center; gap: 14px; }
+    .pc-search { display: flex; width: 340px; max-width: 100%; border: 1.5px solid #e1251b; border-radius: 8px; overflow: hidden; background: #fff; }
+    .pc-search input { flex: 1; border: none; padding: 8px 12px; font-size: 13px; outline: none; min-width: 0; }
+    .pc-search button { background: #e1251b; color: #fff; border: none; padding: 0 18px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s; }
+    .pc-search button:hover { background: #c81623; }
+    .pc-cart-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fafbfc; color: #333; font-size: 13px; font-weight: 600; transition: all .15s; white-space: nowrap; }
+    .pc-cart-pill:hover { border-color: #e1251b; color: #e1251b; background: #fff5f5; }
+
+    /* 主体两栏网格 */
+    .pc-main { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 20px; margin: 22px auto 48px; align-items: start; }
+
+    /* 左侧边栏 */
+    .pc-sidebar { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 18px; }
+    .profile-card {
+      background: linear-gradient(135deg, #2b2d38 0%, #1d1f27 65%, #3a191b 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 20px 18px;
+      box-shadow: 0 8px 24px rgba(15,23,42,.12);
+    }
+    .profile-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .profile-avatar {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: linear-gradient(135deg, #e1251b, #ff6b4a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px; font-weight: 800; color: #fff; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(225,37,27,.35);
+    }
+    .profile-name { font-size: 15px; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-badge { display: inline-block; margin-top: 4px; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.14); color: #ffd9d6; }
+    .profile-mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.1); text-align: center; }
+    .profile-mini-stats b { display: block; font-size: 17px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .profile-mini-stats span { font-size: 11px; color: rgba(255,255,255,.65); }
+
+    .nav-card { background: #fff; border-radius: 14px; border: 1px solid #eceef2; box-shadow: 0 2px 12px rgba(15,23,42,.03); padding: 14px 12px; }
+    .nav-group + .nav-group { margin-top: 14px; padding-top: 14px; border-top: 1px solid #f2f3f6; }
+    .nav-group-title { font-size: 12px; font-weight: 700; color: #8c939d; padding: 0 10px 8px; letter-spacing: .5px; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; border-radius: 8px; font-size: 13.5px; color: #3c424c;
+      cursor: pointer; transition: all .15s; margin-bottom: 2px;
+    }
+    .nav-item:hover { background: #f6f7f9; color: #e1251b; }
+    .nav-item.active { background: #fff1f0; color: #e1251b; font-weight: 700; }
+    .nav-count { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #f2f3f6; color: #646a73; font-variant-numeric: tabular-nums; }
+    .nav-item.active .nav-count { background: #e1251b; color: #fff; }
+
+    /* 右侧主区域 */
+    .pc-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    /* 顶部四宫格统计条 */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .kpi-card {
+      background: #fff; border-radius: 12px; border: 1px solid #eceef2;
+      padding: 16px 18px; cursor: pointer; transition: all .18s ease;
+      box-shadow: 0 2px 10px rgba(15,23,42,.03);
+    }
+    .kpi-card:hover { transform: translateY(-2px); border-color: #ffd6d2; box-shadow: 0 6px 18px rgba(225,37,27,.07); }
+    .kpi-card.active { border-color: #e1251b; background: #fffafa; }
+    .kpi-label { font-size: 12.5px; color: #646a73; margin-bottom: 6px; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: #1f2329; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .kpi-card.kpi-red .kpi-val { color: #e1251b; }
+
+    /* 订单筛选与搜索工具条 */
+    .toolbar-card {
+      background: #fff; border-radius: 12px; border: 1px solid #eceef2;
+      padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; box-shadow: 0 2px 10px rgba(15,23,42,.03);
+    }
+    .status-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .status-tab {
+      padding: 7px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 500;
+      color: #555; cursor: pointer; transition: all .15s; user-select: none;
+    }
+    .status-tab:hover { color: #e1251b; background: #fff5f5; }
+    .status-tab.active { color: #fff; background: #e1251b; font-weight: 700; box-shadow: 0 3px 10px rgba(225,37,27,.22); }
+
+    .order-search-box { display: flex; align-items: center; border: 1px solid #dcdfe6; border-radius: 8px; overflow: hidden; background: #fafbfc; width: 280px; max-width: 100%; transition: border-color .15s; }
+    .order-search-box:focus-within { border-color: #e1251b; background: #fff; }
+    .order-search-box input { flex: 1; border: none; background: transparent; padding: 7px 12px; font-size: 13px; outline: none; min-width: 0; }
+    .order-search-box button { border: none; background: #f2f3f6; color: #555; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
+    .order-search-box button:hover { background: #e1251b; color: #fff; }
+
+    /* 现代订单卡片 */
+    .order-list { display: flex; flex-direction: column; gap: 14px; }
+    .order-card {
+      background: #fff; border-radius: 12px; border: 1px solid #eceef2;
+      box-shadow: 0 2px 10px rgba(15,23,42,.03); overflow: hidden;
+      transition: all .18s ease;
+    }
+    .order-card:hover { border-color: #dfe3eb; box-shadow: 0 8px 24px rgba(15,23,42,.06); }
+
+    .order-card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 20px; background: #f8f9fb; border-bottom: 1px solid #f0f2f5;
+      font-size: 12.5px; color: #646a73; flex-wrap: wrap;
+    }
+    .order-head-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .order-sn { color: #1f2329; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .self-tag { background: #e1251b; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+
+    .status-pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .pill-pending { background: #fff1f0; color: #e1251b; }
+    .pill-paid { background: #f6ffed; color: #389e0d; }
+    .pill-shipped { background: #e6f4ff; color: #1677ff; }
+    .pill-done { background: #f0fdf4; color: #15803d; }
+    .pill-closed { background: #f2f3f5; color: #8c939d; }
+
+    .order-card-body {
+      display: grid; grid-template-columns: minmax(0, 1fr) 150px 156px;
+      align-items: center; padding: 18px 20px; gap: 20px;
+    }
+    .order-items-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .order-item-row { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .order-item-row + .order-item-row { padding-top: 14px; border-top: 1px dashed #eef0f4; }
+    .item-thumb {
+      width: 72px; height: 72px; border-radius: 8px; border: 1px solid #eceef2;
+      background: #fff; display: flex; align-items: center; justify-content: center;
+      padding: 4px; flex-shrink: 0;
+    }
+    .item-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .item-meta { flex: 1; min-width: 0; }
+    .order-item-title {
+      font-size: 14px; font-weight: 600; color: #1f2329; line-height: 1.45;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .order-item-title:hover { color: #e1251b; }
+    .item-attrs { margin-top: 5px; font-size: 12px; color: #8c939d; }
+    .item-qty { font-size: 13px; color: #646a73; font-weight: 600; white-space: nowrap; padding-left: 8px; }
+
+    .order-pay-col {
+      text-align: center; padding: 0 12px;
+      border-left: 1px solid #f0f2f5; border-right: 1px solid #f0f2f5;
+    }
+    .pay-amount { font-size: 18px; font-weight: 800; color: #e1251b; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .pay-receiver { font-size: 12.5px; color: #555; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pay-type { font-size: 11.5px; color: #999; }
+
+    .order-ops-col { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+    .btn-op {
+      display: block; width: 100%; text-align: center; padding: 7px 12px;
+      border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid transparent; transition: all .15s;
+    }
+    .btn-op-primary { background: #e1251b; color: #fff; box-shadow: 0 3px 10px rgba(225,37,27,.22); }
+    .btn-op-primary:hover { background: #c81623; }
+    .btn-op-green { background: #16a34a; color: #fff; }
+    .btn-op-green:hover { background: #15803d; }
+    .btn-op-outline { background: #fff; color: #444; border-color: #dcdfe6; }
+    .btn-op-outline:hover { border-color: #e1251b; color: #e1251b; background: #fff8f8; }
+    .btn-op-link { text-align: center; font-size: 12.5px; color: #646a73; padding: 2px 0; }
+    .btn-op-link:hover { color: #e1251b; }
+
+    .empty-state {
+      background: #fff; border-radius: 14px; border: 1px solid #eceef2;
+      padding: 68px 20px; text-align: center; color: #646a73;
+    }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: .75; }
+    .empty-state p { font-size: 15px; margin-bottom: 20px; }
+    .empty-btns { display: inline-flex; gap: 12px; }
+    .empty-btns a { padding: 9px 24px; border-radius: 8px; font-size: 13.5px; font-weight: 600; }
+    .empty-btns .eb-red { background: #e1251b; color: #fff; }
+    .empty-btns .eb-gray { background: #fff; color: #333; border: 1px solid #dcdfe6; }
+
+    .list-summary { text-align: right; font-size: 12.5px; color: #8c939d; padding: 4px 4px 0; }
+    .list-summary b { color: #1f2329; }
+
+    .pc-footer { text-align: center; padding: 24px 16px; color: #999; font-size: 12px; border-top: 1px solid #eceef2; background: #fff; }
+
+    @media (max-width: 920px) {
+      .pc-main { grid-template-columns: 1fr; }
+      .pc-sidebar { position: static; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .order-card-body { grid-template-columns: 1fr; }
+      .order-pay-col { border: none; border-top: 1px solid #f0f2f5; border-bottom: 1px solid #f0f2f5; padding: 12px 0; text-align: left; }
+    }
   </style>
 </head>
-
 <body class="ggg-order">
-  <div id="nav">
-    <nav>
-      <div class="myjd">
-        <h3>个人中心</h3>
-        <button type="button" onclick="location.href='http://mall.ggg.com/'">返回g商城首页</button>
+  <div class="topbar">
+    <div class="wrap">
+      <div class="topbar-left">
+        <a href="http://mall.ggg.com/">g商城首页</a>
+        <span class="sep">|</span>
+        <a href="http://search.ggg.com/list.html">全部商品</a>
+        <span class="sep">|</span>
+        <a href="http://mall.ggg.com/#seckill" style="color:#e1251b;">限时秒杀</a>
       </div>
-      <ul class="nav_ul">
-        <li><a class="pc-nav-link" href="http://mall.ggg.com/">商城首页</a></li>
-        <li><a class="pc-nav-link" href="http://order.ggg.com/list.html" style="font-weight:700;">我的订单</a></li>
-        <li th:if="${session.loginUser != null}">
-          欢迎，[[${session.loginUser.nickname}]]
-          <a class="pc-nav-link" href="http://auth.ggg.com/logout" style="margin-left:10px;font-size:12px;opacity:.9;">[退出]</a>
-        </li>
-        <li th:if="${session.loginUser == null}">
-          <a class="pc-nav-link" href="http://auth.ggg.com/login.html">你好，请登录</a>
-        </li>
-      </ul>
-      <div class="right">
-        <div class="btn">
-          <input type="text" id="topSearchInput" placeholder="搜索全站商品"><button type="button" id="topSearchBtn">搜索</button>
-        </div>
-        <ul class="shop">
-          <li style="cursor:pointer;" onclick="location.href='http://cart.ggg.com/cart_list'">
-            <i class="shop_che"></i>我的购物车 &gt;
-          </li>
-        </ul>
+      <div class="topbar-right">
+        <span th:if="${session.loginUser != null}">
+          欢迎，<strong style="color:#1f2329;" th:text="${session.loginUser.nickname}">用户</strong>
+          <a href="http://auth.ggg.com/logout" style="color:#e1251b;margin-left:6px;">[退出]</a>
+        </span>
+        <a th:if="${session.loginUser == null}" href="http://auth.ggg.com/login.html" style="color:#e1251b;">你好，请登录</a>
+        <span class="sep">|</span>
+        <a href="http://cart.ggg.com/cart_list">我的购物车</a>
       </div>
-      <div style="clear:both;"></div>
-    </nav>
+    </div>
   </div>
-  <div style="clear:both;"></div>
 
-  <div id="big">
-    <div id="bigLeft">
-      <ul>
-        <h5>订单中心</h5>
-        <li><a class="pc-sidebar-link active js-side-status" data-status="all">全部订单</a></li>
-        <li><a class="pc-sidebar-link js-side-status" data-status="0">待付款</a></li>
-        <li><a class="pc-sidebar-link js-side-status" data-status="1,2">待发货 / 待收货</a></li>
-        <li><a class="pc-sidebar-link js-side-status" data-status="3">已完成</a></li>
-        <li><a class="pc-sidebar-link js-side-status" data-status="4">已关闭</a></li>
-      </ul>
-      <ul>
-        <h5>快捷入口</h5>
-        <li><a class="pc-sidebar-link" href="http://cart.ggg.com/cart_list">我的购物车</a></li>
-        <li><a class="pc-sidebar-link" href="http://search.ggg.com/list.html">商品搜索</a></li>
-        <li><a class="pc-sidebar-link" href="http://mall.ggg.com/">商城首页</a></li>
-      </ul>
-      <ul th:if="${session.loginUser != null}">
-        <h5>账号</h5>
-        <li><a class="pc-sidebar-link" href="http://auth.ggg.com/logout">退出登录</a></li>
-      </ul>
-    </div>
-
-    <div id="bigRight">
-      <div class="myOrder">
-        <p>我的订单</p>
+  <div class="pc-header">
+    <div class="wrap">
+      <div class="pc-brand">
+        <a href="http://mall.ggg.com/"><img src="/static/order/pay/img/logo1.jpg" alt="g商城"></a>
+        <span class="pc-brand-tag">个人中心</span>
       </div>
-
-      <div class="allBig">
-        <div class="allOrder">
-          <ul class="allOrderTop">
-            <li>
-              <ol id="orderStatusTabs">
-                <li class="order-tab-active" data-status="all" style="cursor:pointer;color:#e1251b;font-weight:700;">全部订单</li>
-                <li data-status="0" style="cursor:pointer;">待付款</li>
-                <li data-status="1,2" style="cursor:pointer;">待发货/待收货</li>
-                <li data-status="3" style="cursor:pointer;">已完成</li>
-                <li data-status="4" style="cursor:pointer;">已关闭</li>
-                <div style="clear:both;"></div>
-              </ol>
-            </li>
-            <li class="allOrderTopLi"><a href="http://mall.ggg.com/" style="color:inherit;text-decoration:none;">继续逛商城</a></li>
-            <li class="allOrderTopLi"><a href="http://cart.ggg.com/cart_list" style="color:inherit;text-decoration:none;">我的购物车</a></li>
-            <li class="allOrderTopLastLi">
-              <div>
-                <input type="text" id="orderSearchInput" placeholder="输入订单号或商品名称筛选"><button type="button" id="orderSearchBtn" class="search"></button>
-              </div>
-            </li>
-            <div style="clear:both;"></div>
-          </ul>
+      <div class="pc-header-right">
+        <div class="pc-search">
+          <input type="text" id="topSearchInput" placeholder="搜索全站品质好物...">
+          <button type="button" id="topSearchBtn">搜索</button>
         </div>
+        <a class="pc-cart-pill" href="http://cart.ggg.com/cart_list">🛒 我的购物车</a>
+      </div>
+    </div>
+  </div>
 
-        <div class="details">
-          <ul class="detailsUl">
-            <div class="detailsUlDiv">
-              <li class="detailsLi" style="width:100%;text-align:left;padding-left:16px;">订单详情</li>
-              <div style="clear:both;"></div>
+  <div class="wrap">
+    <div class="pc-main">
+      <!-- 左侧导航栏 -->
+      <aside class="pc-sidebar">
+        <div class="profile-card">
+          <div class="profile-top">
+            <div class="profile-avatar" th:text="${session.loginUser != null and session.loginUser.nickname != null ? #strings.substring(session.loginUser.nickname,0,1).toUpperCase() : 'G'}">G</div>
+            <div style="min-width:0;">
+              <div class="profile-name" th:text="${session.loginUser != null ? session.loginUser.nickname : '游客用户'}">用户</div>
+              <span class="profile-badge">g商城认证会员</span>
             </div>
-            <li class="detailsLi1">收货人</li>
-            <li class="detailsLi1">金额</li>
-            <li class="detailsLi1">订单状态</li>
-            <li class="detailsLi1">操作</li>
-            <div style="clear:both;"></div>
-          </ul>
+          </div>
+          <div class="profile-mini-stats">
+            <div><b id="sideStatAll" th:text="${#lists.size(orders)}">0</b><span>全部订单</span></div>
+            <div><b id="sideStatPending">0</b><span>待付款</span></div>
+          </div>
         </div>
 
-        <div th:if="${#lists.isEmpty(orders)}" style="padding:56px 20px;text-align:center;color:#888;font-size:14px;">
-          暂无订单记录，<a href="http://mall.ggg.com/" style="color:#e1251b;text-decoration:underline;">去商城逛逛</a>
+        <div class="nav-card">
+          <div class="nav-group">
+            <div class="nav-group-title">订单中心</div>
+            <div class="nav-item active js-side-status" data-status="all"><span>全部订单</span><span class="nav-count" id="cntAll">0</span></div>
+            <div class="nav-item js-side-status" data-status="0"><span>待付款</span><span class="nav-count" id="cnt0">0</span></div>
+            <div class="nav-item js-side-status" data-status="1,2"><span>待发货 / 待收货</span><span class="nav-count" id="cnt12">0</span></div>
+            <div class="nav-item js-side-status" data-status="3"><span>已完成</span><span class="nav-count" id="cnt3">0</span></div>
+            <div class="nav-item js-side-status" data-status="4"><span>已关闭</span><span class="nav-count" id="cnt4">0</span></div>
+          </div>
+          <div class="nav-group">
+            <div class="nav-group-title">快捷入口</div>
+            <a class="nav-item" href="http://cart.ggg.com/cart_list"><span>我的购物车</span><span>&rsaquo;</span></a>
+            <a class="nav-item" href="http://search.ggg.com/list.html"><span>浏览全部商品</span><span>&rsaquo;</span></a>
+            <a class="nav-item" href="http://mall.ggg.com/"><span>返回商城首页</span><span>&rsaquo;</span></a>
+          </div>
+          <div class="nav-group" th:if="${session.loginUser != null}">
+            <div class="nav-group-title">账号</div>
+            <a class="nav-item" href="http://auth.ggg.com/logout" style="color:#e1251b;"><span>退出登录</span><span>&rsaquo;</span></a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右侧订单主区 -->
+      <main class="pc-content">
+        <!-- 统计卡片 -->
+        <div class="kpi-grid">
+          <div class="kpi-card active js-kpi-status" data-status="all">
+            <div class="kpi-label">全部订单</div>
+            <div class="kpi-val" id="kpiAll" th:text="${#lists.size(orders)}">0</div>
+          </div>
+          <div class="kpi-card kpi-red js-kpi-status" data-status="0">
+            <div class="kpi-label">待付款</div>
+            <div class="kpi-val" id="kpiPending">0</div>
+          </div>
+          <div class="kpi-card js-kpi-status" data-status="1,2">
+            <div class="kpi-label">待发货 / 待收货</div>
+            <div class="kpi-val" id="kpiInProgress">0</div>
+          </div>
+          <div class="kpi-card js-kpi-status" data-status="3">
+            <div class="kpi-label">已完成</div>
+            <div class="kpi-val" id="kpiDone">0</div>
+          </div>
         </div>
 
-        <table class="table order-card-table" th:each="order : ${orders}" th:attr="data-status=${order.status},data-sn=${order.orderSn}">
-          <tr>
-            <td colspan="7" style="background:#F7F7F7">
-              <span style="color:#888" th:text="${order.createTime != null ? #dates.format(order.createTime,'yyyy-MM-dd HH:mm:ss') : ''}">2026-12-20</span>
-              <span style="margin-left:16px;"><ruby style="color:#888">订单号:</ruby> <b th:text="${order.orderSn}">0</b></span>
-              <span style="margin-left:16px;">g商城自营旗舰店<i class="table_i"></i></span>
-            </td>
-          </tr>
-          <tr class="tr" th:each="item,stat : ${order.orderItems}">
-            <td colspan="3">
-              <a th:href="${'http://item.ggg.com/' + item.skuId + '.html'}" style="display:inline-flex;align-items:center;gap:12px;color:#333;">
-                <img th:src="${item.skuPic != null ? item.skuPic : '/static/products/cat_1001.png'}" alt="" class="img">
-                <div>
-                  <p class="order-item-title" th:text="${item.skuName != null ? item.skuName : ('商品 SKU #' + item.skuId)}">商品名称</p>
-                  <div style="color:#999;font-size:12px;margin-top:4px;" th:text="${item.skuAttrsVals}"></div>
+        <!-- 状态标签 + 搜索条 -->
+        <div class="toolbar-card">
+          <div class="status-tabs" id="orderStatusTabs">
+            <span class="status-tab active" data-status="all">全部订单</span>
+            <span class="status-tab" data-status="0">待付款</span>
+            <span class="status-tab" data-status="1,2">待发货 / 待收货</span>
+            <span class="status-tab" data-status="3">已完成</span>
+            <span class="status-tab" data-status="4">已关闭</span>
+          </div>
+          <div class="order-search-box">
+            <input type="text" id="orderSearchInput" placeholder="输入订单号或商品名称筛选">
+            <button type="button" id="orderSearchBtn">筛选</button>
+          </div>
+        </div>
+
+        <!-- 空订单态 -->
+        <div class="empty-state" th:if="${#lists.isEmpty(orders)}">
+          <div class="empty-icon">📦</div>
+          <p>还没有订单记录，去挑选心仪的好物吧~</p>
+          <div class="empty-btns">
+            <a class="eb-red" href="http://mall.ggg.com/">去商城首页</a>
+            <a class="eb-gray" href="http://cart.ggg.com/cart_list">查看购物车</a>
+          </div>
+        </div>
+
+        <!-- 订单卡片列表 -->
+        <div class="order-list" th:if="${!#lists.isEmpty(orders)}">
+          <article class="order-card order-card-table" th:each="order : ${orders}" th:attr="data-status=${order.status},data-sn=${order.orderSn}">
+            <div class="order-card-head">
+              <div class="order-head-left">
+                <span class="self-tag">自营</span>
+                <span th:text="${order.createTime != null ? #dates.format(order.createTime,'yyyy-MM-dd HH:mm:ss') : ''}">2026-12-20</span>
+                <span>订单号：<span class="order-sn" th:text="${order.orderSn}">0</span></span>
+              </div>
+              <div>
+                <span th:if="${order.status == 0}" class="status-pill pill-pending">待付款</span>
+                <span th:if="${order.status == 1}" class="status-pill pill-paid">已支付 · 待发货</span>
+                <span th:if="${order.status == 2}" class="status-pill pill-shipped">已发货 · 待收货</span>
+                <span th:if="${order.status == 3}" class="status-pill pill-done">已完成</span>
+                <span th:if="${order.status == 4}" class="status-pill pill-closed">已关闭</span>
+              </div>
+            </div>
+
+            <div class="order-card-body">
+              <div class="order-items-col">
+                <div class="order-item-row" th:each="item : ${order.orderItems}">
+                  <a class="item-thumb" th:href="${'http://item.ggg.com/' + item.skuId + '.html'}">
+                    <img th:src="${item.skuPic != null ? item.skuPic : '/static/products/cat_1001.png'}" alt="">
+                  </a>
+                  <div class="item-meta">
+                    <a class="order-item-title" th:href="${'http://item.ggg.com/' + item.skuId + '.html'}" th:text="${item.skuName != null ? item.skuName : ('商品 SKU #' + item.skuId)}">商品名称</a>
+                    <div class="item-attrs" th:if="${item.skuAttrsVals != null and !#strings.isEmpty(item.skuAttrsVals)}" th:text="${item.skuAttrsVals}"></div>
+                  </div>
+                  <div class="item-qty" th:text="'× ' + ${item.skuQuantity}">× 1</div>
                 </div>
-              </a>
-              <div style="margin-left:15px;display:inline-block;color:#666;" th:text="'x' + ${item.skuQuantity}">x1</div>
-              <div style="clear:both"></div>
-            </td>
-            <td th:if="${stat.index == 0}" th:rowspan="${#lists.size(order.orderItems)}" th:text="${order.receiverName != null ? order.receiverName : order.memberUsername}">收货人</td>
-            <td th:if="${stat.index == 0}" th:rowspan="${#lists.size(order.orderItems)}" style="padding-left:10px;color:#666;">
-              <p style="margin-bottom:5px;color:#e1251b;font-weight:700;" th:text="'总额 ￥' + ${#numbers.formatDecimal(order.payAmount != null ? order.payAmount : order.totalAmount,1,2)}">总额 ￥0.00</p>
-              <hr style="width:90%;border-color:#eee;">
-              <p style="font-size:12px;color:#999;">在线支付</p>
-            </td>
-            <td th:if="${stat.index == 0}" th:rowspan="${#lists.size(order.orderItems)}">
-              <ul>
-                <li th:if="${order.status == 0}" style="color:#e1251b;font-weight:700;">待付款</li>
-                <li th:if="${order.status == 1}" style="color:#71B247;font-weight:700;">已支付 / 待发货</li>
-                <li th:if="${order.status == 2}" style="color:#1890ff;font-weight:700;">已发货</li>
-                <li th:if="${order.status == 3}" style="color:#52c41a;font-weight:700;">已完成</li>
-                <li th:if="${order.status == 4}" style="color:#999;">已关闭</li>
-                <li class="tdLi" style="margin-top:6px;"><a th:href="@{/detail.html(orderSn=${order.orderSn})}" style="color:#1890ff;">订单详情</a></li>
-              </ul>
-            </td>
-            <td th:if="${stat.index == 0}" th:rowspan="${#lists.size(order.orderItems)}">
-              <div th:if="${order.status == 0}" style="display:flex;flex-direction:column;gap:6px;align-items:center;">
-                <a th:href="@{/payPage(orderSn=${order.orderSn})}" style="display:inline-block;background:#e1251b;color:#fff;border:none;padding:5px 14px;border-radius:3px;cursor:pointer;text-decoration:none;font-size:12px;">去支付</a>
-                <button type="button" class="js-cancel-order" style="background:#fff;color:#666;border:1px solid #ddd;padding:4px 10px;border-radius:3px;cursor:pointer;" th:attr="data-sn=${order.orderSn}">取消订单</button>
               </div>
-              <div th:if="${order.status == 1 or order.status == 2}" style="display:flex;flex-direction:column;gap:6px;align-items:center;">
-                <button type="button" class="js-confirm-receipt" style="background:#52c41a;color:#fff;border:none;padding:5px 12px;border-radius:3px;cursor:pointer;" th:attr="data-sn=${order.orderSn}">确认收货</button>
-              </div>
-              <div th:if="${order.status == 3 or order.status == 4}">
-                <button type="button" style="background:#f5f5f5;color:#333;border:1px solid #ddd;padding:5px 12px;border-radius:3px;cursor:pointer;" onclick="location.href='http://mall.ggg.com/'">再次购买</button>
-              </div>
-            </td>
-          </tr>
-        </table>
 
-        <div id="orderFilterEmpty" style="display:none;padding:40px 20px;text-align:center;color:#999;font-size:14px;">
-          当前筛选条件下暂无订单。
+              <div class="order-pay-col">
+                <div class="pay-amount" th:text="'￥' + ${#numbers.formatDecimal(order.payAmount != null ? order.payAmount : order.totalAmount,1,2)}">￥0.00</div>
+                <div class="pay-receiver" th:text="'收货人：' + ${order.receiverName != null ? order.receiverName : order.memberUsername}">收货人</div>
+                <div class="pay-type">在线支付</div>
+              </div>
+
+              <div class="order-ops-col">
+                <a th:if="${order.status == 0}" class="btn-op btn-op-primary" th:href="@{/payPage(orderSn=${order.orderSn})}">立即支付</a>
+                <button th:if="${order.status == 0}" type="button" class="btn-op btn-op-outline js-cancel-order" th:attr="data-sn=${order.orderSn}">取消订单</button>
+                <button th:if="${order.status == 1 or order.status == 2}" type="button" class="btn-op btn-op-green js-confirm-receipt" th:attr="data-sn=${order.orderSn}">确认收货</button>
+                <a th:if="${order.status == 3 or order.status == 4}" class="btn-op btn-op-outline" href="http://mall.ggg.com/">再次购买</a>
+                <a class="btn-op-link" th:href="@{/detail.html(orderSn=${order.orderSn})}">查看订单详情 &rsaquo;</a>
+              </div>
+            </div>
+          </article>
         </div>
 
-        <div class="pc-order-summary" th:if="${!#lists.isEmpty(orders)}">
-          当前显示 <b id="visibleOrderCount" th:text="${#lists.size(orders)}">0</b> 笔订单（共 <span th:text="${#lists.size(orders)}">0</span> 笔）
+        <div class="empty-state" id="orderFilterEmpty" style="display:none;padding:48px 20px;">
+          <p style="margin-bottom:0;">当前筛选条件下暂无订单。</p>
         </div>
-        <div style="clear:both;"></div>
-      </div>
+
+        <div class="list-summary" th:if="${!#lists.isEmpty(orders)}">
+          当前显示 <b id="visibleOrderCount" th:text="${#lists.size(orders)}">0</b> 笔订单，共 <span th:text="${#lists.size(orders)}">0</span> 笔
+        </div>
+      </main>
     </div>
-    <div style="clear:both;"></div>
   </div>
 
   <div class="pc-footer">
     Copyright © 2026 g商城 ggg.com 版权所有
   </div>
-</body>
-<script src="/static/order/list/js/jquery-3.1.1.min.js"></script>
+
 <script>
   $(function() {
     var curStatus = "all";
-    function syncActiveStatus(st) {
-      curStatus = st || "all";
-      $("#orderStatusTabs li").css({ color: "", fontWeight: "" });
-      $("#orderStatusTabs li[data-status='" + curStatus + "']").css({ color: "#e1251b", fontWeight: "700" });
-      $(".js-side-status").removeClass("active");
-      $(".js-side-status[data-status='" + curStatus + "']").addClass("active");
-      filterOrders();
+
+    // 计算各状态数量并同步到侧边栏和 KPI 卡片
+    function computeStats() {
+      var total = 0, c0 = 0, c12 = 0, c3 = 0, c4 = 0;
+      $(".order-card-table").each(function() {
+        total++;
+        var st = String($(this).attr("data-status") || "");
+        if (st === "0") c0++;
+        else if (st === "1" || st === "2") c12++;
+        else if (st === "3") c3++;
+        else if (st === "4") c4++;
+      });
+      $("#cntAll, #kpiAll, #sideStatAll").text(total);
+      $("#cnt0, #kpiPending, #sideStatPending").text(c0);
+      $("#cnt12, #kpiInProgress").text(c12);
+      $("#cnt3, #kpiDone").text(c3);
+      $("#cnt4").text(c4);
     }
+
     function filterOrders() {
       var kw = $.trim($("#orderSearchInput").val()).toLowerCase();
       var shown = 0;
@@ -219,24 +439,31 @@
         $("#orderFilterEmpty").toggle(shown === 0);
       }
     }
-    $("#orderStatusTabs li").click(function() {
-      syncActiveStatus($(this).attr("data-status"));
+
+    function setActiveStatus(st) {
+      curStatus = st || "all";
+      $("#orderStatusTabs .status-tab").removeClass("active").filter("[data-status='" + curStatus + "']").addClass("active");
+      $(".js-side-status").removeClass("active").filter("[data-status='" + curStatus + "']").addClass("active");
+      $(".js-kpi-status").removeClass("active").filter("[data-status='" + curStatus + "']").addClass("active");
+      filterOrders();
+    }
+
+    $("#orderStatusTabs .status-tab, .js-side-status, .js-kpi-status").click(function() {
+      setActiveStatus($(this).attr("data-status"));
     });
-    $(".js-side-status").click(function() {
-      syncActiveStatus($(this).attr("data-status"));
-    });
+
     $("#orderSearchBtn").click(filterOrders);
     $("#orderSearchInput").on("input keydown", function(e) {
       if (e.type === "input" || e.which === 13) filterOrders();
     });
+
     function doTopSearch() {
       var kw = $.trim($("#topSearchInput").val());
       location.href = kw ? ("http://search.ggg.com/list.html?keyword=" + encodeURIComponent(kw)) : "http://search.ggg.com/list.html";
     }
     $("#topSearchBtn").click(doTopSearch);
-    $("#topSearchInput").keydown(function(e) {
-      if (e.which === 13) doTopSearch();
-    });
+    $("#topSearchInput").keydown(function(e) { if (e.which === 13) doTopSearch(); });
+
     $(".js-cancel-order").click(function() {
       var sn = $(this).attr("data-sn");
       if (!confirm("确定要取消订单 " + sn + " 吗？取消后将立即释放锁定库存。")) return;
@@ -245,6 +472,7 @@
         location.reload();
       });
     });
+
     $(".js-confirm-receipt").click(function() {
       var sn = $(this).attr("data-sn");
       if (!confirm("确认已收到商品并完成订单 " + sn + " 吗？")) return;
@@ -253,6 +481,9 @@
         location.reload();
       });
     });
+
+    computeStats();
   });
 </script>
+</body>
 </html>
