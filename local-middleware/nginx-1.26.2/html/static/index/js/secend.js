@@ -57,6 +57,7 @@ var myswiper3 = new Swiper(".swiper_section_ling_right_list", {
     $(".section_second_header_right_hours").text(pad(hours));
     $(".section_second_header_right_minutes").text(pad(minutes));
     $(".section_second_header_right_second").text(pad(seconds));
+    $("#seckillStatusText").text(suffix);
     $(".section_second_header_right p").last().text(suffix);
   }
   updateSeckillCountdown();

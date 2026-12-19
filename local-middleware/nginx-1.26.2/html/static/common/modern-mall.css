@@ -680,3 +680,19 @@ body.ggg-home .header_main_center_b.ggg-sub-banners a.ggg-sub-card img {
 body.ggg-home .header_main_center_b.ggg-sub-banners a.ggg-sub-card:hover img {
   transform: scale(1.06) !important;
 }
+
+/* 秒杀列表移除右侧广告后铺满 100% 宽度，杜绝遮挡 */
+body.ggg-home .section_second_list .swiper_section_second_list_left {
+  width: 100% !important;
+  float: none !important;
+}
+body.ggg-home .section_second_list ul {
+  display: flex !important;
+  width: 100% !important;
+  justify-content: space-between;
+}
+body.ggg-home .section_second_list ul li {
+  flex: 1 1 20% !important;
+  float: none !important;
+  box-sizing: border-box;
+}
