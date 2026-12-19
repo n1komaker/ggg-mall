@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>订单结算 - g商城</title>
     <link rel="stylesheet" type="text/css" href="/static/common/modern-mall.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <script src="/static/order/confirm/js/jquery-3.1.1.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { background: #f4f5f7 !important; color: #22252a; font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif; font-size: 14px; }
@@ -76,6 +78,27 @@
         .tijiao { padding: 12px 36px; background: #e1251b; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(225,37,27,.26); }
         .tijiao:hover { background: #c81623; }
         .flash-err { margin-bottom: 14px; padding: 10px 14px; background: #fff2f0; border: 1px solid #ffccc7; color: #cf1322; border-radius: 6px; font-size: 13px; font-weight: 600; }
+
+        /* 新增收货地址弹窗与地图定位样式（杜绝 Flex 溢出） */
+        .addr-modal-mask { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.48); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+        .addr-modal-box { background: #fff; width: 580px; max-width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 12px; padding: 22px 24px; box-shadow: 0 16px 44px rgba(0,0,0,.22); }
+        .addr-modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0f2f5; padding-bottom: 12px; margin-bottom: 16px; }
+        .addr-modal-form { display: flex; flex-direction: column; gap: 12px; }
+        .addr-modal-form input { width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid #dcdfe6; border-radius: 6px; font-size: 13px; outline: none; box-sizing: border-box; }
+        .addr-modal-form input:focus { border-color: #e1251b; box-shadow: 0 0 0 2px rgba(225,37,27,.1); }
+        .addr-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .addr-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .map-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .map-search-wrap { display: flex; flex: 1; min-width: 180px; border: 1px solid #dcdfe6; border-radius: 6px; overflow: hidden; }
+        .map-search-wrap input { border: none; border-radius: 0; padding: 7px 10px; }
+        .map-search-wrap input:focus { box-shadow: none; }
+        .map-search-wrap button { background: #f5f7fa; border: none; border-left: 1px solid #dcdfe6; padding: 0 12px; font-size: 12px; color: #333; cursor: pointer; white-space: nowrap; }
+        .map-search-wrap button:hover { background: #ffeae8; color: #e1251b; }
+        .btn-locate { padding: 7px 12px; background: #fff6f5; border: 1px solid #ffccc7; color: #e1251b; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .btn-locate:hover { background: #e1251b; color: #fff; border-color: #e1251b; }
+        #addrMapBox { width: 100%; height: 220px; border-radius: 8px; border: 1px solid #e5e7eb; overflow: hidden; background: #eef1f5; }
+        .map-hint { font-size: 12px; color: #888; display: flex; justify-content: space-between; align-items: center; }
+        .addr-modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; padding-top: 12px; border-top: 1px solid #f0f2f5; }
     </style>
 </head>
 <body class="ggg-order">
@@ -215,23 +238,40 @@
     </div>
 </div>
 
-<!-- 新增收货地址弹窗 -->
-<div id="addAddrModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;">
-    <div style="background:#fff;width:440px;max-width:92vw;border-radius:10px;padding:24px;box-shadow:0 12px 36px rgba(0,0,0,.2);">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:12px;margin-bottom:16px;">
+<!-- 新增收货地址弹窗（含实时地图定位与选点） -->
+<div id="addAddrModal" class="addr-modal-mask">
+    <div class="addr-modal-box">
+        <div class="addr-modal-head">
             <strong style="font-size:16px;color:#222;">新增收货地址</strong>
             <a href="javascript:void(0)" id="closeAddAddrModal" style="color:#999;font-size:18px;">✕</a>
         </div>
-        <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
-            <input id="newAddrName" type="text" placeholder="收货人姓名（必填）" style="padding:9px 12px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
-            <input id="newAddrPhone" type="text" placeholder="手机号码（必填）" style="padding:9px 12px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
-            <div style="display:flex;gap:8px;">
-                <input id="newAddrProvince" type="text" placeholder="省（如 北京市）" style="flex:1;padding:9px 10px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
-                <input id="newAddrCity" type="text" placeholder="市（如 北京市）" style="flex:1;padding:9px 10px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
-                <input id="newAddrRegion" type="text" placeholder="区（如 海淀区）" style="flex:1;padding:9px 10px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
+        <div class="addr-modal-form">
+            <div class="addr-row-2">
+                <input id="newAddrName" type="text" placeholder="收货人姓名（必填）"/>
+                <input id="newAddrPhone" type="text" placeholder="手机号码（必填）"/>
             </div>
-            <input id="newAddrDetail" type="text" placeholder="详细地址（街道/门牌号，必填）" style="padding:9px 12px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
-            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+
+            <!-- 交互式地图定位区 -->
+            <div class="map-toolbar">
+                <div class="map-search-wrap">
+                    <input id="mapSearchInput" type="text" placeholder="搜索地标/小区/街道（如：天安门、中关村）"/>
+                    <button type="button" id="mapSearchBtn">搜索定位</button>
+                </div>
+                <button type="button" class="btn-locate" id="geoLocateBtn">📍 定位当前位置</button>
+            </div>
+            <div id="addrMapBox"></div>
+            <div class="map-hint">
+                <span id="mapStatusText">提示：点击地图任意位置或拖拽红点即可自动填充省市区与详细地址</span>
+            </div>
+
+            <div class="addr-row-3">
+                <input id="newAddrProvince" type="text" placeholder="省 / 直辖市"/>
+                <input id="newAddrCity" type="text" placeholder="市"/>
+                <input id="newAddrRegion" type="text" placeholder="区 / 县"/>
+            </div>
+            <input id="newAddrDetail" type="text" placeholder="详细地址（街道/小区/楼栋门牌号，必填）"/>
+
+            <div class="addr-modal-foot">
                 <button type="button" id="cancelAddAddrBtn" style="padding:8px 18px;background:#f5f5f5;border:1px solid #ddd;border-radius:6px;cursor:pointer;">取消</button>
                 <button type="button" id="saveAddAddrBtn" style="padding:8px 22px;background:#e1251b;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">保存收货地址</button>
             </div>
@@ -256,8 +296,116 @@
             $(this).addClass("active");
             $("#submitPayType").val($(this).attr("data-pay") || "1");
         });
-        $("#openAddAddrModal").click(function() { $("#addAddrModal").css("display", "flex"); });
+
+        // === 地图定位（Leaflet + 高德中文瓦片 + 逆地理编码 + 浏览器定位）===
+        var addrMap = null, addrMarker = null;
+        function reverseGeocode(lat, lng) {
+            $("#mapStatusText").text("正在解析坐标 (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ") 对应的地址...");
+            $.ajax({
+                url: "https://nominatim.openstreetmap.org/reverse",
+                data: { format: "json", lat: lat, lon: lng, "accept-language": "zh-CN", addressdetails: 1 },
+                dataType: "json",
+                timeout: 6000,
+                success: function(res) {
+                    if (res && res.address) {
+                        var a = res.address;
+                        var prov = a.state || a.province || a.city || "";
+                        var city = a.city || a.municipality || a.county || prov;
+                        var dist = a.city_district || a.suburb || a.district || a.county || "";
+                        var road = [a.road, a.neighbourhood, a.house_number, a.building].filter(Boolean).join(" ");
+                        if (prov) $("#newAddrProvince").val(prov);
+                        if (city) $("#newAddrCity").val(city);
+                        if (dist) $("#newAddrRegion").val(dist);
+                        if (road) $("#newAddrDetail").val(road);
+                        else if (res.display_name) $("#newAddrDetail").val(res.display_name.split(",").slice(0, 2).join(" "));
+                        $("#mapStatusText").text("已定位：" + (prov + " " + city + " " + dist + " " + road).trim());
+                    } else {
+                        $("#mapStatusText").text("已选定坐标 (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")，请补充门牌号");
+                    }
+                },
+                error: function() {
+                    $("#mapStatusText").text("已选定坐标 (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")，可手动微调地址");
+                }
+            });
+        }
+        function setMapPoint(lat, lng, zoom) {
+            if (!addrMap) return;
+            addrMap.setView([lat, lng], zoom || 15);
+            if (!addrMarker) {
+                addrMarker = L.marker([lat, lng], { draggable: true }).addTo(addrMap);
+                addrMarker.on("dragend", function() {
+                    var p = addrMarker.getLatLng();
+                    reverseGeocode(p.lat, p.lng);
+                });
+            } else {
+                addrMarker.setLatLng([lat, lng]);
+            }
+            reverseGeocode(lat, lng);
+        }
+        function initAddrMap() {
+            if (typeof L === "undefined") {
+                $("#mapStatusText").text("地图组件加载中或网络受限，您可直接手动输入地址。");
+                return;
+            }
+            if (!addrMap) {
+                addrMap = L.map("addrMapBox").setView([39.9042, 116.4074], 12);
+                L.tileLayer("https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}", {
+                    subdomains: ["1", "2", "3", "4"],
+                    maxZoom: 18,
+                    attribution: "高德地图"
+                }).addTo(addrMap);
+                addrMap.on("click", function(e) {
+                    setMapPoint(e.latlng.lat, e.latlng.lng, Math.max(addrMap.getZoom(), 15));
+                });
+            }
+            setTimeout(function() { if (addrMap) addrMap.invalidateSize(); }, 120);
+        }
+
+        $("#openAddAddrModal").click(function() {
+            $("#addAddrModal").css("display", "flex");
+            initAddrMap();
+        });
         $("#closeAddAddrModal, #cancelAddAddrBtn").click(function() { $("#addAddrModal").hide(); });
+
+        // 浏览器 HTML5 一键定位
+        $("#geoLocateBtn").click(function() {
+            if (!navigator.geolocation) {
+                alert("当前浏览器不支持地理定位，请点击地图手动选点。");
+                return;
+            }
+            $("#mapStatusText").text("正在获取您的当前位置，请允许浏览器定位权限...");
+            navigator.geolocation.getCurrentPosition(function(pos) {
+                setMapPoint(pos.coords.latitude, pos.coords.longitude, 16);
+            }, function(err) {
+                $("#mapStatusText").text("定位未授权或不可用（" + err.message + "），可直接搜索或点击地图选点");
+            }, { enableHighAccuracy: true, timeout: 8000 });
+        });
+
+        // 关键词搜索定位
+        function doMapSearch() {
+            var q = $.trim($("#mapSearchInput").val());
+            if (!q) return;
+            $("#mapStatusText").text("正在搜索「" + q + "」...");
+            $.ajax({
+                url: "https://nominatim.openstreetmap.org/search",
+                data: { format: "json", q: q, "accept-language": "zh-CN", limit: 1 },
+                dataType: "json",
+                timeout: 6000,
+                success: function(list) {
+                    if (Array.isArray(list) && list.length > 0) {
+                        setMapPoint(parseFloat(list[0].lat), parseFloat(list[0].lon), 16);
+                    } else {
+                        $("#mapStatusText").text("未找到「" + q + "」，请尝试更具体的城市+地标名或直接点选地图");
+                    }
+                },
+                error: function() {
+                    $("#mapStatusText").text("搜索服务暂时不可用，请直接点击地图选点");
+                }
+            });
+        }
+        $("#mapSearchBtn").click(doMapSearch);
+        $("#mapSearchInput").keydown(function(e){ if(e.which === 13){ e.preventDefault(); doMapSearch(); } });
+
         $("#saveAddAddrBtn").click(function() {
             var name = $.trim($("#newAddrName").val());
             var phone = $.trim($("#newAddrPhone").val());
