@@ -763,6 +763,7 @@
 
 <script src="/static/item/js/jquery1.9.js" type="text/javascript" charset="utf-8"></script>
 <script src="/static/item/js/js.js" type="text/javascript" charset="utf-8"></script>
+<script src="/static/common/ggg-dialog.js" type="text/javascript" charset="utf-8"></script>
 <script type="text/javascript">
 
     var isLogin = [[${session.loginUser != null}]];
@@ -803,9 +804,9 @@
     $(".js-follow-shop").click(function(e){
         e.preventDefault();
         if (!isLogin) {
-            if (confirm("请先登录后再关注店铺！是否立即前往登录？")) {
+            gggConfirm("请先登录后再关注店铺，是否立即前往登录？", function() {
                 location.href = "http://auth.ggg.com/login.html?originUrl=" + encodeURIComponent(window.location.href);
-            }
+            }, { title: "需要登录", type: "info", okText: "立即登录" });
             return;
         }
         $.post("/item/favorite/toggle", {
@@ -817,15 +818,16 @@
         }, function(res) {
             if (res && res.code === 0) {
                 renderFollowUI(res.followed, $(".js-follow-item").data("followed"));
+                gggToast(res.followed ? "已关注该店铺" : "已取消关注店铺", "success");
             }
         });
     });
     $(".js-follow-item").click(function(e){
         e.preventDefault();
         if (!isLogin) {
-            if (confirm("请先登录后再关注商品！是否立即前往登录？")) {
+            gggConfirm("请先登录后再关注商品，是否立即前往登录？", function() {
                 location.href = "http://auth.ggg.com/login.html?originUrl=" + encodeURIComponent(window.location.href);
-            }
+            }, { title: "需要登录", type: "info", okText: "立即登录" });
             return;
         }
         $.post("/item/favorite/toggle", {
@@ -837,6 +839,7 @@
         }, function(res) {
             if (res && res.code === 0) {
                 renderFollowUI($(".js-follow-shop").data("followed"), res.followed);
+                gggToast(res.followed ? "已收藏该商品" : "已取消收藏商品", "success");
             }
         });
     });
@@ -1035,14 +1038,14 @@
     });
     $("#submitCommentBtn").click(function() {
         if (!isLogin) {
-            if (confirm("请先登录后再发表评价！是否立即前往登录？")) {
+            gggConfirm("请先登录后再发表评价，是否立即前往登录？", function() {
                 location.href = "http://auth.ggg.com/login.html?originUrl=" + encodeURIComponent(window.location.href);
-            }
+            }, { title: "需要登录", type: "info", okText: "立即登录" });
             return;
         }
         var content = $.trim($("#commentTextarea").val());
         if (!content) {
-            alert("请输入评价内容！");
+            gggToast("请输入评价内容！", "warning");
             return;
         }
         var $btn = $(this).prop("disabled", true).text("提交中...");
@@ -1080,18 +1083,18 @@
                 $("#commentList").prepend($item);
                 $("#commentTextarea").val("");
                 applyCommentFilter();
-                alert("评价发表成功，好评度已实时更新！");
+                gggToast("评价发表成功，好评度已实时更新！", "success");
             } else {
-                alert((res && res.msg) ? res.msg : "发表评价失败，请稍后重试");
+                gggAlert((res && res.msg) ? res.msg : "发表评价失败，请稍后重试", { title: "提交失败", type: "error" });
             }
         }).fail(function() {
             $btn.prop("disabled", false).text("提交评价");
-            alert("网络异常，发表评价失败");
+            gggAlert("网络异常，发表评价失败", { title: "网络异常", type: "error" });
         });
     });
     $(".js-contact-service").click(function(e){
         e.preventDefault();
-        alert("客服在线时间：09:00-22:00，欢迎咨询 ggg 商城官方客服！");
+        gggAlert("客服在线时间：09:00-22:00，欢迎咨询 g商城官方客服！", { title: "联系客服", type: "info" });
     });
     $(".js-enter-shop").click(function(e){
         e.preventDefault();
@@ -1099,7 +1102,7 @@
     });
     $(".js-compare-item").click(function(e){
         e.preventDefault();
-        alert("已加入商品对比清单！");
+        gggToast("已加入商品对比清单！", "success");
     });
     $(".js-jump-yuyue").click(function(e){
         e.preventDefault();
@@ -1110,10 +1113,10 @@
     $(".box-btns-three").css("cursor", "pointer").click(function(){
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(window.location.href).then(function(){
-                alert("商品链接已复制到剪贴板：" + window.location.href);
+                gggToast("商品链接已复制到剪贴板", "success");
             });
         } else {
-            alert("商品链接：" + window.location.href);
+            gggAlert("商品链接：" + window.location.href, { title: "分享商品", type: "info" });
         }
     });
 
@@ -1128,7 +1131,9 @@
             var num = $("#numInput").val();
             location.href="http://seckill.ggg.com/seckill/kill?killId="+killId + "&code="+code+"&num="+num;
         }else{
-            alert("请先登录才能参加秒杀活动!!!");
+            gggConfirm("请先登录后再参加秒杀活动，是否立即前往登录？", function() {
+                location.href = "http://auth.ggg.com/login.html?originUrl=" + encodeURIComponent(window.location.href);
+            }, { title: "需要登录", type: "warning", okText: "立即登录" });
         }
 
         return false;

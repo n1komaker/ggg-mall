@@ -7,6 +7,7 @@
     <link rel="stylesheet" type="text/css" href="/static/common/modern-mall.css"/>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <script src="/static/order/confirm/js/jquery-3.1.1.min.js"></script>
+    <script src="/static/common/ggg-dialog.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -370,7 +371,7 @@
         // 浏览器 HTML5 一键定位
         $("#geoLocateBtn").click(function() {
             if (!navigator.geolocation) {
-                alert("当前浏览器不支持地理定位，请点击地图手动选点。");
+                gggToast("当前浏览器不支持地理定位，请点击地图手动选点。", "warning");
                 return;
             }
             $("#mapStatusText").text("正在获取您的当前位置，请允许浏览器定位权限...");
@@ -411,7 +412,7 @@
             var phone = $.trim($("#newAddrPhone").val());
             var detail = $.trim($("#newAddrDetail").val());
             if (!name || !phone || !detail) {
-                alert("请填写收货人姓名、手机号和详细地址！");
+                gggToast("请填写收货人姓名、手机号和详细地址！", "warning");
                 return;
             }
             $.post("/order/address/add", {
@@ -422,18 +423,27 @@
                 region: $.trim($("#newAddrRegion").val()),
                 detailAddress: detail
             }, function(res) {
-                if (res && res.code === 0) location.reload();
-                else alert((res && res.msg) ? res.msg : "保存地址失败");
+                if (res && res.code === 0) {
+                    gggToast("收货地址保存成功", "success");
+                    setTimeout(function() { location.reload(); }, 450);
+                } else {
+                    gggAlert((res && res.msg) ? res.msg : "保存地址失败", { title: "保存失败", type: "error" });
+                }
             });
         });
         $(".js-del-addr").click(function(e) {
             e.stopPropagation();
             var id = $(this).attr("data-id");
-            if (!confirm("确定删除该收货地址吗？")) return;
-            $.post("/order/address/delete", { id: id }, function(res) {
-                if (res && res.code === 0) location.reload();
-                else alert("删除失败");
-            });
+            gggConfirm("确定删除该收货地址吗？", function() {
+                $.post("/order/address/delete", { id: id }, function(res) {
+                    if (res && res.code === 0) {
+                        gggToast("地址已删除", "success");
+                        setTimeout(function() { location.reload(); }, 400);
+                    } else {
+                        gggAlert("删除失败，请稍后重试", { title: "操作失败", type: "error" });
+                    }
+                });
+            }, { title: "删除收货地址", type: "danger", okText: "确认删除" });
         });
     });
 </script>

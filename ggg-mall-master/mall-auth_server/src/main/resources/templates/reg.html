@@ -6,6 +6,7 @@
 		<link rel="stylesheet" type="text/css" href="/static/reg/css/index.css" />
 		<link rel="stylesheet" type="text/css" href="/static/common/modern-mall.css" />
 		<script src="/static/reg/libs/jquery-1.12.4.min.js" type="text/javascript" charset="utf-8"></script>
+		<script src="/static/common/ggg-dialog.js"></script>
 	</head>
 	<body class="ggg-auth">
 		<!-- 顶部 Header -->
@@ -55,9 +56,9 @@
 					<label>
 						<input type="checkbox" id="xieyi" checked="checked" />
 						阅读并同意
-						<a href="javascript:alert('ggg商城用户注册协议：本系统为分布式微服务电商演示环境。')">《ggg商城用户注册协议》</a>
+						<a href="javascript:void(0)" onclick="gggAlert('本系统为 g商城分布式微服务电商平台演示环境，注册账号仅用于体验完整购物、购物车、秒杀与订单流程。', {title:'g商城用户注册协议', type:'info'})">《g商城用户注册协议》</a>
 						和
-						<a href="javascript:alert('ggg商城隐私政策：您的测试账号信息仅保存在本机 MySQL 数据库中。')">《隐私政策》</a>
+						<a href="javascript:void(0)" onclick="gggAlert('您的测试账号信息仅保存在本机 MySQL 数据库中，不会上传至任何第三方服务器。', {title:'隐私政策', type:'info'})">《隐私政策》</a>
 					</label>
 					<div class="tips" id="tipAgree"></div>
 					<div class="submit_btn">

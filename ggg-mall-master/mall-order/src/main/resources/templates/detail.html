@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title th:text="${order != null ? '订单详情 ' + order.orderSn + ' - g商城' : '订单详情 - g商城'}">订单详情 - g商城</title>
     <script src="/static/order/pay/js/jquery-3.1.1.min.js" charset="utf-8"></script>
+    <script src="/static/common/ggg-dialog.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; background: #f5f5f5; color: #333; font-size: 14px; }
@@ -197,19 +198,21 @@
 <script>
     $("#detailCancelBtn").click(function() {
         var sn = $(this).attr("data-sn");
-        if (!confirm("确定要取消订单 " + sn + " 吗？")) return;
-        $.post("/order/cancel", { orderSn: sn }, function(res) {
-            alert((res && res.msg) ? res.msg : "操作完成");
-            location.reload();
-        });
+        gggConfirm("确定要取消订单 " + sn + " 吗？取消后将立即释放锁定库存。", function() {
+            $.post("/order/cancel", { orderSn: sn }, function(res) {
+                gggToast((res && res.msg) ? res.msg : "订单已取消", "success");
+                setTimeout(function() { location.reload(); }, 600);
+            });
+        }, { title: "取消订单", type: "danger", okText: "确认取消" });
     });
     $("#detailConfirmBtn").click(function() {
         var sn = $(this).attr("data-sn");
-        if (!confirm("确认已收到商品并完成订单 " + sn + " 吗？")) return;
-        $.post("/order/confirmReceipt", { orderSn: sn }, function(res) {
-            alert((res && res.msg) ? res.msg : "操作完成");
-            location.reload();
-        });
+        gggConfirm("确认已收到商品并完成订单 " + sn + " 吗？", function() {
+            $.post("/order/confirmReceipt", { orderSn: sn }, function(res) {
+                gggToast((res && res.msg) ? res.msg : "已确认收货", "success");
+                setTimeout(function() { location.reload(); }, 600);
+            });
+        }, { title: "确认收货", type: "success", okText: "确认收货" });
     });
 </script>
 </body>

@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/static/cart/css/index.css"/>
     <link rel="stylesheet" href="/static/common/modern-mall.css"/>
     <script src="/static/cart/js/jquery-3.1.1.min.js" charset="utf-8"></script>
+    <script src="/static/common/ggg-dialog.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { background: #f4f5f7 !important; color: #22252a; font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif; font-size: 14px; }
@@ -307,7 +308,7 @@
 <script type="text/javascript">
     function toTrade() {
         if ($(".cart-item-row .check:checked").length === 0) {
-            alert("请至少勾选一件商品后再去结算！");
+            gggToast("请至少勾选一件商品后再去结算！", "warning");
             return;
         }
         window.location.href = "http://order.ggg.com/toTrade";
@@ -379,12 +380,14 @@
         $(".del-item-btn").on("click", function() {
             var skuId = $(this).attr("data-sku-id");
             var $row = $(this).closest(".cart-item-row");
-            if (!confirm("确定从购物车删除该商品吗？")) return;
-            $.post("/deleteItem", { skuId: skuId }, function() {
-                $row.remove();
-                recalcCartTotals();
-                if ($(".cart-item-row").length === 0) location.reload();
-            });
+            gggConfirm("确定从购物车删除该商品吗？", function() {
+                $.post("/deleteItem", { skuId: skuId }, function() {
+                    $row.remove();
+                    recalcCartTotals();
+                    gggToast("已从购物车移除", "success");
+                    if ($(".cart-item-row").length === 0) location.reload();
+                });
+            }, { title: "删除商品", type: "danger", okText: "确认删除" });
         });
 
         // 找相似（按商品名称关键词跳转搜索页）
@@ -397,11 +400,12 @@
         // 批量删除选中
         $("#delSelectedBtn").on("click", function() {
             if ($(".cart-item-row .check:checked").length === 0) {
-                alert("请先勾选要删除的商品！");
+                gggToast("请先勾选要删除的商品！", "warning");
                 return;
             }
-            if (!confirm("确定删除所有已选中的商品吗？")) return;
-            $.post("/clearCheckedItems", function() { location.reload(); });
+            gggConfirm("确定删除所有已选中的商品吗？", function() {
+                $.post("/clearCheckedItems", function() { location.reload(); });
+            }, { title: "批量删除", type: "danger", okText: "确认删除" });
         });
 
         // 顶部搜索

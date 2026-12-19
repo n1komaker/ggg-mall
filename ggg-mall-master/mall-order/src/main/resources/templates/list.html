@@ -6,6 +6,7 @@
   <title>个人中心 - 我的订单 - g商城</title>
   <link rel="stylesheet" href="/static/common/modern-mall.css">
   <script src="/static/order/list/js/jquery-3.1.1.min.js"></script>
+  <script src="/static/common/ggg-dialog.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -466,20 +467,22 @@
 
     $(".js-cancel-order").click(function() {
       var sn = $(this).attr("data-sn");
-      if (!confirm("确定要取消订单 " + sn + " 吗？取消后将立即释放锁定库存。")) return;
-      $.post("/order/cancel", { orderSn: sn }, function(res) {
-        alert((res && res.msg) ? res.msg : "操作完成");
-        location.reload();
-      });
+      gggConfirm("确定要取消订单 " + sn + " 吗？取消后将立即释放锁定库存。", function() {
+        $.post("/order/cancel", { orderSn: sn }, function(res) {
+          gggToast((res && res.msg) ? res.msg : "订单已取消", "success");
+          setTimeout(function() { location.reload(); }, 600);
+        });
+      }, { title: "取消订单", type: "danger", okText: "确认取消" });
     });
 
     $(".js-confirm-receipt").click(function() {
       var sn = $(this).attr("data-sn");
-      if (!confirm("确认已收到商品并完成订单 " + sn + " 吗？")) return;
-      $.post("/order/confirmReceipt", { orderSn: sn }, function(res) {
-        alert((res && res.msg) ? res.msg : "操作完成");
-        location.reload();
-      });
+      gggConfirm("确认已收到商品并完成订单 " + sn + " 吗？", function() {
+        $.post("/order/confirmReceipt", { orderSn: sn }, function(res) {
+          gggToast((res && res.msg) ? res.msg : "已确认收货", "success");
+          setTimeout(function() { location.reload(); }, 600);
+        });
+      }, { title: "确认收货", type: "success", okText: "确认收货" });
     });
 
     computeStats();
