@@ -24,14 +24,26 @@ var myswiper3 = new Swiper(".swiper_section_ling_right_list", {
   effect: 'fade'
 
 })
-// 倒计时：锚定现实世界每天 14:00:00（已过今日 14:00 则自动倒数至明日 14:00）
+// 倒计时：现实世界每天 14:00 开始、15:00 结束
 (function() {
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function updateSeckillCountdown() {
     var now = new Date();
-    var target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 0, 0, 0);
-    if (now.getTime() >= target.getTime()) {
-      target.setDate(target.getDate() + 1);
+    var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 0, 0, 0);
+    var endToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0, 0, 0);
+    var target, suffix;
+    if (now.getTime() >= startToday.getTime() && now.getTime() < endToday.getTime()) {
+      // 14:00 ~ 15:00 抢购进行中：倒计时至 15:00 结束
+      target = endToday;
+      suffix = "后结束";
+    } else if (now.getTime() < startToday.getTime()) {
+      // 今日 14:00 前：倒计时至今日 14:00 开始
+      target = startToday;
+      suffix = "后开始";
+    } else {
+      // 今日 15:00 后：倒计时至明日 14:00 开始
+      target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 14, 0, 0, 0);
+      suffix = "后开始";
     }
     var diff = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
     var hours = Math.floor(diff / 3600);
@@ -40,6 +52,7 @@ var myswiper3 = new Swiper(".swiper_section_ling_right_list", {
     $(".section_second_header_right_hours").text(pad(hours));
     $(".section_second_header_right_minutes").text(pad(minutes));
     $(".section_second_header_right_second").text(pad(seconds));
+    $(".section_second_header_right p").last().text(suffix);
   }
   updateSeckillCountdown();
   setInterval(updateSeckillCountdown, 1000);
