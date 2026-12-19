@@ -415,23 +415,12 @@
                 <div class="box-hide" th:text="${item.info.skuSubtitle}">预订用户预计11月30日左右陆续发货！麒麟970芯片！AI智能拍照！
                     <a href="http://search.ggg.com/list.html?keyword=%E5%8D%8E%E4%B8%BA%20HUAWEI%20"><u>华为 HUAWEI Mate 10 Pro 10:08 限时限量抢！</u></a>
                 </div>
-                <div class="box-yuyue" th:if="${item.seckillVO != null}">
-                    <div class="yuyue-one">
-                        <img src="/static/item/img/7270ffc3baecdd448958f9f5e69cf60f.png" alt="" /> 预约抢购
+                <div class="box-yuyue" th:if="${item.seckillVO != null}" style="background:linear-gradient(90deg,#d91b1b 0%,#ff5722 100%);border-radius:6px;margin-bottom:8px;padding:0 14px;height:38px;line-height:38px;display:flex;justify-content:space-between;align-items:center;">
+                    <div class="yuyue-one" style="color:#fff;font-weight:700;font-size:15px;">
+                        ⚡ g商城限时秒杀 · 专享直降
                     </div>
-                    <div class="yuyue-two">
-                        <ul>
-                            <li>
-                                <img src="/static/item/img/f64963b63d6e5849977ddd6afddc1db5.png" />
-                                <span>190103</span> 人预约
-                            </li>
-                            <li>
-                                <img src="/static/item/img/36860afb69afa241beeb33ae86678093.png" /> 预约剩余
-                                <span id="timer">
-
-									</span>
-                            </li>
-                        </ul>
+                    <div class="yuyue-two" style="color:#fff59d;font-size:13px;font-weight:600;">
+                        秒杀价 ￥[[${#numbers.formatDecimal(item.seckillVO.seckillPrice,1,2)}]] &nbsp;|&nbsp; 每人限购 [[${item.seckillVO.seckillLimit != null ? item.seckillVO.seckillLimit.intValue() : 1}]] 件
                     </div>
                 </div>
                 <div class="box-summary clear">
@@ -583,8 +572,8 @@
                     </div>
                     <div class="box-btns-two" th:if="${item.seckillVO != null ? (#dates.createNow().getTime() > item.seckillVO.startTime
                              && #dates.createNow().getTime() < item.seckillVO.endTime) :false }">
-                        <a href="#" id="seckillId" th:attr="skuId=${item.info.skuId},sessionId=${item.seckillVO.promotionSessionId},code=${item.seckillVO.randCode}">
-                            抢购商品
+                        <a href="#" id="seckillId" style="background:linear-gradient(90deg,#e1251b,#ff5722) !important;padding:0 24px;" th:attr="skuId=${item.info.skuId},sessionId=${item.seckillVO.promotionSessionId},code=${item.seckillVO.randCode}">
+                            ⚡ 立即秒杀抢购
                         </a>
                     </div>
                     <div class="box-btns-three">

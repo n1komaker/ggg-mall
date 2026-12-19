@@ -1,83 +1,76 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8"/>
-    <title></title>
-    <script type="text/javascript" src="/static/cart/js/jquery-3.1.1.min.js"></script>
-    <script type="text/javascript" src="/static/cart/bootstrap/js/bootstrap.js"></script>
-    <script type="text/javascript" src="/static/cart/js/swiper.min.js"></script>
-    <script src="js/swiper.min.js"></script>
-    <link rel="stylesheet" type="text/css" href="/static/cart/css/swiper.min.css"/>
-    <link rel="stylesheet" type="text/css" href="/static/cart/bootstrap/css/bootstrap.css"/>
-    <link rel="stylesheet" type="text/css" href="/static/cart/css/success.css"/>
-
+    <title>秒杀结果 - g商城</title>
+    <link rel="stylesheet" type="text/css" href="/static/common/modern-mall.css"/>
+    <style>
+        body { background: #f4f5f7; margin: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+        .top { background: #fff; border-bottom: 2px solid #e1251b; padding: 14px 0; }
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; }
+        .top img { height: 48px; }
+        .top-links a { margin-left: 20px; color: #555; text-decoration: none; font-size: 14px; }
+        .top-links a:hover { color: #e1251b; }
+        .card { max-width: 680px; margin: 56px auto; background: #fff; border-radius: 12px; padding: 44px 36px; text-align: center; box-shadow: 0 8px 28px rgba(15,23,42,.08); }
+        .badge-ok { display: inline-block; width: 64px; height: 64px; line-height: 64px; border-radius: 50%; background: #52c41a; color: #fff; font-size: 32px; font-weight: 700; margin-bottom: 18px; }
+        .badge-fail { display: inline-block; width: 64px; height: 64px; line-height: 64px; border-radius: 50%; background: #ff4d4f; color: #fff; font-size: 30px; font-weight: 700; margin-bottom: 18px; }
+        .card h1 { font-size: 24px; color: #222; margin: 0 0 12px; }
+        .sn-box { display: inline-block; padding: 8px 18px; background: #fff4f3; border: 1px dashed #ffccc7; border-radius: 6px; color: #e1251b; font-size: 14px; margin-bottom: 16px; }
+        .sub { color: #666; font-size: 14px; margin-bottom: 28px; }
+        .btns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+        .btn-pay { display: inline-block; padding: 11px 30px; background: #e1251b; color: #fff; border-radius: 6px; font-size: 15px; font-weight: 700; text-decoration: none; box-shadow: 0 4px 14px rgba(225,37,27,.26); }
+        .btn-pay:hover { background: #c81623; }
+        .btn-sec { display: inline-block; padding: 11px 24px; background: #f5f5f5; color: #333; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; text-decoration: none; }
+        .btn-sec:hover { border-color: #e1251b; color: #e1251b; }
+    </style>
 </head>
-
 <body>
-<!--头部-->
-<div class="alert-info">
-    <div class="hd_wrap_top">
-        <ul class="hd_wrap_left">
-            <li class="hd_home"><i class="glyphicon glyphicon-home"></i>
-                <a href="http://mall.ggg.com/">ggg商城首页</a>
-            </li>
-
-        </ul>
-
-        <ul class="hd_wrap_right">
-
-            <li th:if="${session.loginUser == null}"><a href="http://auth.ggg.com/login.html" style="color: red;">你好，请登录</a></li>
-            <li th:if="${session.loginUser != null}"><span style="color: red;">[[${session.loginUser.nickname}]]</span></li>
-
-            <li class="spacer"></li>
-
-            <li>
-                <a href="/javascript:;">我的订单</a>
-            </li>
-
-
-        </ul>
-
-    </div>
-</div>
-
-<div class="nav-tabs-justified">
-    <div class="nav_wrap">
-
-        <div class="nav_top">
-            <div class="nav_top_one">
-                <a href="http://mall.ggg.com/"><img src="/static/cart/img/logo1.jpg"
-                                                        style="height: 60px;width:180px;"/></a>
-            </div>
-            <div class="nav_top_two"><input type="text"/>
-                <button>搜索</button>
-            </div>
-
-
-        </div>
-
-    </div>
-</div>
-
-<div class="main">
-
-    <div class="success-wrap">
-        <div class="w" id="result">
-            <div class="m succeed-box">
-                <div class="mc success-cont" th:if="${orderSn!=null}">
-                    <h1>恭喜您!秒杀成功，订单号[[${orderSn}]]</h1>
-                    <h2>正在准备订单数据...10秒后跳转到支付页面</h2>
-                    <a href="#">去支付</a>
-                </div>
-                <div class="mc success-cont" th:if="${orderSn==null}">
-                    <h1>很遗憾~没有抢购到!欢迎下次再来参与....</h1>
-                </div>
-            </div>
+<div class="top">
+    <div class="wrap">
+        <a href="http://mall.ggg.com/"><img src="/static/cart/img/logo1.jpg" alt="g商城"/></a>
+        <div class="top-links">
+            <a href="http://mall.ggg.com/">商城首页</a>
+            <a href="http://order.ggg.com/list.html">我的订单</a>
+            <a href="http://cart.ggg.com/cart_list">购物车</a>
         </div>
     </div>
-
 </div>
+
+<div class="card" th:if="${orderSn != null}">
+    <div class="badge-ok">✓</div>
+    <h1>恭喜您，秒杀抢购成功！</h1>
+    <div class="sn-box">秒杀订单号：<strong th:text="${orderSn}">0</strong></div>
+    <p class="sub">系统正在通过消息队列生成您的秒杀订单，<strong id="jumpSec" style="color:#e1251b;">3</strong> 秒后自动前往收银台付款…</p>
+    <div class="btns">
+        <a id="payNowLink" class="btn-pay" th:href="|http://order.ggg.com/payPage?orderSn=${orderSn}|">立即去支付</a>
+        <a class="btn-sec" href="http://order.ggg.com/list.html">查看我的订单</a>
+    </div>
+</div>
+
+<div class="card" th:if="${orderSn == null}">
+    <div class="badge-fail">!</div>
+    <h1>很遗憾，本次秒杀未抢购成功</h1>
+    <p class="sub">可能原因：秒杀库存已售罄、超出每人限购件数（每账号限抢一次），或当前不在活动时间窗口内。</p>
+    <div class="btns">
+        <a class="btn-pay" href="http://mall.ggg.com/">返回商城首页</a>
+        <a class="btn-sec" href="http://order.ggg.com/list.html">查看我的订单</a>
+    </div>
+</div>
+
+<script th:if="${orderSn != null}">
+    (function() {
+        var sec = 3;
+        var link = document.getElementById("payNowLink").getAttribute("href");
+        var timer = setInterval(function() {
+            sec--;
+            var el = document.getElementById("jumpSec");
+            if (el) el.textContent = sec;
+            if (sec <= 0) {
+                clearInterval(timer);
+                window.location.href = link;
+            }
+        }, 1000);
+    })();
+</script>
 </body>
-<script type="text/javascript" src="/static/cart/js/success.js"></script>
-
 </html>
