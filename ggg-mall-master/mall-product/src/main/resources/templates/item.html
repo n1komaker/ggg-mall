@@ -421,7 +421,7 @@
                         <li>g商城价</li>
                         <li>
                             <span>￥</span>
-                            <span th:text="${#numbers.formatDecimal(item.info.price,3,2)}">4499.00</span>
+                            <span id="skuPriceText" th:text="${#numbers.formatDecimal(item.info.price,3,2)}">4499.00</span>
                         </li>
                         <li style="color: red" th:if="${item.seckillVO != null }">
                             <span th:if="${item.seckillVO!=null?#dates.createNow().getTime() < item.seckillVO.startTime:false }">
@@ -525,8 +525,11 @@
                         <dl >
                             <dt > [[${attr.attrName}]]  </dt>
                             <dd th:each="val:${#strings.listSplit(attr.attrValue,',')}"
+                                th:attr="data-attr-val=${#strings.trim(val)}"
                                 th:classappend="${item.currentAttrValues != null and item.currentAttrValues.contains(#strings.trim(val)) ? 'attr-active' : ''}">
-                                <a class="sale-attr-link" th:href="@{/sku/switch(spuId=${item.info.spuId},attrId=${attr.attrId},attrValue=${#strings.trim(val)},currentSkuId=${item.info.skuId})}">
+                                <a class="sale-attr-link"
+                                   th:attr="data-spu-id=${item.info.spuId},data-attr-id=${attr.attrId},data-attr-val=${#strings.trim(val)}"
+                                   th:href="@{/sku/switch(spuId=${item.info.spuId},attrId=${attr.attrId},attrValue=${#strings.trim(val)},currentSkuId=${item.info.skuId})}">
                                      [[${val}]]
                                 </a>
                             </dd>
@@ -1353,6 +1356,91 @@
     $("#itemSearchBtn").click(doItemSearch);
     $("#itemSearchInput").keydown(function(e) {
         if (e.which === 13) { e.preventDefault(); doItemSearch(); }
+    });
+
+    // === 无刷新切换颜色/版本（AJAX + history.pushState，零页面闪烁）===
+    $(document).on("click", ".sale-attr-link", function(e) {
+        e.preventDefault();
+        var $a = $(this);
+        var spuId = $a.attr("data-spu-id");
+        var attrId = $a.attr("data-attr-id");
+        var attrVal = $a.attr("data-attr-val");
+        if (!spuId || !attrVal) return;
+
+        $.get("/sku/switch/json", {
+            spuId: spuId,
+            attrId: attrId,
+            attrValue: attrVal,
+            currentSkuId: currentSkuIdForFav
+        }, function(res) {
+            if (!res || res.code !== 0 || !res.item || !res.item.info) return;
+            var vo = res.item;
+            var info = vo.info;
+            var newSkuId = res.skuId;
+            currentSkuIdForFav = newSkuId;
+            currentSkuTitleForFav = info.skuTitle || "";
+            currentSkuImgForFav = info.skuDefaultImg || "";
+            currentSkuPriceForFav = info.price || 0;
+
+            // 1. 更新浏览器地址栏（不刷新页面）
+            if (window.history && window.history.pushState) {
+                var newUrl = "/" + newSkuId + ".html" + (res.adjusted ? "?adjusted=1" : "");
+                window.history.pushState({ skuId: newSkuId }, "", newUrl);
+            }
+
+            // 2. 局部更新标题、副标题、面包屑、价格、主图与缩略图
+            document.title = (info.skuTitle || "商品详情") + " - g商城";
+            $(".box-name").text(info.skuTitle || "");
+            $(".box-hide").text(info.skuSubtitle || "");
+            $(".crumb .crumb-item").last().text(info.skuName || info.skuTitle || "");
+            if (info.price != null) {
+                $("#skuPriceText").text(Number(info.price).toFixed(2));
+            }
+            if (info.skuDefaultImg) {
+                $(".probox img.img1").attr("src", info.skuDefaultImg);
+                $(".showbox img.img1").attr("src", info.skuDefaultImg);
+            }
+            if (Array.isArray(vo.images) && vo.images.length > 0) {
+                var $ul = $(".box-lh-one ul").empty();
+                vo.images.forEach(function(imgObj) {
+                    if (imgObj && imgObj.imgUrl) {
+                        var $li = $("<li></li>").append($("<img/>").attr("src", imgObj.imgUrl));
+                        $li.on("mouseover click", function() {
+                            $(this).css({ padding: "0", border: "solid 1px #e1251b" })
+                                   .siblings().css({ padding: "1px", border: "none" });
+                            $(".probox img.img1, .showbox img.img1").attr("src", imgObj.imgUrl);
+                        });
+                        $ul.append($li);
+                    }
+                });
+            }
+
+            // 3. 精准移动颜色/版本红框高亮
+            var activeVals = vo.currentAttrValues || [];
+            $(".box-attr dd").each(function() {
+                var v = $.trim($(this).attr("data-attr-val") || "");
+                $(this).toggleClass("attr-active", activeVals.indexOf(v) !== -1);
+            });
+            $("#skuAdjustedTip").toggle(!!res.adjusted);
+
+            // 4. 同步更新加购/秒杀/评价/收藏关联的 skuId 与状态
+            $("#addCart").attr("skuId", newSkuId);
+            $("#submitCommentBtn").attr("data-sku-id", newSkuId).attr("data-attrs", info.skuTitle || "");
+            if (vo.seckillVO) {
+                $("#seckillId").attr({
+                    skuId: newSkuId,
+                    sessionId: vo.seckillVO.promotionSessionId,
+                    code: vo.seckillVO.randCode
+                });
+                $(".box-yuyue .yuyue-two").html(
+                    "秒杀价 ￥" + Number(vo.seckillVO.seckillPrice || 0).toFixed(2) +
+                    " &nbsp;|&nbsp; 每人限购 " + (vo.seckillVO.seckillLimit ? parseInt(vo.seckillVO.seckillLimit, 10) : 1) + " 件"
+                );
+            }
+            if (isLogin) {
+                renderFollowUI($(".js-follow-shop").data("followed"), !!res.itemFollowed);
+            }
+        });
     });
 
     // 发表商品评价：选星与提交

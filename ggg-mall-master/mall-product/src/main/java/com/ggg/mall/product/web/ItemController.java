@@ -137,6 +137,93 @@ public class ItemController {
     }
 
     /**
+     * 无刷新切换 SKU 的 JSON 接口（供详情页 AJAX + history.pushState 使用）
+     */
+    @GetMapping("/sku/switch/json")
+    @ResponseBody
+    public R switchSkuJson(@RequestParam("spuId") Long spuId,
+                           @RequestParam(value = "attrId", required = false) Long attrId,
+                           @RequestParam("attrValue") String attrValue,
+                           @RequestParam(value = "currentSkuId", required = false) Long currentSkuId,
+                           HttpSession session) throws ExecutionException, InterruptedException {
+        String targetVal = attrValue == null ? "" : attrValue.trim();
+        Long bestSkuId = currentSkuId != null ? currentSkuId : 101L;
+        boolean adjusted = false;
+
+        List<SkuInfoEntity> skus = skuInfoService.list(new QueryWrapper<SkuInfoEntity>().eq("spu_id", spuId));
+        if (skus != null && !skus.isEmpty()) {
+            List<Long> skuIds = skus.stream().map(SkuInfoEntity::getSkuId).collect(Collectors.toList());
+            List<SkuSaleAttrValueEntity> allAttrs = skuSaleAttrValueService.list(
+                    new QueryWrapper<SkuSaleAttrValueEntity>().in("sku_id", skuIds));
+
+            Map<Long, Map<Long, String>> skuAttrMap = new HashMap<>();
+            for (SkuSaleAttrValueEntity e : allAttrs) {
+                if (e.getAttrId() == null || e.getAttrValue() == null) continue;
+                skuAttrMap.computeIfAbsent(e.getSkuId(), k -> new HashMap<>())
+                        .put(e.getAttrId(), e.getAttrValue().trim());
+            }
+
+            Map<Long, String> desired = new HashMap<>();
+            if (currentSkuId != null && skuAttrMap.containsKey(currentSkuId)) {
+                desired.putAll(skuAttrMap.get(currentSkuId));
+            }
+            Long clickedAttrId = attrId;
+            if (clickedAttrId == null) {
+                for (SkuSaleAttrValueEntity e : allAttrs) {
+                    if (e.getAttrValue() != null && e.getAttrValue().trim().equals(targetVal)) {
+                        clickedAttrId = e.getAttrId();
+                        break;
+                    }
+                }
+            }
+            if (clickedAttrId != null) {
+                desired.put(clickedAttrId, targetVal);
+            }
+
+            Long matchedId = null;
+            int bestScore = -1;
+            int totalDims = desired.size();
+            for (Map.Entry<Long, Map<Long, String>> entry : skuAttrMap.entrySet()) {
+                Map<Long, String> attrs = entry.getValue();
+                boolean hasClicked = clickedAttrId != null
+                        ? targetVal.equals(attrs.get(clickedAttrId))
+                        : attrs.containsValue(targetVal);
+                if (!hasClicked) continue;
+
+                int score = 0;
+                for (Map.Entry<Long, String> d : desired.entrySet()) {
+                    if (Objects.equals(d.getValue(), attrs.get(d.getKey()))) {
+                        score++;
+                    }
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    matchedId = entry.getKey();
+                }
+            }
+            if (matchedId != null) {
+                bestSkuId = matchedId;
+                adjusted = totalDims > 1 && bestScore < totalDims;
+            }
+        }
+
+        SpuItemVO vo = skuInfoService.item(bestSkuId);
+        boolean itemFollowed = false;
+        MemberVO loginUser = (MemberVO) session.getAttribute(AuthConstant.AUTH_SESSION_REDIS);
+        if (loginUser != null) {
+            Integer cnt = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM pms_member_favorite WHERE member_id=? AND target_type=1 AND target_id=?",
+                    Integer.class, loginUser.getId(), bestSkuId);
+            itemFollowed = cnt != null && cnt > 0;
+        }
+        return R.ok()
+                .put("skuId", bestSkuId)
+                .put("adjusted", adjusted)
+                .put("item", vo)
+                .put("itemFollowed", itemFollowed);
+    }
+
+    /**
      * 登录用户发表真实商品评价，写入 pms_spu_comment 表
      */
     @PostMapping("/item/comment/add")
