@@ -14,9 +14,9 @@ html {
 
 .top_find {
   width: 100%;
-  border-bottom: 2px solid red;
+  border-bottom: 2px solid #e1251b;
   position: fixed;
-  top: -66px;
+  top: -100px;
   left: 0;
   z-index: 9999;
   background: #fff; }
@@ -24,7 +24,11 @@ html {
     width: 1190px;
     margin: 0 auto;
     position: relative;
-    padding: 10px 5px; }
+    padding: 8px 5px; }
+    .top_find .top_find_son > img {
+      height: 40px;
+      width: auto;
+      display: block; }
     .top_find .top_find_son .input_find {
       overflow: hidden;
       background: #EFEFEF;
