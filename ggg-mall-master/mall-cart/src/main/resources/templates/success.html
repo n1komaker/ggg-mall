@@ -1,109 +1,112 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>商品已成功加入购物车 - g商城</title>
-    <script type="text/javascript" src="/static/cart/js/jquery-3.1.1.min.js"></script>
-    <script type="text/javascript" src="/static/cart/bootstrap/js/bootstrap.js"></script>
-    <script type="text/javascript" src="/static/cart/js/swiper.min.js"></script>
-    <link rel="stylesheet" type="text/css" href="/static/cart/css/swiper.min.css"/>
-    <link rel="stylesheet" type="text/css" href="/static/cart/bootstrap/css/bootstrap.css"/>
-    <link rel="stylesheet" type="text/css" href="/static/cart/css/success.css"/>
     <link rel="stylesheet" type="text/css" href="/static/common/modern-mall.css"/>
-
+    <script type="text/javascript" src="/static/cart/js/jquery-3.1.1.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f4f5f7; color: #22252a; font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif; font-size: 14px; }
+        a { text-decoration: none; color: inherit; }
+        .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+        .topbar { background: #f0f2f5; border-bottom: 1px solid #e6e8ec; height: 34px; line-height: 34px; font-size: 12px; color: #666; }
+        .topbar .wrap { display: flex; justify-content: space-between; align-items: center; }
+        .topbar-right { display: flex; align-items: center; gap: 14px; }
+        .topbar a:hover { color: #e1251b; }
+        .header { background: #fff; border-bottom: 2px solid #e1251b; padding: 18px 0; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+        .header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .brand { display: flex; align-items: center; gap: 16px; }
+        .brand img { height: 48px; width: auto; display: block; }
+        .brand-tag { font-size: 18px; font-weight: 700; color: #333; padding-left: 16px; border-left: 1px solid #e5e7eb; }
+        .search-box { display: flex; width: 420px; max-width: 100%; border: 2px solid #e1251b; border-radius: 6px; overflow: hidden; background: #fff; }
+        .search-box input { flex: 1; border: none; padding: 8px 12px; font-size: 13px; outline: none; }
+        .search-box button { background: #e1251b; color: #fff; border: none; padding: 0 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .search-box button:hover { background: #c81623; }
+        .main-card { margin: 36px auto 60px; background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(15,23,42,.06); border: 1px solid #eceef2; padding: 32px 36px; }
+        .succ-head { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid #f0f2f5; }
+        .succ-icon { width: 32px; height: 32px; line-height: 32px; text-align: center; border-radius: 50%; background: #52c41a; color: #fff; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+        .succ-head h2 { font-size: 20px; font-weight: 700; color: #52c41a; }
+        .succ-body { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+        .prod-info { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 280px; }
+        .prod-thumb { width: 88px; height: 88px; border-radius: 8px; border: 1px solid #eceef2; background: #fafafa; display: flex; align-items: center; justify-content: center; padding: 6px; flex-shrink: 0; }
+        .prod-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .prod-title { font-size: 15px; font-weight: 600; color: #222; line-height: 1.5; margin-bottom: 8px; display: block; }
+        .prod-title:hover { color: #e1251b; }
+        .prod-meta { display: flex; align-items: center; gap: 16px; font-size: 13px; color: #888; }
+        .prod-price { color: #e1251b; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
+        .actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+        .btn-outline { padding: 11px 22px; border: 1px solid #dcdfe6; background: #fff; color: #333; border-radius: 6px; font-size: 14px; font-weight: 600; }
+        .btn-outline:hover { border-color: #e1251b; color: #e1251b; }
+        .btn-primary { padding: 11px 28px; background: #e1251b; color: #fff; border-radius: 6px; font-size: 14px; font-weight: 700; box-shadow: 0 4px 14px rgba(225,37,27,.26); }
+        .btn-primary:hover { background: #c81623; }
+    </style>
 </head>
-
 <body class="ggg-cart">
-<!--头部-->
-<div class="alert-info">
-    <div class="hd_wrap_top">
-        <ul class="hd_wrap_left">
-            <li class="hd_home"><i class="glyphicon glyphicon-home"></i>
-                <a href="http://mall.ggg.com/">g商城首页</a>
-            </li>
-
-        </ul>
-
-        <ul class="hd_wrap_right">
-
-            <li th:if="${session.loginUser == null}"><a href="http://auth.ggg.com/login.html" style="color: red;">你好，请登录</a></li>
-            <li th:if="${session.loginUser != null}">
-                <a href="http://order.ggg.com/list.html" style="color: #e1251b;">欢迎，[[${session.loginUser.nickname}]]</a>
+<div class="topbar">
+    <div class="wrap">
+        <a href="http://mall.ggg.com/">g商城首页</a>
+        <div class="topbar-right">
+            <a th:if="${session.loginUser == null}" href="http://auth.ggg.com/login.html" style="color:#e1251b;">你好，请登录</a>
+            <span th:if="${session.loginUser != null}">
+                欢迎，<a href="http://order.ggg.com/list.html" style="color:#e1251b;font-weight:600;" th:text="${session.loginUser.nickname}">用户</a>
                 <a href="http://auth.ggg.com/logout" style="color:#666;margin-left:6px;">[退出]</a>
-            </li>
-
-            <li class="spacer"></li>
-
-            <li>
-                <a href="http://order.ggg.com/list.html">我的订单</a>
-            </li>
-
-
-        </ul>
-
-    </div>
-</div>
-
-<div class="nav-tabs-justified">
-    <div class="nav_wrap">
-
-        <div class="nav_top">
-            <div class="nav_top_one">
-                <a href="http://mall.ggg.com/"><img src="/static/cart/img/logo1.jpg"
-                                                        style="height: 60px;width:180px;"/></a>
-            </div>
-            <div class="nav_top_two"><input type="text" id="succSearchInput" placeholder="搜索 g商城 商品..."/>
-                <button id="succSearchBtn" type="button">搜索</button>
-            </div>
-
-
+            </span>
+            <a th:if="${session.loginUser == null}" href="http://auth.ggg.com/reg.html">免费注册</a>
+            <a href="http://order.ggg.com/list.html">我的订单</a>
+            <a href="http://cart.ggg.com/cart_list">购物车</a>
         </div>
-
     </div>
 </div>
 
-<div class="main">
+<div class="header">
+    <div class="wrap">
+        <div class="brand">
+            <a href="http://mall.ggg.com/"><img src="/static/cart/img/logo1.jpg" alt="g商城"/></a>
+            <span class="brand-tag">购物车</span>
+        </div>
+        <div class="search-box">
+            <input type="text" id="succSearchInput" placeholder="搜索 g商城 品质好物..."/>
+            <button id="succSearchBtn" type="button">搜索</button>
+        </div>
+    </div>
+</div>
 
-    <div class="success-wrap">
-        <div class="w" id="result">
-            <div class="m succeed-box">
-                <div class="mc success-cont">
-                    <div class="success-lcol">
-                        <div class="success-top"><b class="succ-icon"></b>
-                            <h3 class="ftx-02">商品已成功加入购物车</h3></div>
-                        <div class="p-item">
-                            <div class="p-img">
-                                <a th:href="|http://item.ggg.com/${item.skuId}.html|">
-                                    <img style="height: 60px;width:60px;" th:src="${item.image}"></a>
-                            </div>
-                            <div class="p-info">
-                                <div class="p-name">
-                                    <a th:href="|http://item.ggg.com/${item.skuId}.html|" th:text="${item.title}">TCL 55A950C
-                                        55英寸32核人工智能 HDR曲面超薄4K电视金属机身（枪色）</a>
-                                </div>
-                                <div class="p-extra"><span class="txt" th:text="'数量：'+${item.count}">  数量：1</span></div>
-                            </div>
-                            <div class="clr"></div>
-                        </div>
-                    </div>
-                    <div class="success-btns success-btns-new">
-                        <div class="success-ad">
-                            <a href="/#none"></a>
-                        </div>
-                        <div class="clr"></div>
-                        <div class="bg_shop">
-                            <a class="btn-tobback" th:href="|http://item.ggg.com/${item.skuId}.html|">查看商品详情</a>
-                            <a class="btn-addtocart" href="http://cart.ggg.com/cart_list" id="GotoShoppingCart"><b></b>去购物车结算</a>
-                        </div>
+<div class="wrap">
+    <div class="main-card" id="result">
+        <div class="succ-head">
+            <span class="succ-icon">✓</span>
+            <h2>商品已成功加入购物车！</h2>
+        </div>
+        <div class="succ-body" th:if="${item != null}">
+            <div class="prod-info">
+                <a class="prod-thumb" th:href="|http://item.ggg.com/${item.skuId}.html|">
+                    <img th:src="${item.image != null ? item.image : '/static/products/cat_1006.png'}" alt=""/>
+                </a>
+                <div>
+                    <a class="prod-title" th:href="|http://item.ggg.com/${item.skuId}.html|" th:text="${item.title}">商品名称</a>
+                    <div class="prod-meta">
+                        <span>数量：<strong style="color:#333;" th:text="${item.count}">1</strong> 件</span>
+                        <span th:if="${item.price != null}">单价：<span class="prod-price">￥[[${#numbers.formatDecimal(item.price,1,2)}]]</span></span>
                     </div>
                 </div>
             </div>
+            <div class="actions">
+                <a class="btn-outline" th:href="|http://item.ggg.com/${item.skuId}.html|">查看商品详情</a>
+                <a class="btn-primary" href="http://cart.ggg.com/cart_list" id="GotoShoppingCart">去购物车结算 &rsaquo;</a>
+            </div>
+        </div>
+        <div class="succ-body" th:if="${item == null}">
+            <p style="color:#666;">商品已添加到购物车。</p>
+            <div class="actions">
+                <a class="btn-outline" href="http://mall.ggg.com/">继续购物</a>
+                <a class="btn-primary" href="http://cart.ggg.com/cart_list">前往购物车 &rsaquo;</a>
+            </div>
         </div>
     </div>
-
 </div>
-</body>
-<script type="text/javascript" src="/static/cart/js/success.js"></script>
+
 <script type="text/javascript">
     function doSuccSearch() {
         var kw = $.trim($("#succSearchInput").val());
@@ -112,4 +115,5 @@
     $("#succSearchBtn").click(doSuccSearch);
     $("#succSearchInput").keydown(function(e){ if(e.which === 13){ e.preventDefault(); doSuccSearch(); } });
 </script>
+</body>
 </html>

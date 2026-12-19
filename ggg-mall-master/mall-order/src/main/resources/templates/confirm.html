@@ -1,1067 +1,293 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" >
-
-	<head>
-		<meta charset="utf-8" />
-		<script src="/static/order/confirm/js/jquery-3.1.1.min.js"></script>
-		<link rel="stylesheet" type="text/css" href="/static/order/confirm/css/JD2.css" />
-		<link rel="stylesheet" type="text/css" href="/static/common/modern-mall.css" />
-
-		<title>订单结算 - g商城</title>
-	</head>
-
-	<body class="ggg-order">
-		<!--顶部-->
-		<header>
-			<div class="header">
-				<ul class="header-left">
-					<li>
-						<img src="/static/order/confirm/img/header_1.png"/>
-						<a href="http://mall.ggg.com/">g商城首页</a>
-					</li>
-					<li class="header-l-2">
-						<i class="fa fa-map-marker" style="color: #5C5452;"></i>
-						<a href="javascript:void(0)">北京</a>
-						<div class="header-l-d">
-
-							<ul>
-								<li><a href="javascript:void(0)" style="background: red; color: white;">北京</a></li>
-								<li><a href="javascript:void(0)">山西</a></li>
-								<li><a href="javascript:void(0)">内蒙古</a></li>
-								<li><a href="javascript:void(0)">福建</a></li>
-								<li><a href="javascript:void(0)">江西</a></li>
-								<li><a href="javascript:void(0)">西藏</a></li>
-								<li><a href="javascript:void(0)">新疆</a></li>
-							</ul>
-							<ul>
-								<li><a href="javascript:void(0)">上海</a></li>
-								<li><a href="javascript:void(0)">河南</a></li>
-								<li><a href="javascript:void(0)">江苏</a></li>
-								<li><a href="javascript:void(0)">湖北</a></li>
-								<li><a href="javascript:void(0)">四川</a></li>
-								<li><a href="javascript:void(0)">陕西</a></li>
-								<li><a href="javascript:void(0)">港澳</a></li>
-							</ul>
-							<ul>
-								<li><a href="javascript:void(0)">天津</a></li>
-								<li><a href="javascript:void(0)">辽宁</a></li>
-								<li><a href="javascript:void(0)">山东</a></li>
-								<li><a href="javascript:void(0)">湖南</a></li>
-								<li><a href="javascript:void(0)">海南</a></li>
-								<li><a href="javascript:void(0)">甘肃</a></li>
-								<li><a href="javascript:void(0)">台湾</a></li>
-							</ul>
-							<ul>
-								<li><a href="javascript:void(0)">重庆</a></li>
-								<li><a href="javascript:void(0)">吉林</a></li>
-								<li><a href="javascript:void(0)">安徽</a></li>
-								<li><a href="javascript:void(0)">广东</a></li>
-								<li><a href="javascript:void(0)">贵州</a></li>
-								<li><a href="javascript:void(0)">青岛</a></li>
-								<li><a href="javascript:void(0)">钓鱼岛</a></li>
-							</ul>
-							<ul>
-								<li><a href="javascript:void(0)">河北</a></li>
-								<li><a href="javascript:void(0)">黑龙江</a></li>
-								<li><a href="javascript:void(0)">浙江</a></li>
-								<li><a href="javascript:void(0)">广西</a></li>
-								<li><a href="javascript:void(0)">云南</a></li>
-								<li><a href="javascript:void(0)">宁夏</a></li>
-								<li><a href="javascript:void(0)">海外</a></li>
-							</ul>
-
-
-						</div>
-					</li>
-
-				</ul>
-				<ul class="header-right">
-					<li>波波烤鸭<img src="/static/order/confirm/img/03.png" style="margin-bottom: 0px;margin-left3: 3px;" /><img src="/static/order/confirm/img/06.png" /></li>
-					<li>|</li>
-					<li class="spacer"></li>
-					<li><a href="javascript:void(0)">我的订单</a></li>
-					<li class="spacer"></li>
-					<li>
-						<a href="javascript:void(0)">我的g商城</a>
-						<i class="fa fa-angle-down"></i>
-						<div class="header-r-1 aa header-r-11">
-							<div>
-								<ol>
-									<dd><a href="javascript:void(0)">待处理订单</a></dd>
-									<dd><a href="javascript:void(0)">返修退换货</a></dd>
-									<dd><a href="javascript:void(0)">降价商品</a></dd>
-
-								</ol>
-								<ol>
-									<dd><a href="javascript:void(0)">消息</a></dd>
-									<dd><a href="javascript:void(0)">我的问答</a></dd>
-									<dd><a href="javascript:void(0)">我的关注</a></dd>
-
-								</ol>
-
-							</div>
-							<div>
-								<ol>
-									<dd><a href="javascript:void(0)">我的京豆</a></dd>
-									<dd><a href="javascript:void(0)">我的白条</a></dd>
-								</ol>
-								<ol>
-									<dd><a href="javascript:void(0)">我的优惠劵</a></dd>
-									<dd><a href="javascript:void(0)">我的理财</a></dd>
-								</ol>
-
-							</div>
-							<div>
-								<h4><a href="javascript:void(0)">我的足迹</a><a href="javascript:void(0)">更多 ></a> </h4>
-								<a href="javascript:void(0)"><img src="/static/order/confirm/image/59ae02fcN529cc4a1.jpg"/></a>
-								<a href="javascript:void(0)"><img src="/static/order/confirm/image/59ce706fN6f3f2a4a.jpg"/></a>
-								<a href="javascript:void(0)"><img src="/static/order/confirm/image/57b191f2N15993cbb.jpg"/></a>
-								<a href="javascript:void(0)"><img src="/static/order/confirm/image/58ff269fN7b7e087b.jpg"/></a>
-
-							</div>
-						</div>
-
-					</li>
-					<li class="spacer"></li>
-					<li><a href="javascript:void(0)">g商城会员</a></li>
-					<li class="spacer"></li>
-					<li><a href="javascript:void(0)">企业采购</a></li>
-					<li class="spacer"></li>
-					<li>
-						<a href="javascript:void(0)">客户服务</a>
-						<i class="fa fa-angle-down"></i>
-						<div class="header-r-1 aa header-r-2">
-							<div>
-								<h4>客户</h4>
-								<ol>
-
-									<dd><a href="javascript:void(0)">帮助中心</a></dd>
-									<dd><a href="javascript:void(0)">在线客服</a></dd>
-									<dd><a href="javascript:void(0)">电话客服</a></dd>
-									<dd><a href="javascript:void(0)">金融咨询</a></dd>
-								</ol>
-								<ol>
-
-									<dd><a href="javascript:void(0)">售后服务</a></dd>
-									<dd><a href="javascript:void(0)">意见建议</a></dd>
-									<dd><a href="javascript:void(0)">客服邮箱</a></dd>
-									<dd><a href="javascript:void(0)">售全球客服</a></dd>
-								</ol>
-							</div>
-							<div>
-								<h4>商户</h4>
-								<ol>
-
-									<dd><a href="javascript:void(0)">合作招商</a></dd>
-									<dd><a href="javascript:void(0)">商家后台</a></dd>
-									<dd><a href="javascript:void(0)">商家帮助</a></dd>
-								</ol>
-								<ol>
-
-									<dd><a href="javascript:void(0)">学习中心</a></dd>
-									<dd><a href="javascript:void(0)">京麦工作台</a></dd>
-									<dd><a href="javascript:void(0)">规则平台</a></dd>
-								</ol>
-							</div>
-						</div>
-
-					</li>
-					<li class="spacer"></li>
-					<li>
-						<a href="javascript:void(0)">网址导航</a>
-						<i class="fa fa-angle-down"></i>
-						<div class="header-r-1 aa header-r-3">
-							<div>
-								<h4>特色主题</h4>
-								<ol>
-									<dd><a href="javascript:void(0)">g商城试用</a></dd>
-									<dd><a href="javascript:void(0)">国际站</a></dd>
-									<dd><a href="javascript:void(0)">买什么</a></dd>
-									<dd><a href="javascript:void(0)">0元评测</a></dd>
-									<dd><a href="javascript:void(0)">优惠劵</a></dd>
-									<dd><a href="javascript:void(0)">印尼站</a></dd>
-									<dd><a href="javascript:void(0)">陪伴计划</a></dd>
-								</ol>
-								<ol>
-									<dd><a href="javascript:void(0)">g商城金融</a></dd>
-									<dd><a href="javascript:void(0)">g商城会员</a></dd>
-									<dd><a href="javascript:void(0)">俄语站</a></dd>
-									<dd><a href="javascript:void(0)">定期送</a></dd>
-									<dd><a href="javascript:void(0)">秒杀</a></dd>
-									<dd><a href="javascript:void(0)">g商城金融科技</a></dd>
-									<dd><a href="javascript:void(0)">出海招商</a></dd>
-								</ol>
-								<ol>
-									<dd><a href="javascript:void(0)">全球售</a></dd>
-									<dd><a href="javascript:void(0)">g商城预售</a></dd>
-									<dd><a href="javascript:void(0)">装机大师</a></dd>
-									<dd><a href="javascript:void(0)">港澳售</a></dd>
-									<dd><a href="javascript:void(0)">闪购</a></dd>
-									<dd><a href="javascript:void(0)">In货推荐</a></dd>
-								</ol>
-
-							</div>
-
-							<div>
-								<h4>行业推荐</h4>
-								<ol>
-									<dd><a href="javascript:void(0)">手机</a></dd>
-									<dd><a href="javascript:void(0)">玩3C</a></dd>
-									<dd><a href="javascript:void(0)">家用电器</a></dd>
-									<dd><a href="javascript:void(0)">服装城</a></dd>
-									<dd><a href="javascript:void(0)">家装城</a></dd>
-									<dd><a href="javascript:void(0)">食品</a></dd>
-									<dd><a href="javascript:void(0)">农资频道</a></dd>
-									<dd><a href="javascript:void(0)">图书</a></dd>
-
-								</ol>
-								<ol>
-									<dd><a href="javascript:void(0)">智能数码</a></dd>
-									<dd><a href="javascript:void(0)">电脑办公</a></dd>
-									<dd><a href="javascript:void(0)">g商城智能</a></dd>
-									<dd><a href="javascript:void(0)">美妆馆</a></dd>
-									<dd><a href="javascript:void(0)">母婴</a></dd>
-									<dd><a href="javascript:void(0)">运动户外</a></dd>
-									<dd><a href="javascript:void(0)">整车</a></dd>
-								</ol>
-							</div>
-
-
-							<div>
-								<h4>生活服务</h4>
-								<ol>
-									<dd><a href="javascript:void(0)">g商城众筹</a></dd>
-									<dd><a href="javascript:void(0)">g商城金融App</a></dd>
-									<dd><a href="javascript:void(0)">理财</a></dd>
-									<dd><a href="javascript:void(0)">话费</a></dd>
-									<dd><a href="javascript:void(0)">彩票</a></dd>
-									<dd><a href="javascript:void(0)">机票酒店</a></dd>
-									<dd><a href="javascript:void(0)">酒店到家</a></dd>
-									<dd><a href="javascript:void(0)">游戏</a></dd>
-
-								</ol>
-								<ol>
-									<dd><a href="javascript:void(0)">白条</a></dd>
-									<dd><a href="javascript:void(0)">g商城小金库</a></dd>
-									<dd><a href="javascript:void(0)">智能家电</a></dd>
-									<dd><a href="javascript:void(0)">水电煤</a></dd>
-									<dd><a href="javascript:void(0)">旅行</a></dd>
-									<dd><a href="javascript:void(0)">电影票</a></dd>
-									<dd><a href="javascript:void(0)">g商城众测</a></dd>
-								</ol>
-							</div>
-
-
-
-
-							<div>
-								<h4>更多精选</h4>
-								<ol>
-									<dd><a href="javascript:void(0)">合作招商</a></dd>
-									<dd><a href="javascript:void(0)">g商城E卡</a></dd>
-									<dd><a href="javascript:void(0)">服务市场</a></dd>
-									<dd><a href="javascript:void(0)">乡村招募</a></dd>
-									<dd><a href="javascript:void(0)">京友邦</a></dd>
-									<dd><a href="javascript:void(0)">智能社区</a></dd>
-									<dd><a href="javascript:void(0)">知识产权维权</a></dd>
-
-
-								</ol>
-								<ol>
-									<dd><a href="javascript:void(0)">g商城通信</a></dd>
-									<dd><a href="javascript:void(0)">企业采购</a></dd>
-									<dd><a href="javascript:void(0)">办公生活馆</a></dd>
-									<dd><a href="javascript:void(0)">校园加盟</a></dd>
-									<dd><a href="javascript:void(0)">g商城社区</a></dd>
-									<dd><a href="javascript:void(0)">游戏社区</a></dd>
-								</ol>
-							</div>
-						</div>
-
-					</li>
-					<li class="spacer"></li>
-					<li class="header-r-4"><a href="javascript:void(0)">手机g商城</a>
-						<div class="aa h-r-1">
-
-							<div>
-								<div class="h-r-1img">
-									<img src="/static/order/confirm/img/59a51bf6Nb8e478cc.png"/>
-								</div>
-								<h4><a href="javascript:void(0)">手机g商城</a></h4>
-								<p>新人专享大礼</p>
-								<div class="h-r-1img2">
-									<a href="javascript:void(0)"><img src="/static/order/confirm/img/8104b36ae6b72043ae838599d36d007d.png" alt="" /></a>
-									<a href="javascript:void(0)"><img src="/static/order/confirm/img/c0935b2c6504a5419e6ee507a5381bbe.png"/></a>
-									<a href="javascript:void(0)"><img src="/static/order/confirm/img/a64b429ebf83d2459a0a73830f4ad4c4.png"/></a>
-								</div>
-							</div>
-							<div>
-								<div class="h-r-1img">
-									<img src="/static/order/confirm/img/5874a54dNcec29924.jpg"/>
-								</div>
-								<h4><a href="javascript:void(0)">关注g商城微信</a></h4>
-								<p>微信扫一扫关注新粉最高180元惊喜礼包</p>
-								<!--<div class="h-r-1img2">
-									<a href="javascript:void(0)"><img src="/static/order/confirm/image/8104b36ae6b72043ae838599d36d007d.png" alt="" /></a>
-									<a href="javascript:void(0)"><img src="/static/order/confirm/image/c0935b2c6504a5419e6ee507a5381bbe.png"/></a>
-									<a href="javascript:void(0)"><img src="/static/order/confirm/image/a64b429ebf83d2459a0a73830f4ad4c4.png"/></a>
-								</div>-->
-							</div>
-							<div>
-								<div class="h-r-1img">
-									<img src="/static/order/confirm/img/5874a555Ne8192324.jpg"/>
-								</div>
-								<h4><a href="javascript:void(0)">g商城金融客户端</a></h4>
-								<p>新人专享大礼</p>
-								<div class="h-r-1img2">
-									<a href="javascript:void(0)"><img src="/static/order/confirm/img/8104b36ae6b72043ae838599d36d007d.png" alt="" /></a>
-									<a href="javascript:void(0)"><img src="/static/order/confirm/img/c0935b2c6504a5419e6ee507a5381bbe.png"/></a>
-									<a href="javascript:void(0)"><img src="/static/order/confirm/img/a64b429ebf83d2459a0a73830f4ad4c4.png"/></a>
-								</div>
-							</div>
-
-						</div>
-
-
-					</li>
-
-
-
-				</ul>
-				<div style="clear: both;"></div>
-			</div>
-
-
-		</header>
-
-
-
-		<!--<nav>-->
-			<!--<ul>-->
-				<!--<li><img src="/static/order/confirm/img/01.png" />g商城首页</li>-->
-				<!--<li class="in"><img src="/static/order/confirm/img/02.png" />北京-->
-				<!--</li>-->
-				<!--<li>波波烤鸭<img src="/static/order/confirm/img/03.png" style="margin-bottom: -7px;margin-left: 3px;" /><img src="/static/order/confirm/img/06.png" /></li>-->
-				<!--<li>|</li>-->
-				<!--<li>我的订单</li>-->
-				<!--<li>|</li>-->
-				<!--<li>我的g商城<img src="/static/order/confirm/img/06.png" style="margin-bottom: -4px;margin-left: 3px;" /></li>-->
-				<!--<li>|</li>-->
-				<!--<li>g商城会员</li>-->
-				<!--<li>|</li>-->
-				<!--<li>企业采购</li>-->
-				<!--<li>|</li>-->
-				<!--<li>客户服务<img src="/static/order/confirm/img/06.png" style="margin-bottom: -4px;margin-left: 3px;" />-->
-
-					<!--<ol class="ol">-->
-						<!--<li>-->
-							<!--<h4>客户</h4>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">帮助中心</p>-->
-							<!--<p class="y">售后服务</p>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">在线客服</p>-->
-							<!--<p class="y">意见建议</p>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">电话客服</p>-->
-							<!--<p class="y">客服邮箱</p>-->
-						<!--</li>-->
-						<!--<li class="li">-->
-							<!--<p class="z">金融资讯</p>-->
-							<!--<p class="y">售全球客服</p>-->
-						<!--</li>-->
-						<!--<li class="li1">-->
-							<!--<h4>商户</h4>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">合作招商</p>-->
-							<!--<p class="y">学习中心</p>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">商家后台</p>-->
-							<!--<p class="y">京麦工作台</p>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">商家帮助</p>-->
-							<!--<p class="y">规则平台</p>-->
-						<!--</li>-->
-					<!--</ol>-->
-					<!--<ol class="ol">-->
-						<!--<li>-->
-							<!--<h4>客户</h4>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">帮助中心</p>-->
-							<!--<p class="y">售后服务</p>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">在线客服</p>-->
-							<!--<p class="y">意见建议</p>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">电话客服</p>-->
-							<!--<p class="y">客服邮箱</p>-->
-						<!--</li>-->
-						<!--<li class="li">-->
-							<!--<p class="z">金融资讯</p>-->
-							<!--<p class="y">售全球客服</p>-->
-						<!--</li>-->
-						<!--<li class="li1">-->
-							<!--<h4>商户</h4>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">合作招商</p>-->
-							<!--<p class="y">学习中心</p>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">商家后台</p>-->
-							<!--<p class="y">京麦工作台</p>-->
-						<!--</li>-->
-						<!--<li>-->
-							<!--<p class="z">商家帮助</p>-->
-							<!--<p class="y">规则平台</p>-->
-						<!--</li>-->
-					<!--</ol>-->
-
-
-
-
-				<!--</li>-->
-				<!--<li>|</li>-->
-				<!--<li>网站导航<img src="/static/order/confirm/img/06.png" style="margin-bottom: -4px;margin-left: 3px;" /></li>-->
-				<!--<li>|</li>-->
-				<!--<li>手机g商城</li>-->
-			<!--</ul>-->
-		<!--</nav>-->
-
-		<!--logo图片-->
-		<div class="top-1">
-			<a href="http://mall.ggg.com/"><img src="/static/order/confirm/img/logo1.jpg" class="img1" alt="g商城" /></a><span>结算页</span>
-			<!--右侧绿色-->
-			<img src="/static/order/confirm/img/08.png" class="img2" />
-		</div>
-
-		<!--主体部分-->
-		<!--<p class="p1">填写并核对订单信息</p>-->
-		<!--<div class="section">-->
-			<!--&lt;!&ndash;收货人信息&ndash;&gt;-->
-			<!--<div class="top-2">-->
-				<!--<span>收货人信息</span>-->
-				<!--<span>新增收货地址</span>-->
-			<!--</div>-->
-
-			<!--&lt;!&ndash;地址&ndash;&gt;-->
-			<!--<div class="top-3">-->
-				<!--<p>家里</p><span>齐天大圣  北京市  昌平区城区晨曦小区-16号楼 吉利大学  150****2245</span>-->
-			<!--</div>-->
-			<!--<p class="p2">更多地址︾</p>-->
-			<!--<hr class="hh1" />-->
-			<!--&lt;!&ndash;********************************************************************************************&ndash;&gt;-->
-			<!--&lt;!&ndash;g商城自提&ndash;&gt;-->
-			<!--<div class="top-4">-->
-				<!--<p>g商城自提</p>-->
-				<!--<p>省运费·无续重·随时取</p>-->
-				<!--<p>详情</p>-->
-			<!--</div>-->
-
-			<!--&lt;!&ndash;地址&ndash;&gt;-->
-			<!--<div class="top-5">-->
-				<!--<p>北京昌平区</p><span>北京市  昌平区城区晨曦小区-16号楼 吉利大学  齐天大圣  150****2245</span><img src="/static/order/confirm/img/09.png" /><span>距收货人0米</span>-->
-				<!--<p class="p3">距离最近</p><span>修改自提点</span>-->
-			<!--</div>-->
-			<!--<hr class="hh1" />-->
-
-			<!--&lt;!&ndash;支付方式&ndash;&gt;-->
-			<!--<h4 class="h4">支付方式</h4>-->
-			<!--<div class="top-6">-->
-				<!--<p>货到付款</p>-->
-				<!--<p><span>惠</span>在线支付</p>-->
-			<!--</div>-->
-			<!--&lt;!&ndash;送货清单&ndash;&gt;-->
-			<!--<h4 class="h4" style="margin-top: 5px;">送货清单</h4>-->
-			<!--<div class="top_1">-->
-				<!--<div class="to_left">-->
-					<!--<h5>配送方式<span><img src="/static/order/confirm/img/i_03.png"/> 对应商品</span></h5>-->
-					<!--<div class="box">-->
-						<!--g商城快递-->
-					<!--</div>-->
-					<!--<p class="biao">-->
-						<!--<span class="til">标 准 达 ：</span>-->
-						<!--<span class="con">预计 12月16日[今天] 15:00-19:00 送达</span>-->
-						<!--<a href="javascript:void(0)">修改</a>-->
-					<!--</p>-->
-					<!--<div class="updata-1">-->
-						<!--<img src="/static/order/confirm/img/im_06.png" />-->
-						<!--<span>京准达 标准达</span>-->
-						<!--<span style="color: black;"> 配送服务全面升级</span>-->
-					<!--</div>-->
-					<!--<hr />-->
-					<!--<p class="tui">-->
-						<!--<span class="til">退换无忧：</span>-->
-						<!--<span class="con">-->
-							<!--<input type="checkbox" />-->
-							<!--自签收后7天内退货，15天内换<span> ￥ 0.50</span><br />-->
-						<!--<span class="nul">货，</span>可享1次上门取件服务 ﹀-->
-						<!--</span>-->
-
-						<!--<div class="updata-2">-->
-							<!--<img src="/static/order/confirm/img/im_11.png" />-->
-							<!--<span>京准达运费大促（限自营中小件）</span>-->
-						<!--</div>-->
-
-					<!--</p>-->
-					<!--<p class="kg">总重量 :<span>0.095kg</span></p>-->
-				<!--</div>-->
-				<!--<div class="to_right">-->
-					<!--<h5>商家：g商城自营</h5>-->
-					<!--<button>换购</button><span>已购满20.00元，再加49.90元，可返回购物车领取赠品</span>-->
-					<!--&lt;!&ndash;图片&ndash;&gt;-->
-					<!--<img src="/static/order/confirm/img/im_03.png" />-->
-					<!--<div class="mi">-->
-						<!--<p>小米（MI）小米手环2 智能运动 心率检测 来 <span style="color: red;"> ￥ 149.00</span> <span> x1 </span> <span>有货</span></p>-->
-						<!--<p>电提醒 久坐提醒 LED显示器 时间显示 防水记 <span>0.095kg</span></p>-->
-						<!--<p class="tui-1"><img src="/static/order/confirm/img/i_07.png" />支持7天无理由退货</p>-->
-					<!--</div>-->
-					<!--<hr />-->
-					<!--<p>退换无忧 <span class="money">￥ 0.00</span></p>-->
-				<!--</div>-->
-			<!--</div>-->
-			<!--<div class="bto">-->
-				<!--<hr />-->
-				<!--<h4 class="float">发票信息</h4>-->
-				<!--<div class="note float"><img src="/static/order/confirm/img/i_11.png" /> 开企业抬头发票须填写纳税人识别号，以免影响报销</div>-->
-				<!--<ul style="clear: both;">-->
-					<!--<li>电子普通发票 <img src="/static/order/confirm/img/i_14.png" /></li>-->
-					<!--<li>个人</li>-->
-					<!--<li>商品明细</li>-->
-					<!--<li>-->
-						<!--<a href="javascript:void(0)">修改</a>-->
-					<!--</li>-->
-				<!--</ul>-->
-				<!--<hr class="clear hr1" />-->
-				<!--<h4 class="clear">使用优惠/礼品卡/抵用 ^</h4>-->
-				<!--<ul>-->
-					<!--<li class="red">优惠卡</li>-->
-					<!--<li>礼品卡</li>-->
-					<!--<li>京豆</li>-->
-					<!--<li>余额</li>-->
-					<!--<li>领奖码</li>-->
-				<!--</ul>-->
-				<!--<div class="tuijian clear">-->
-					<!--<input type="checkbox" />-->
-					<!--<span>优惠组合推荐</span>-->
-				<!--</div>-->
-			<!--</div>-->
-			<!--<div class="xia">-->
-				<!--<div class="qian">-->
-					<!--<p class="qian_y">-->
-						<!--<span>1</span>-->
-						<!--<span>件商品，总商品金额：</span>-->
-						<!--<span class="rmb">￥28.90</span>-->
-					<!--</p>-->
-					<!--<p class="qian_y">-->
-						<!--<span>返现：</span>-->
-						<!--<span class="rmb">  -￥0.00</span>-->
-					<!--</p>-->
-					<!--<p class="qian_y">-->
-						<!--<span>运费： </span>-->
-						<!--<span class="rmb"> &nbsp ￥0.00</span>-->
-					<!--</p>-->
-					<!--<p class="qian_y">-->
-						<!--<span>服务费： </span>-->
-						<!--<span class="rmb"> &nbsp ￥0.00</span>-->
-					<!--</p>-->
-					<!--<p class="qian_y">-->
-						<!--<span>退换无忧： </span>-->
-						<!--<span class="rmb"> &nbsp ￥0.00</span>-->
-					<!--</p>-->
-
-				<!--</div>-->
-
-				<!--<div class="yfze">-->
-					<!--<p class="yfze_a"><span>应付总额：</span><span class="hq">￥28.90</span></p>-->
-					<!--<p class="yfze_b">寄送至： 北京 朝阳区 三环到四环之间 朝阳北路复兴国际大厦23层麦田房产 IT-中心研发二部 收货人：赵存权 188****5052</p>-->
-				<!--</div>-->
-				<!--<button class="tijiao">提交订单</button>-->
-			<!--</div>-->
-		<!--</div>-->
-		<!--主体部分-->
-		<p class="p1">填写并核对订单信息<span style="color:red">[[${msg}]]</span></p>
-		<div class="section">
-			<!--收货人信息-->
-			<div class="top-2">
-				<span>收货人信息</span>
-				<span id="openAddAddrModal" style="cursor:pointer;color:#1890ff;font-weight:600;">+ 新增收货地址</span>
-			</div>
-
-			<!--地址-->
-			<div th:if="${confirmVo.address == null or #lists.isEmpty(confirmVo.address)}" style="padding:14px 20px;color:#e1251b;font-size:13px;">
-				暂无收货地址，请点击右上角「+ 新增收货地址」添加真实收货地址。
-			</div>
-			<div class="top-3 addr-card" th:each="addr,stat:${confirmVo.address}"
-				 th:attr="data-id=${addr.id},data-name=${addr.name},data-phone=${addr.phone},data-full=${(addr.province != null ? addr.province : '') + ' ' + (addr.city != null ? addr.city : '') + ' ' + (addr.region != null ? addr.region : '') + ' ' + (addr.detailAddress != null ? addr.detailAddress : '')}"
-				 style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding-right:16px;">
-				<div style="display:flex;align-items:center;">
-					<p class="addr-badge" th:style="${stat.index == 0 ? 'border:2px solid #e1251b;color:#e1251b;font-weight:700;' : ''}">[[${addr.name}]]</p>
-					<span>[[${addr.name}]] &nbsp; [[${addr.province}]] [[${addr.city}]] [[${addr.region}]] [[${addr.detailAddress}]] &nbsp; [[${addr.phone}]]</span>
-				</div>
-				<a href="javascript:void(0)" class="js-del-addr" th:attr="data-id=${addr.id}" style="color:#999;font-size:12px;">删除</a>
-			</div>
-
-			<!-- 新增收货地址弹窗 -->
-			<div id="addAddrModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;">
-				<div style="background:#fff;width:440px;max-width:92vw;border-radius:6px;padding:22px 24px;box-shadow:0 8px 30px rgba(0,0,0,.2);">
-					<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:16px;">
-						<strong style="font-size:16px;color:#333;">新增收货地址</strong>
-						<a href="javascript:void(0)" id="closeAddAddrModal" style="color:#999;font-size:18px;">✕</a>
-					</div>
-					<div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
-						<input id="newAddrName" type="text" placeholder="收货人姓名（必填）" style="padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
-						<input id="newAddrPhone" type="text" placeholder="手机号码（必填）" style="padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
-						<div style="display:flex;gap:8px;">
-							<input id="newAddrProvince" type="text" placeholder="省（如 北京市）" style="flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
-							<input id="newAddrCity" type="text" placeholder="市（如 北京市）" style="flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
-							<input id="newAddrRegion" type="text" placeholder="区（如 海淀区）" style="flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
-						</div>
-						<input id="newAddrDetail" type="text" placeholder="详细地址（街道/门牌号，必填）" style="padding:8px 10px;border:1px solid #ddd;border-radius:4px;">
-						<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
-							<button type="button" id="cancelAddAddrBtn" style="padding:7px 16px;background:#f5f5f5;border:1px solid #ddd;border-radius:4px;cursor:pointer;">取消</button>
-							<button type="button" id="saveAddAddrBtn" style="padding:7px 20px;background:#e1251b;color:#fff;border:none;border-radius:4px;font-weight:600;cursor:pointer;">保存收货地址</button>
-						</div>
-					</div>
-				</div>
-			</div>
-			<p class="p2">更多地址︾</p>
-			<div class="hh1"/></div>
-		<!--********************************************************************************************-->
-		<!--g商城自提-->
-		<div class="top-4">
-			<p>g商城自提</p>
-			<p>省运费·无续重·随时取</p>
-			<p class="xiang">详情</p>
-		</div>
-
-		<!--地址-->
-		<div class="top-5">
-			<p>北京昌平区</p><span>北京市  昌平区城区晨曦小区-16号楼 吉利大学  齐天大圣 150****2245</span><img src="/static/order/confirm/img/09.png" /><span>距收货人0米</span>
-			<p class="p3">距离最近</p><span class="xiu">修改自提点</span>
-		</div>
-		<div class="hh1" /></div>
-
-		<!--支付方式-->
-		<h4 class="h4">支付方式</h4>
-
-		<div class="top-6">
-			<p>货到付款</p>
-			<p><span>惠</span>在线支付</p>
-		</div>
-		<div class="hh1"></div>
-		<!--送货清单-->
-		<h4 class="h4" style="margin-top: 5px;">送货清单</h4>
-		<div class="top_1">
-			<div class="to_left">
-				<h5><span class="peisong">配送方式</span><span class="dui"><img src="/static/order/confirm/img/i_03.png"/> 对应商品</span></h5>
-				<div class="box">
-					g商城快递
-				</div>
-				<p class="biao">
-					<span class="til">标 准 达 ：</span>
-					<span class="con">预计 12月16日[今天] 15:00-19:00 送达</span>
-					<a href="javascript:void(0)">修改</a>
-				</p>
-				<div class="updata-1">
-					<img src="/static/order/confirm/img/im_06.png" />
-					<span>京准达 标准达</span>
-					<span style="color: black;"> 配送服务全面升级</span>
-				</div>
-				<div class="hh1"></div>
-				<p class="tui">
-					<span class="til">退换无忧：</span>
-					<span class="con">
-							<input type="checkbox" />
-							自签收后7天内退货，15天内换<span style="font-size: 12px;margin-left: 5px"> ￥ 0.50</span><br />
-						<span class="nul">货，</span>可享1次上门取件服务 ﹀
-						</span>
-
-				<div class="updata-2">
-					<img src="/static/order/confirm/img/im_11.png" />
-					<span>京准达运费大促（限自营中小件）</span>
-				</div>
-
-				</p>
-				<p class="kg" style="color:#666666;margin-top: 13px;font-size: 12px">总重量 :<span style="color:#999999;font-size: 12px">0.095kg</span></p>
-			</div>
-			<div class="to_right">
-				<h5>商家：g商城自营</h5>
-				<div><button>换购</button><span>已购满20.00元，再加49.90元，可返回购物车领取赠品</span></div>
-				<!--图片-->
-				<div class="yun1" th:each="item:${confirmVo.items}">
-					<img th:src="${item.image}" class="yun"/>
-					<div class="mi">
-						<p>[[${item.title}]] <span style="color: red;"> ￥ [[${item.price}]]</span> <span> x[[${item.count}]] </span> <span>[[${item.hasStack?'有货':'无货'}]]</span></p>
-						<p> <span th:each="attr:${item.skuAttr}">[[${attr}]] </span>
-							<span>0.095kg</span>
-						</p>
-						<p class="tui-1"><img src="/static/order/confirm/img/i_07.png" />支持7天无理由退货</p>
-					</div>
-				</div>
-
-				<div class="hh1"></div>
-				<p>退换无忧 <span class="money">￥ 0.00</span></p>
-			</div>
-		</div>
-		<div class="bto">
-			<div class="hh2"></div>
-			<h4 class="float">发票信息</h4>
-			<div class="note float"><img src="/static/order/confirm/img/i_11.png" /> <span>开企业抬头发票须填写纳税人识别号，以免影响报销</span></div>
-			<ul style="clear: both;">
-				<li>电子普通发票 <img src="/static/order/confirm/img/i_14.png" /></li>
-				<li>个人</li>
-				<li>商品明细</li>
-				<li>
-					<a href="javascript:void(0)">修改</a>
-				</li>
-			</ul>
-			<div class="hh3"></div>
-			<h4 class="clear">使用优惠/礼品卡/抵用 ^</h4>
-			<ul>
-				<li class="red">优惠卡</li>
-				<li>礼品卡</li>
-				<li>京豆</li>
-				<li>余额</li>
-				<li>领奖码</li>
-			</ul>
-			<div class="tuijian clear">
-				<input type="checkbox" />
-				<span>优惠组合推荐</span>
-			</div>
-		</div>
-		<div class="xia">
-			<div class="qian">
-				<p class="qian_y">
-					<span>[[${confirmVo.getCountNum()}]]</span>
-					<span>件商品，总商品金额：</span>
-					<span class="rmb">[[${confirmVo.getTotal()}]]</span>
-				</p>
-				<p class="qian_y">
-					<span>返现：</span>
-					<span class="rmb">  -￥0.00</span>
-				</p>
-				<p class="qian_y">
-					<span>运费： </span>
-					<span class="rmb"> &nbsp ￥0.00</span>
-				</p>
-				<p class="qian_y">
-					<span>服务费： </span>
-					<span class="rmb"> &nbsp ￥0.00</span>
-				</p>
-				<p class="qian_y">
-					<span>退换无忧： </span>
-					<span class="rmb"> &nbsp ￥0.00</span>
-				</p>
-
-			</div>
-
-			<div class="yfze">
-				<p class="yfze_a"><span class="z">应付总额：</span><span class="hq">￥[[${confirmVo.getPayTotal()}]]</span></p>
-				<p class="yfze_b" id="selectedAddrSummary" th:if="${!#lists.isEmpty(confirmVo.address)}">
-					寄送至：[[${confirmVo.address[0].province}]] [[${confirmVo.address[0].city}]] [[${confirmVo.address[0].region}]] [[${confirmVo.address[0].detailAddress}]] &nbsp; 收货人：[[${confirmVo.address[0].name}]] [[${confirmVo.address[0].phone}]]
-				</p>
-				<p class="yfze_b" id="selectedAddrSummary" th:if="${#lists.isEmpty(confirmVo.address)}">
-					寄送至：请先新增并选择收货地址
-				</p>
-			</div>
-			<div th:if="${msg != null}" style="color:#e1251b;font-weight:700;padding:8px 16px;text-align:right;" th:text="${msg}"></div>
-			<form action="http://order.ggg.com/orderSubmit" method="post" >
-				<input type="hidden" id="submitAddrId" name="addrId" th:value="${!#lists.isEmpty(confirmVo.address) ? confirmVo.address[0].getId() : ''}">
-				<input type="hidden" name="orderToken" th:value="${confirmVo.orderToken}">
-				<button class="tijiao">提交订单</button>
-			</form>
-		</div>
-		</div>
-
-		<div class="headera">
-			<div class="Logo-tu">
-				<span><img src="/static/order/confirm/img/service_items_1.png"/></span>
-				<span><img src="/static/order/confirm/img/service_items_2.png"/></span>
-				<span><img src="/static/order/confirm/img/service_items_3.png"/></span>
-				<span><img src="/static/order/confirm/img/service_items_4.png"/></span>
-			</div>
-			<div class="table">
-				<dl>
-					<dt><a href="javascript:void(0)">购物指南</a></dt>
-					<dd>
-						<a href="javascript:void(0)">购物流程</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">会员介绍</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">生活旅行/团购</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">常见问题</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">大家电</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">练习客服</a>
-					</dd>
-				</dl>
-				<dl>
-					<dt><a href="javascript:void(0)">配送方式</a></dt>
-					<dd>
-						<a href="javascript:void(0)">上门自提</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">211限时达</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">配送服务查询</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)"></a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">海外配送</a>
-					</dd>
-					<dd></dd>
-				</dl>
-				<dl>
-					<dt><a href="javascript:void(0)">支付方式</a></dt>
-					<dd>
-						<a href="javascript:void(0)">货到付款</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">在线支付</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">分期付款</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">邮局汇款</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">公司转账</a>
-					</dd>
-					<dd></dd>
-				</dl>
-				<dl>
-					<dt><a href="javascript:void(0)">售后服务</a></dt>
-					<dd>
-						<a href="javascript:void(0)">售后政策</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">价格保护</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">退款说明</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">返修/退换货</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">取消订单</a>
-					</dd>
-					<dd></dd>
-				</dl>
-				<dl class="dls">
-					<dt><a href="javascript:void(0)">特色服务</a></dt>
-					<dd>
-						<a href="javascript:void(0)">夺宝岛</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">DIY装机</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">延保服务</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">g商城E卡</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">g商城通信</a>
-					</dd>
-					<dd>
-						<a href="javascript:void(0)">g商城gggmall+</a>
-					</dd>
-				</dl>
-			</div>
-			<div class="guanyuwomen">
-				<ul>
-					<li>
-						<a href="javascript:void(0)">关于我们</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">联系我们</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">联系客服</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">合作招商</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">商家帮助</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">营销中心</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">手机g商城</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">友情链接</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">销售联盟</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">g商城社区</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">风险检测</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">隐私政策</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">g商城公益</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">English Site</a>
-					</li>
-					<li>|</li>
-					<li>
-						<a href="javascript:void(0)">Mdeila $ IR</a>
-					</li>
-				</ul>
-			</div>
-			<p class="p1">
-				<a href="javascript:void(0)"> 京公网安备 11000002000088号</a>|
-				<a href="javascript:void(0)"> 京ICP证070359号</a>|
-				<a href="javascript:void(0)"> 互联网药品信息服务资格证编号(京)-经营性-2014-0008 </a>|
-				<a href="javascript:void(0)">新出发京零 字第大120007号</a>
-			</p>
-			<p class="p1">
-				<a href="javascript:void(0)"> 互联网出版许可证编号新出网证(京)字150号</a>|
-				<a href="javascript:void(0)"> 出版物经营许可证</a>|
-				<a href="javascript:void(0)"> 网络文化经营许可证京网文 </a>|
-				<a href="javascript:void(0)">[2014]2148-348号 </a>|
-				<a href="javascript:void(0)"> 违法和不良信息举报电话 </a>|
-				<a href="javascript:void(0)">：4006561155 </a>
-			</p>
-			<p class="p1">
-				<a href="javascript:void(0)"> Copyright © 2026 g商城ggg.com 版权所有</a>|
-				<a href="javascript:void(0)"> 消费者维权热线：4006067733 经营证照</a>|
-			</p>
-			<p class="p1">
-				<a href="javascript:void(0)"> g商城旗下网站：g商城支付</a>|
-				<a href="javascript:void(0)"> g商城云</a>
-			</p>
-			<p class="p3">
-				<img src="/static/order/confirm/img/54b8871eNa9a7067e.png" />
-				<img src="/static/order/confirm/img/54b8872dNe37a9860.png" />
-				<img src="/static/order/confirm/img/54b8875fNad1e0c4c.png" />
-				<img src="/static/order/confirm/img/5698dc03N23f2e3b8.jpg" />
-				<img src="/static/order/confirm/img/5698dc16Nb2ab99df.jpg" />
-				<img src="/static/order/confirm/img/56a89b8fNfbaade9a.jpg" />
-			</p>
-		</div>
-		<script>
-			$(document).ready(function () {
-                $('.header-right li:nth-of-type(6)').hover(function(){
-                    $('.header-r-11').css('display','block')
-                },function(){
-                    $('.header-r-11').css('display','none')
-                })
-                $('.header-right li:nth-of-type(12)').hover(function(){
-                    $('.header-r-2').css('display','block')
-                },function(){
-                    $('.header-r-2').css('display','none')
-                })
-                $('.header-right li:nth-of-type(14)').hover(function(){
-                    $('.header-r-3').css('display','block')
-                },function(){
-                    $('.header-r-3').css('display','none')
-                })
-                $('.header-l-2').hover(function(){
-                    $('.header-l-d').css('display','block')
-                },function(){
-                    $('.header-l-d').css('display','none')
-                })
-                $('.header-r-4').hover(function(){
-                    $('.h-r-1').css('display','block')
-                },function(){
-                    $('.h-r-1').css('display','none')
-                })
-
-                // 收货地址真实切换、新增、删除
-                $(".addr-card").click(function() {
-                    var id = $(this).attr("data-id");
-                    var name = $(this).attr("data-name") || "";
-                    var phone = $(this).attr("data-phone") || "";
-                    var full = $(this).attr("data-full") || "";
-                    $("#submitAddrId").val(id);
-                    $(".addr-badge").css({ border: "", color: "", fontWeight: "" });
-                    $(this).find(".addr-badge").css({ border: "2px solid #e1251b", color: "#e1251b", fontWeight: "700" });
-                    $("#selectedAddrSummary").text("寄送至：" + full + "   收货人：" + name + " " + phone);
-                });
-                $("#openAddAddrModal").click(function() { $("#addAddrModal").css("display", "flex"); });
-                $("#closeAddAddrModal, #cancelAddAddrBtn").click(function() { $("#addAddrModal").hide(); });
-                $("#saveAddAddrBtn").click(function() {
-                    var name = $.trim($("#newAddrName").val());
-                    var phone = $.trim($("#newAddrPhone").val());
-                    var detail = $.trim($("#newAddrDetail").val());
-                    if (!name || !phone || !detail) {
-                        alert("请填写收货人姓名、手机号和详细地址！");
-                        return;
-                    }
-                    $.post("/order/address/add", {
-                        name: name,
-                        phone: phone,
-                        province: $.trim($("#newAddrProvince").val()),
-                        city: $.trim($("#newAddrCity").val()),
-                        region: $.trim($("#newAddrRegion").val()),
-                        detailAddress: detail
-                    }, function(res) {
-                        if (res && res.code === 0) {
-                            location.reload();
-                        } else {
-                            alert((res && res.msg) ? res.msg : "保存地址失败");
-                        }
-                    });
-                });
-                $(".js-del-addr").click(function(e) {
-                    e.stopPropagation();
-                    var id = $(this).attr("data-id");
-                    if (!confirm("确定删除该收货地址吗？")) return;
-                    $.post("/order/address/delete", { id: id }, function(res) {
-                        if (res && res.code === 0) location.reload();
-                        else alert("删除失败");
-                    });
-                });
-            })
-
-
-		</script>
-	</body>
-
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>订单结算 - g商城</title>
+    <link rel="stylesheet" type="text/css" href="/static/common/modern-mall.css"/>
+    <script src="/static/order/confirm/js/jquery-3.1.1.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f4f5f7 !important; color: #22252a; font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif; font-size: 14px; }
+        a { text-decoration: none; color: inherit; }
+        .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+        .topbar { background: #f0f2f5; border-bottom: 1px solid #e6e8ec; height: 34px; line-height: 34px; font-size: 12px; color: #666; }
+        .topbar .wrap { display: flex; justify-content: space-between; align-items: center; }
+        .topbar-right { display: flex; align-items: center; gap: 14px; }
+        .topbar a:hover { color: #e1251b; }
+
+        .header { background: #fff; border-bottom: 2px solid #e1251b; padding: 18px 0; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+        .header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+        .brand { display: flex; align-items: center; gap: 16px; }
+        .brand img { height: 48px; width: auto; display: block; }
+        .brand-tag { font-size: 18px; font-weight: 700; color: #333; padding-left: 16px; border-left: 1px solid #e5e7eb; }
+        .steps { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #999; }
+        .step-item { display: inline-flex; align-items: center; gap: 6px; }
+        .step-num { width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: #e5e7eb; color: #666; font-size: 12px; font-weight: 700; }
+        .step-done .step-num { background: #52c41a; color: #fff; }
+        .step-done { color: #52c41a; }
+        .step-active .step-num { background: #e1251b; color: #fff; }
+        .step-active { color: #e1251b; font-weight: 700; }
+
+        .page-title { font-size: 16px; font-weight: 700; color: #333; margin: 22px 0 14px; }
+        .card { background: #fff; border-radius: 10px; border: 1px solid #eceef2; box-shadow: 0 2px 10px rgba(15,23,42,.04); padding: 22px 26px; margin-bottom: 16px; }
+        .card-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid #f0f2f5; }
+        .card-head h3 { font-size: 15px; font-weight: 700; color: #222; }
+        .add-addr-btn { color: #1890ff; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .add-addr-btn:hover { text-decoration: underline; }
+
+        .addr-list { display: flex; flex-direction: column; gap: 10px; }
+        .addr-card { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border: 1px solid #e5e7eb; border-radius: 8px; cursor: pointer; transition: all 0.16s ease; }
+        .addr-card:hover { border-color: #ff9c97; background: #fffbfa; }
+        .addr-card.addr-selected { border: 2px solid #e1251b; background: #fff6f5; }
+        .addr-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .addr-badge { padding: 4px 14px; border: 1px solid #dcdfe6; border-radius: 6px; font-size: 13px; font-weight: 600; color: #333; background: #fff; }
+        .addr-card.addr-selected .addr-badge { border-color: #e1251b; color: #e1251b; }
+        .addr-text { font-size: 13px; color: #444; }
+        .js-del-addr { font-size: 12px; color: #999; padding: 4px 8px; border-radius: 4px; }
+        .js-del-addr:hover { color: #e1251b; background: #fff1f0; }
+
+        .pay-methods { display: flex; gap: 12px; flex-wrap: wrap; }
+        .pay-pill { padding: 9px 22px; border: 1px solid #dcdfe6; border-radius: 6px; font-size: 13px; font-weight: 600; color: #444; cursor: pointer; background: #fff; }
+        .pay-pill.active { border: 2px solid #e1251b; color: #e1251b; background: #fff6f5; }
+
+        .order-items-head { display: grid; grid-template-columns: 1fr 120px 90px 100px 120px; padding: 10px 14px; background: #f8f9fb; border-radius: 6px; font-size: 12px; color: #666; font-weight: 600; margin-bottom: 8px; }
+        .order-items-head > div:not(:first-child) { text-align: center; }
+        .order-item-row { display: grid; grid-template-columns: 1fr 120px 90px 100px 120px; align-items: center; padding: 14px; border-bottom: 1px solid #f2f3f6; }
+        .order-item-row:last-child { border-bottom: none; }
+        .oi-prod { display: flex; align-items: center; gap: 14px; min-width: 0; padding-right: 12px; }
+        .oi-thumb { width: 72px; height: 72px; border-radius: 8px; border: 1px solid #eceef2; background: #fff; display: flex; align-items: center; justify-content: center; padding: 4px; flex-shrink: 0; }
+        .oi-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .oi-title { font-size: 14px; color: #222; line-height: 1.45; margin-bottom: 4px; }
+        .oi-attr { font-size: 12px; color: #999; }
+        .oi-cell { text-align: center; font-size: 14px; color: #444; font-variant-numeric: tabular-nums; }
+        .stock-ok { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; font-size: 12px; font-weight: 600; }
+        .stock-no { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #fff2f0; color: #e1251b; border: 1px solid #ffccc7; font-size: 12px; font-weight: 600; }
+
+        .summary-card { background: #fff; border-radius: 10px; border: 1px solid #eceef2; box-shadow: 0 2px 10px rgba(15,23,42,.04); padding: 22px 26px; margin-bottom: 48px; }
+        .summary-lines { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 13px; color: #666; padding-bottom: 16px; border-bottom: 1px solid #f0f2f5; }
+        .summary-lines strong { color: #222; min-width: 96px; display: inline-block; text-align: right; font-variant-numeric: tabular-nums; }
+        .summary-bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 18px; gap: 20px; flex-wrap: wrap; }
+        .summary-addr { font-size: 13px; color: #666; line-height: 1.7; max-width: 680px; }
+        .summary-submit { display: flex; align-items: center; gap: 20px; }
+        .pay-total-box { text-align: right; }
+        .pay-total-box .lbl { font-size: 13px; color: #666; }
+        .pay-total-box .amt { font-size: 26px; font-weight: 800; color: #e1251b; font-variant-numeric: tabular-nums; margin-left: 6px; }
+        .tijiao { padding: 12px 36px; background: #e1251b; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(225,37,27,.26); }
+        .tijiao:hover { background: #c81623; }
+        .flash-err { margin-bottom: 14px; padding: 10px 14px; background: #fff2f0; border: 1px solid #ffccc7; color: #cf1322; border-radius: 6px; font-size: 13px; font-weight: 600; }
+    </style>
+</head>
+<body class="ggg-order">
+<div class="topbar">
+    <div class="wrap">
+        <a href="http://mall.ggg.com/">g商城首页</a>
+        <div class="topbar-right">
+            <span th:if="${session.loginUser != null}">
+                欢迎，<a href="http://order.ggg.com/list.html" style="color:#e1251b;font-weight:600;" th:text="${session.loginUser.nickname}">用户</a>
+                <a href="http://auth.ggg.com/logout" style="color:#666;margin-left:6px;">[退出]</a>
+            </span>
+            <a href="http://order.ggg.com/list.html">我的订单</a>
+            <a href="http://cart.ggg.com/cart_list">返回购物车</a>
+        </div>
+    </div>
+</div>
+
+<div class="header">
+    <div class="wrap">
+        <div class="brand">
+            <a href="http://mall.ggg.com/"><img src="/static/order/confirm/img/logo1.jpg" alt="g商城"/></a>
+            <span class="brand-tag">订单结算</span>
+        </div>
+        <div class="steps">
+            <span class="step-item step-done"><span class="step-num">✓</span>1. 我的购物车</span>
+            <span>&rsaquo;</span>
+            <span class="step-item step-active"><span class="step-num">2</span>2. 填写核对订单</span>
+            <span>&rsaquo;</span>
+            <span class="step-item"><span class="step-num">3</span>3. 支付完成</span>
+        </div>
+    </div>
+</div>
+
+<div class="wrap">
+    <div class="page-title">填写并核对订单信息</div>
+    <div class="flash-err" th:if="${msg != null and msg != ''}" th:text="${msg}"></div>
+
+    <!-- 1. 收货人信息 -->
+    <div class="card">
+        <div class="card-head">
+            <h3>收货人信息</h3>
+            <span id="openAddAddrModal" class="add-addr-btn">+ 新增收货地址</span>
+        </div>
+        <div th:if="${confirmVo.address == null or #lists.isEmpty(confirmVo.address)}" style="padding:14px 0;color:#e1251b;font-size:13px;">
+            暂无收货地址，请点击右上角「+ 新增收货地址」添加真实收货地址。
+        </div>
+        <div class="addr-list" th:if="${confirmVo.address != null and !#lists.isEmpty(confirmVo.address)}">
+            <div class="addr-card" th:each="addr,stat : ${confirmVo.address}"
+                 th:classappend="${stat.index == 0 ? 'addr-selected' : ''}"
+                 th:attr="data-id=${addr.id},data-name=${addr.name},data-phone=${addr.phone},data-full=${(addr.province != null ? addr.province : '') + ' ' + (addr.city != null ? addr.city : '') + ' ' + (addr.region != null ? addr.region : '') + ' ' + (addr.detailAddress != null ? addr.detailAddress : '')}">
+                <div class="addr-left">
+                    <span class="addr-badge" th:text="${addr.name}">收货人</span>
+                    <span class="addr-text">[[${addr.province}]] [[${addr.city}]] [[${addr.region}]] [[${addr.detailAddress}]] &nbsp;&nbsp; [[${addr.phone}]]</span>
+                </div>
+                <a href="javascript:void(0)" class="js-del-addr" th:attr="data-id=${addr.id}">删除</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 支付方式 -->
+    <div class="card">
+        <div class="card-head">
+            <h3>支付方式</h3>
+        </div>
+        <div class="pay-methods">
+            <div class="pay-pill active" data-pay="1">在线支付（支付宝 / 快捷支付）</div>
+            <div class="pay-pill" data-pay="2">货到付款</div>
+        </div>
+    </div>
+
+    <!-- 3. 送货清单 -->
+    <div class="card">
+        <div class="card-head">
+            <h3>送货清单 · g商城自营直发</h3>
+            <a href="http://cart.ggg.com/cart_list" style="font-size:13px;color:#1890ff;">返回修改购物车</a>
+        </div>
+        <div class="order-items-head">
+            <div>商品信息</div>
+            <div>单价</div>
+            <div>数量</div>
+            <div>库存状态</div>
+            <div>小计</div>
+        </div>
+        <div th:if="${confirmVo.items == null or #lists.isEmpty(confirmVo.items)}" style="padding:30px;text-align:center;color:#999;">
+            当前没有勾选结算的商品，<a href="http://cart.ggg.com/cart_list" style="color:#e1251b;">返回购物车选择</a>
+        </div>
+        <div class="order-item-row" th:each="item : ${confirmVo.items}">
+            <div class="oi-prod">
+                <a class="oi-thumb" th:href="|http://item.ggg.com/${item.skuId}.html|">
+                    <img th:src="${item.image != null ? item.image : '/static/products/cat_1006.png'}" alt=""/>
+                </a>
+                <div>
+                    <a class="oi-title" th:href="|http://item.ggg.com/${item.skuId}.html|" th:text="${item.title}">商品名称</a>
+                    <div class="oi-attr">
+                        <span th:each="attr : ${item.skuAttr}" style="margin-right:8px;" th:text="${attr}"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="oi-cell">￥[[${#numbers.formatDecimal(item.price != null ? item.price : 0, 1, 2)}]]</div>
+            <div class="oi-cell">x [[${item.count}]]</div>
+            <div class="oi-cell">
+                <span th:class="${item.hasStack ? 'stock-ok' : 'stock-no'}" th:text="${item.hasStack ? '有货' : '无货'}">有货</span>
+            </div>
+            <div class="oi-cell" style="color:#e1251b;font-weight:700;">
+                ￥[[${#numbers.formatDecimal((item.price != null ? item.price : 0) * (item.count != null ? item.count : 1), 1, 2)}]]
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 费用汇总与提交 -->
+    <div class="summary-card">
+        <div class="summary-lines">
+            <div>共 <span style="color:#e1251b;font-weight:700;">[[${confirmVo.getCountNum()}]]</span> 件商品，商品总额：<strong>￥[[${#numbers.formatDecimal(confirmVo.getTotal(),1,2)}]]</strong></div>
+            <div>运费（自营免邮）：<strong>￥0.00</strong></div>
+            <div>优惠立减：<strong>-￥0.00</strong></div>
+        </div>
+        <div class="summary-bottom">
+            <div class="summary-addr" id="selectedAddrSummary" th:if="${!#lists.isEmpty(confirmVo.address)}">
+                寄送至：[[${confirmVo.address[0].province}]] [[${confirmVo.address[0].city}]] [[${confirmVo.address[0].region}]] [[${confirmVo.address[0].detailAddress}]] &nbsp;&nbsp; 收货人：[[${confirmVo.address[0].name}]] [[${confirmVo.address[0].phone}]]
+            </div>
+            <div class="summary-addr" id="selectedAddrSummary" th:if="${#lists.isEmpty(confirmVo.address)}">
+                寄送至：请先新增并选择收货地址
+            </div>
+            <div class="summary-submit">
+                <div class="pay-total-box">
+                    <span class="lbl">应付总额：</span>
+                    <span class="amt">￥[[${#numbers.formatDecimal(confirmVo.getPayTotal(),1,2)}]]</span>
+                </div>
+                <form action="http://order.ggg.com/orderSubmit" method="post">
+                    <input type="hidden" id="submitAddrId" name="addrId" th:value="${!#lists.isEmpty(confirmVo.address) ? confirmVo.address[0].getId() : ''}"/>
+                    <input type="hidden" id="submitPayType" name="payType" value="1"/>
+                    <input type="hidden" name="orderToken" th:value="${confirmVo.orderToken}"/>
+                    <button type="submit" class="tijiao">提交订单</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 新增收货地址弹窗 -->
+<div id="addAddrModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;width:440px;max-width:92vw;border-radius:10px;padding:24px;box-shadow:0 12px 36px rgba(0,0,0,.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:12px;margin-bottom:16px;">
+            <strong style="font-size:16px;color:#222;">新增收货地址</strong>
+            <a href="javascript:void(0)" id="closeAddAddrModal" style="color:#999;font-size:18px;">✕</a>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <input id="newAddrName" type="text" placeholder="收货人姓名（必填）" style="padding:9px 12px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
+            <input id="newAddrPhone" type="text" placeholder="手机号码（必填）" style="padding:9px 12px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
+            <div style="display:flex;gap:8px;">
+                <input id="newAddrProvince" type="text" placeholder="省（如 北京市）" style="flex:1;padding:9px 10px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
+                <input id="newAddrCity" type="text" placeholder="市（如 北京市）" style="flex:1;padding:9px 10px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
+                <input id="newAddrRegion" type="text" placeholder="区（如 海淀区）" style="flex:1;padding:9px 10px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
+            </div>
+            <input id="newAddrDetail" type="text" placeholder="详细地址（街道/门牌号，必填）" style="padding:9px 12px;border:1px solid #dcdfe6;border-radius:6px;outline:none;"/>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+                <button type="button" id="cancelAddAddrBtn" style="padding:8px 18px;background:#f5f5f5;border:1px solid #ddd;border-radius:6px;cursor:pointer;">取消</button>
+                <button type="button" id="saveAddAddrBtn" style="padding:8px 22px;background:#e1251b;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">保存收货地址</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function() {
+        $(".addr-card").click(function() {
+            var id = $(this).attr("data-id");
+            var name = $(this).attr("data-name") || "";
+            var phone = $(this).attr("data-phone") || "";
+            var full = $(this).attr("data-full") || "";
+            $("#submitAddrId").val(id);
+            $(".addr-card").removeClass("addr-selected");
+            $(this).addClass("addr-selected");
+            $("#selectedAddrSummary").text("寄送至：" + full + "   收货人：" + name + " " + phone);
+        });
+        $(".pay-pill").click(function() {
+            $(".pay-pill").removeClass("active");
+            $(this).addClass("active");
+            $("#submitPayType").val($(this).attr("data-pay") || "1");
+        });
+        $("#openAddAddrModal").click(function() { $("#addAddrModal").css("display", "flex"); });
+        $("#closeAddAddrModal, #cancelAddAddrBtn").click(function() { $("#addAddrModal").hide(); });
+        $("#saveAddAddrBtn").click(function() {
+            var name = $.trim($("#newAddrName").val());
+            var phone = $.trim($("#newAddrPhone").val());
+            var detail = $.trim($("#newAddrDetail").val());
+            if (!name || !phone || !detail) {
+                alert("请填写收货人姓名、手机号和详细地址！");
+                return;
+            }
+            $.post("/order/address/add", {
+                name: name,
+                phone: phone,
+                province: $.trim($("#newAddrProvince").val()),
+                city: $.trim($("#newAddrCity").val()),
+                region: $.trim($("#newAddrRegion").val()),
+                detailAddress: detail
+            }, function(res) {
+                if (res && res.code === 0) location.reload();
+                else alert((res && res.msg) ? res.msg : "保存地址失败");
+            });
+        });
+        $(".js-del-addr").click(function(e) {
+            e.stopPropagation();
+            var id = $(this).attr("data-id");
+            if (!confirm("确定删除该收货地址吗？")) return;
+            $.post("/order/address/delete", { id: id }, function(res) {
+                if (res && res.code === 0) location.reload();
+                else alert("删除失败");
+            });
+        });
+    });
+</script>
+</body>
 </html>

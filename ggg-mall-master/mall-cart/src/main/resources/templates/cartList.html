@@ -1,957 +1,287 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-	<head>
-		<meta charset="UTF-8">
-		<title>购物车 - g商城</title>
-		<link rel="icon" href="/static/cart/img/心04.png" type="image/x-icon" />
-		<link rel="stylesheet" href="/static/cart/css/One_bdyStyle.css">
-		<link rel="stylesheet" href="/static/cart/css/index.css">
-		<script src="/static/cart/js/jquery-3.1.1.min.js" charset="utf-8"></script>
-		<link rel="stylesheet" href="/static/cart/css/One_mainFoot.css">
-		<link rel="stylesheet" href="/static/cart/css/font-awesome-4.7.0/css/font-awesome.css" />
-		<link rel="stylesheet" href="/static/common/modern-mall.css" />
-	</head>
-	<body class="ggg-cart">
-		<header>
-			<a name="mao1">
-				<div class="header">
-
-					<ul class="header-left">
-						<li>
-							<a href="http://mall.ggg.com/">g商城首页</a>
-						</li>
-					</ul>
-					<ul class="header-right">
-						<li th:if="${session.loginUser == null}"><a href="http://auth.ggg.com/login.html?originUrl=http://cart.ggg.com/cart_list" style="color: red;">你好，请登录</a></li>
-						<li th:if="${session.loginUser != null}">
-							<a href="http://order.ggg.com/list.html" style="color: #e1251b;">欢迎，[[${session.loginUser.nickname}]]</a>
-							<a href="http://auth.ggg.com/logout" style="color:#666;margin-left:6px;">[退出]</a>
-						</li>
-						<li th:if="${session.loginUser == null}"><a href="http://auth.ggg.com/reg.html">免费注册</a></li>
-						<li class="spacer"></li>
-						<li><a href="http://order.ggg.com/list.html">我的订单</a></li>
-						<li class="spacer"></li>
-					</ul>
-					<div style="clear: both;"></div>
-				</div>
-
-			</a>
-		</header>
-
-
-
-
-		<div class="one_search">
-
-			<div class="one_sousuo">
-				<div class="one_search_top">
-					<div class="one_top_left">
-						<a href="http://mall.ggg.com/" class="one_left_logo"><img src="/static/cart/img/logo1.jpg" alt="g商城"></a>
-						<a href="http://cart.ggg.com/cart_list" class="one_left_link">购物车</a>
-					</div>
-					<div class="one_top_right">
-						<input type="text" id="cartSearchInput" class="one_right_txt" placeholder="搜索 g商城 商品...">
-						<input type="button" id="cartSearchBtn" value="搜索" class="one_right_btn">
-					</div>
-				</div>
-				<div class="one_search_load" th:if="${session.loginUser}==null">
-					<img src="/static/cart/img/shop_07.jpg" class="one_load_wraing">
-					<span>您还没有登录！登录后购物车的商品将保存到您账号中</span>
-					<a href="http://auth.ggg.com/login.html?originUrl=http://cart.ggg.com/cart_list"><input type="button" value="立即登录" class="one_load_btn"></a>
-				</div>
-			</div>
-		</div>
-		<div class="One_BdyShop">
-			<div class="OneBdy_box">
-				<div class="One_tabTop">
-					<div class="One_Topleft">
-						<span>全部商品 </span>
-
-					</div>
-
-				</div>
-				<div class="One_ShopTop">
-					<ul>
-						<li><input type="checkbox" class="allCheck">全选</li>
-						<li>商品</li>
-						<li>单价</li>
-						<li>数量</li>
-						<li>小计</li>
-						<li>操作</li>
-					</ul>
-				</div>
-
-				<div class="One_ShopCon">
-					<div th:if="${cart == null or cart.items == null or #lists.isEmpty(cart.items)}" style="padding:60px 20px;text-align:center;color:#666;font-size:15px;">
-						<p style="margin-bottom:14px;">购物车空空如也，去挑点心仪好物吧~</p>
-						<a href="http://mall.ggg.com/" style="display:inline-block;padding:8px 24px;background:#e1251b;color:#fff;border-radius:4px;text-decoration:none;">去商城逛逛</a>
-					</div>
-					<ul th:if="${cart != null and cart.items != null and !#lists.isEmpty(cart.items)}">
-						<!--<li th:each="cartInfo:${cartList}">
-							<div> </div>
-
-							<div>
-								<ol>
-									<li><input type="checkbox" class="check" th:value="${cartInfo.skuId}" onchange="checkSku(this)" th:checked="(${cartInfo.isChecked}==1)?'true':'false'" /></li>
-									<li>
-										<dt><img th:src="${cartInfo.imgUrl}" src="img\shop1.jpg" alt=""></dt>
-										<dd th:onclick="'toItem('+${cartInfo.skuId}+')'">
-											<p>
-												<span th:text="${cartInfo.skuName}">TCL 55A950C 55英寸32核</span>
-											</p>
-										</dd>
-									</li>
-									<li>
-										<p class="dj" th:text="'￥'+${cartInfo.skuPrice}">4599.00</p>
-									</li>
-									<li>
-										<p>
-											<span>-</span>
-											<span th:text="${cartInfo.skuNum}">5</span>
-											<span>+</span>
-										</p>
-									</li>
-									<li style="font-weight:bold">
-										<p class="zj" th:text="'￥'+${cartInfo.totalPrice}">￥22995.00</p>
-									</li>
-									<li>
-										<p>删除</p>
-									</li>
-								</ol>
-							</div>
-						</li>-->
-						<li class="cart-item-row" th:each="item:${cart.items}" th:attr="data-sku-id=${item.skuId}">
-							<div>
-							</div>
-							<div>
-								<ol>
-									<li><input type="checkbox" th:checked="${item.check}" th:value="${item.skuId}" onchange="checkSku(this)" class="check"></li>
-									<li style="cursor:pointer;" th:onclick="'toItem(' + ${item.skuId} + ')'">
-										<dt><img th:src="${item.image}" alt=""></dt>
-										<dd>
-											<p>
-
-												<span th:text="${item.title}">TCL 55A950C 55英寸32核</span>
-
-											</p>
-
-
-										</dd>
-									</li>
-									<li>
-										<p class="dj" th:text="'￥'+${item.price}">￥4599.00</p>
-
-									</li>
-									<li>
-										<p>
-											<span class="qty-minus" style="cursor:pointer;" th:attr="data-sku-id=${item.skuId}">-</span>
-											<span class="qty-val" th:text="${item.count}">5</span>
-											<span class="qty-plus" style="cursor:pointer;" th:attr="data-sku-id=${item.skuId}">+</span>
-										</p>
-
-									</li>
-									<li style="font-weight:bold">
-										<p class="zj" th:text="'￥'+${item.getTotalPrice()}">￥22995.00</p>
-									</li>
-									<li>
-										<p class="del-item-btn" style="cursor:pointer;color:#e1251b;" th:attr="data-sku-id=${item.skuId}">删除</p>
-
-									</li>
-								</ol>
-							</div>
-						</li>
-
-					</ul>
-				</div>
-				<div class="One_ShopFootBuy fix1">
-					<div>
-						<ul>
-							<li><input type="checkbox" class="allCheck"><span>全选</span></li>
-							<li>删除选中的商品</li>
-							<li>移到我的关注</li>
-							<li>清除下柜商品</li>
-						</ul>
-					</div>
-					<div>
-						<font style="color:#e64346;font-weight:bold;" class="sumNum"> </font>&nbsp;
-
-						<ul>
-							<li><img src="/static/cart/img/buyNumleft.png" alt=""></li>
-							<li><img src="/static/cart/img/buyNumright.png" alt=""></li>
-						</ul>
-					</div>
-					<div>
-						<ol>
-							<li>总价:<span style="color:#e64346;font-weight:bold;font-size:16px;" class="fnt" th:text="${cart != null and cart.totalAmount != null ? '￥' + #numbers.formatDecimal(cart.totalAmount,1,2) : '￥0.00'}">￥0.00</span> </li>
-
-						</ol>
-					</div>
-					<div><button onclick="toTrade()" type="button">去结算</button></div>
-				</div>
-			</div>
-		</div>
-
-		<div class="One_isDel">
-			<p>
-				<span>删除</span><span><img src="img/错误.png" alt=""></span>
-			</p>
-			<div>
-				<dl>
-					<dt><img src="img/感叹三角形 (2).png" alt=""></dt>
-					<dd>
-						<li>删除商品？</li>
-						<li>您可以选择移到关注，或删除商品。</li>
-					</dd>
-				</dl>
-			</div>
-			<div>
-				<button type="button">删除</button>
-
-			</div>
-		</div>
-		<div class="One_moveGzIfNull">
-			<p>
-				<span>删除</span><span><img src="img/错误.png" alt=""></span>
-			</p>
-			<dl>
-				<dt><img src="img/感叹三角形 (2).png" alt=""></dt>
-				<dd>请至少选中一件商品！</dd>
-			</dl>
-		</div>
-		<div class="One_moveMyGz">
-			<p>
-				<span>删除</span><span><img src="img/错误.png" alt=""></span>
-			</p>
-			<div>
-				<dl>
-					<dt><img src="img/感叹三角形 (2).png" alt=""></dt>
-					<dd>
-						<li>移到关注</li>
-						<li>移动后选中商品将不再购物车中显示</li>
-					</dd>
-				</dl>
-			</div>
-			<div>
-				<button type="button">确定</button>
-				<button type="button">取消</button>
-			</div>
-		</div>
-		<div class="One_clearShop">
-			<p>
-				<span>提示</span><span><img src="img/错误.png" alt=""></span>
-			</p>
-			<dl>
-				<dt><img src="img/感叹三角形 (2).png" alt=""></dt>
-				<dd>没有下柜商品!</dd>
-			</dl>
-		</div>
-		<!--底部-->
-
-		<div class="one_footer">
-
-		</div>
-	</body>
-	<script src="static/cart/js/index.js" charset="utf-8"></script>
-	<script type="text/javascript">
-		function toTrade() {
-			window.location.href = "http://order.ggg.com/toTrade";
-		}
-
-		function toItem(skuId) {
-			window.location.href = "http://item.ggg.com/" + skuId + ".html";
-		}
-
-		function login() {
-			window.location.href = "http://auth.ggg.com/login.html";
-		}
-
-		function checkSku(chkbox) {
-			var skuId = $(chkbox).attr("value");
-			var checked = $(chkbox).prop("checked");
-			var isCheckedFlag = checked ? "1" : "0";
-			$.post("/checkCart", { isChecked: isCheckedFlag, skuId: skuId }, function() {
-				recalcCartTotals();
-			});
-		}
-
-		function recalcCartTotals() {
-			var total = 0;
-			var totalNum = 0;
-			$(".cart-item-row").each(function() {
-				var $row = $(this);
-				var price = parseFloat(($row.find(".dj").text() || "0").replace(/[^\d.]/g, "")) || 0;
-				var qty = parseInt($row.find(".qty-val").text(), 10) || 1;
-				var sub = price * qty;
-				$row.find(".zj").text("￥" + sub.toFixed(2));
-				if ($row.find(".check").prop("checked")) {
-					total += sub;
-					totalNum += qty;
-				}
-			});
-			$(".fnt").text("￥" + total.toFixed(2));
-			$(".sumNum").text(totalNum);
-		}
-
-		$(function() {
-			recalcCartTotals();
-			$(document).on("click", ".qty-plus", function(e) {
-				e.stopImmediatePropagation();
-				var $row = $(this).closest(".cart-item-row");
-				var skuId = $(this).attr("data-sku-id");
-				var qty = (parseInt($row.find(".qty-val").text(), 10) || 1) + 1;
-				$row.find(".qty-val").text(qty);
-				$.post("/countItem", { skuId: skuId, num: qty }, function() { recalcCartTotals(); });
-			});
-			$(document).on("click", ".qty-minus", function(e) {
-				e.stopImmediatePropagation();
-				var $row = $(this).closest(".cart-item-row");
-				var skuId = $(this).attr("data-sku-id");
-				var cur = parseInt($row.find(".qty-val").text(), 10) || 1;
-				if (cur <= 1) return;
-				var qty = cur - 1;
-				$row.find(".qty-val").text(qty);
-				$.post("/countItem", { skuId: skuId, num: qty }, function() { recalcCartTotals(); });
-			});
-			$(document).on("click", ".del-item-btn", function(e) {
-				e.stopImmediatePropagation();
-				var $row = $(this).closest(".cart-item-row");
-				var skuId = $(this).attr("data-sku-id");
-				if (!confirm("确定从购物车删除该商品吗？")) return;
-				$.post("/deleteItem", { skuId: skuId }, function() {
-					$row.remove();
-					recalcCartTotals();
-				});
-			});
-		});
-
-		//封装总价钱函数
-		function sumSumPrice() {
-			//         var zzj=0;
-			//         $(".check").each(function () {
-			//             if($(this).prop("checked")){
-			//                 var zj = $(this).parents("ol").find(".zj").html().substring(1);
-			//                 zzj=zzj+parseFloat(zj);
-			//             }
-			//             $(".fnt").html("￥"+zzj+".00")
-			//         });
-		}
-
-		/*    //购物车结算固定定位
-		    $(document).scroll(function(){
-		        if($(window).scrollTop()>50){
-		            $(".fix").hide();
-		        }else{
-		            $(".fix").show();
-		        }
-		    })*/
-
-
-		//购物车顶端tab
-		$(".One_Topleft span:last-child").mouseover(function() {
-			$(".One_Topleft span:first-child").css({
-				"color": "black",
-				"border-bottom": "none"
-			})
-			$(this).css({
-				"cursor": "pointer",
-				"color": "#E4393C",
-				"border-bottom": "2px solid red"
-			})
-		}).mouseout(function() {
-			$(this).css({
-				"color": "black",
-				"border-bottom": "none"
-			});
-			$(".One_Topleft span:first-child").css({
-				"cursor": "pointer",
-				"color": "#E4393C",
-				"border-bottom": "2px solid red"
-			})
-		})
-		//立即登录
-		$(".one_search_load input:button").click(function() {
-			$(".One_mb").show();
-			$(".One_DengLu").show();
-		})
-		//去结算
-		$(".One_ShopFootBuy>div:last-child button").mouseover(function() {
-			$(this).css("cursor", "pointer");
-		})
-		$(".One_ShopFootBuy>div:last-child button").click(function() {
-			$(".One_mb").show();
-			$(".One_DengLu").show();
-		})
-		//buyNum
-		$(".One_ShopFootBuy>div:nth-child(2)").mouseover(function() {
-			$(this).css("cursor", "pointer")
-		})
-		$(".One_ShopFootBuy>div:nth-child(2)").click(function() {
-			$(this).children("ol").toggle();
-			$(this).children("ul").toggle();
-			var dis = $(".One_ShopFootBuy>div:nth-child(2) ol").css("display");
-			if (dis == "none") {
-				$(".One_ShopFootBuy>div:nth-child(2) img").css("transform", "rotateX(0)")
-			} else if (dis == "block") {
-				$(".One_ShopFootBuy>div:nth-child(2) img").css("transform", "rotateX(180deg)")
-			}
-		})
-		//右侧固定定位
-		$(".One_RightFix ul>li:not(:first-child)").mouseover(function() {
-			$(this).css({
-				"cursor": "pointer",
-				"background": "#C91423"
-			})
-			$(this).children("ol").stop().animate({
-				"left": "-75px"
-			}, 200)
-		}).mouseout(function() {
-			$(this).css("background", "#7A6E6E");
-			$(this).children("ol").stop().animate({
-				"left": "75px"
-			}, 200)
-		})
-		//右侧底部固定定位
-		$(".One_RightbtmFix ul>li").mouseover(function() {
-			$(this).css({
-				"cursor": "pointer",
-				"background": "#C91423"
-			})
-			$(this).children("ol").stop().animate({
-				"left": "-55px"
-			}, 200)
-		}).mouseout(function() {
-			$(this).css("background", "#7A6E6E");
-			$(this).children("ol").stop().animate({
-				"left": "55px"
-			}, 200)
-		})
-		//登录弹框tab切换
-		$(".One_DengLu>div:nth-child(3) ul li").mouseover(function() {
-			$(this).css("cursor", "pointer")
-		})
-		$(".One_DengLu>div:nth-child(3) ul li").click(function() {
-			var i = $(this).index();
-			$(this).css({
-					"color": "#E64346",
-					"font-weight": "bold"
-				})
-				.siblings("li").css({
-					"color": "black",
-					"font-weight": "normal"
-				})
-			$(".One_DengLu>div:nth-child(3) ol li").eq(i).show().siblings().hide()
-		})
-		//优惠券
-		$(".One_ShopBottom>div:nth-child(2) img").click(function() {
-			$(".One_mb").show();
-			$(".One_DengLu").show();
-		})
-		//配送地址hover效果
-		$(".One_Topright span:last-child").mouseover(function() {
-			$(this).children(".One_Local").css("display", "block")
-		}).mouseout(function() {
-			$(".One_Local>ul>li").eq(0).children("ol").css("display", "block")
-			$(this).children(".One_Local").css("display", "none")
-		})
-
-		$(".One_Local>ul>li").eq(0).children("ol").css("display", "block")
-		$(".One_Local>ul>li").mouseover(function() {
-			var i = $(this).index();
-			$(this).css("cursor", "pointer");
-			$(this).children("ol").css("display", "block")
-		}).mouseout(function() {
-			$(".One_Local>ul>li").eq(0).children("ol").css("display", "block")
-			$(this).children("ol").css("display", "none")
-		})
-
-		$(".One_Local>ul>li>ol li").mouseover(function() {
-			$(this).css({
-				"cursor": "pointer",
-				"color": "#e64346"
-			})
-		}).mouseout(function() {
-			$(this).css("color", "#005AA0")
-		})
-
-		$(".One_Local>ul>li>ol li").click(function() {
-			$(this).parent().parent().children("label").html($(this).html())
-		})
-		//购物车全选反选
-		$(".One_ShopTop ul li:first-child .allCheck").click(function() {
-			if ($(".One_ShopTop ul li:first-child .allCheck").is(":checked")) {
-				// $(".check").each(function(index){
-				$(".check").prop("checked", true);
-				$(".check").parent().parent().parent().css("background", "#fff4e8");
-				$(".One_ShopBottom>div:first-child span:first-child .allCheck").prop("checked", true)
-				// })
-			} else {
-				// $(".check").each(function(){
-				$(".check").parent().parent().parent().css("background", "none");
-				$(".check").prop("checked", false);
-				$(".One_ShopBottom>div:first-child span:first-child .allCheck").prop("checked", false)
-				// })
-			}
-		})
-		$(".One_ShopFootBuy>div:first-child ul li:first-child .allCheck").click(function() {
-			if ($(".One_ShopFootBuy>div:first-child ul li:first-child .allCheck").is(":checked")) {
-				$(".check").prop("checked", true);
-				$(".check").parent().parent().parent().css("background", "#fff4e8");
-				$(".One_ShopBottom>div:first-child span:first-child .allCheck").prop("checked", true)
-			} else {
-				$(".check").parent().parent().parent().css("background", "none");
-				$(".check").prop("checked", false);
-				$(".One_ShopBottom>div:first-child span:first-child .allCheck").prop("checked", false)
-			}
-		})
-		$(".One_ShopBottom>div:first-child span:first-child .allCheck").click(function() {
-			if ($(".One_ShopBottom>div:first-child span:first-child .allCheck").is(":checked")) {
-				$(".check").prop("checked", true);
-				$(".check").parent().parent().parent().css("background", "#fff4e8");
-			} else {
-				$(".check").parent().parent().parent().css("background", "none");
-				$(".check").prop("checked", false);
-			}
-		})
-		//如果子选择框没有选中则父选框取消全选
-		$(".check").click(function() {
-			$(".check").each(function() {
-				if ($(this).prop("checked") == true) {
-					$(".allCheck").prop("checked", false);
-				}
-			})
-		})
-		//子选择框全部选中复选框也选中
-		$(".check").click(function() {
-			if ($(".check[class='check']:checked").length == $(".check[class='check']").length) {
-				$(".allCheck").prop("checked", true);
-			} else {
-				$(".allCheck").prop("checked", false)
-			}
-		})
-		//删除已选的商品
-		$(".One_ShopFootBuy>div:first-child ul li:nth-child(2)").click(function() {
-			// $(".check").each(function(){
-			if ($(".check").is(":checked") == false) {
-				$(".One_mb").show();
-				$(".One_moveGzIfNull").show();
-			} else {
-				$(".One_mb").show(); //蒙版显示
-				$(".One_isDel").show(); //删除弹框显示
-				$(".One_moveGzIfNull").hide();
-			}
-			//移除结账固定定位
-			// if($(".check").length==1){
-			// 	$(".fix").remove();
-			// }
-			// })
-			//var that=$(this);
-			//确定删除
-			/*      $(".One_isDel>div:last-child button:first-child").click(function(){
-			          $(".One_mb").hide();    //蒙版隐藏
-			          $(".One_isDel").hide(); //删除弹框隐藏
-			          $(".check:checked").parent().parent().parent().parent().remove();  //删除选中商品
-			          if($(".fix").offset().top>$(".fix1").offset().top){
-			              $(".fix").hide();
-			          }
-			          if($(".check").length==0){
-			              $(".allCheck").prop("checked",false);
-			              $(".sumNum").html("0");
-			              $(".fnt").html("￥ 0.00");
-			          }
-			      })*/
-		})
-		//确定删除弹框移入我的关注
-		$(".One_isDel>div:last-child button:last-child").click(function() {
-			$(".One_isDel").hide();
-			$(".One_mb").show();
-			$(".One_DengLu").show();
-		})
-		//移到我的关注
-		$(".One_ShopFootBuy>div:first-child ul li:nth-child(3)").click(function() {
-			$(".check").each(function(index) {
-				if ($(this).is(":checked") == false) {
-					$(".One_mb").show();
-					$(".One_moveGzIfNull").show();
-				} else {
-					$(".One_mb").show();
-					$(".One_moveMyGz").show();
-					$(".One_moveGzIfNull").hide();
-				}
-			})
-		})
-		//点击×号关闭
-		$(".One_moveGzIfNull>p span:last-child img").click(function() {
-			$(".One_mb").hide();
-			$(".One_moveGzIfNull").hide();
-		})
-		$(".One_moveMyGz>p span:last-child img").click(function() {
-			$(".One_mb").hide();
-			$(".One_moveMyGz").hide();
-			$(".One_moveGzIfNull").hide();
-		})
-		$(".One_clearShop>p span:last-child img").click(function() {
-			$(".One_mb").hide();
-			$(".One_clearShop").hide();
-		})
-		//移到我的关注取消按钮点击关闭
-		$(".One_moveMyGz>div:last-child button:last-child").click(function() {
-			$(".One_mb").hide();
-			$(".One_moveMyGz").hide();
-		})
-		//移到我的关注确定按钮点击登录弹框弹出
-		$(".One_moveMyGz>div:last-child button:first-child").click(function() {
-			$(".One_moveMyGz").hide();
-			$(".One_mb").show();
-			$(".One_DengLu").show();
-		})
-
-		$(".One_DengLu>p:first-child span:last-child img").click(function() {
-			$(".One_mb").hide();
-			$(".One_DengLu").hide();
-		})
-		//清除下柜商品
-		$(".One_ShopFootBuy>div:first-child ul li:nth-child(4)").click(function() {
-			$(".One_mb").show();
-			$(".One_clearShop").show()
-		})
-		//购物车+ -
-		//鼠标移入变小手
-		$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(4) p:first-child span").mouseover(function() {
-			$(this).css("cursor", "pointer")
-		})
-		//+
-		$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(4) p:first-child span:last-child").click(function() {
-			var add = $(this).prev("span").html();
-			add++;
-			$(this).prev("span").html(add);
-			//总价
-			var dj = $(this).parent().parent().prev().children(".dj").html().substring(1);
-			var sl = $(this).prev("span").html();
-			$(this).parent().parent().parent().children("li:nth-child(5)").children(".zj").html("￥" + dj * sl + ".00")
-			sumSumPrice();
-
-		})
-		//-
-		$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(4) p:first-child span:first-child").click(function() {
-			var jian = $(this).next("span").html();
-			jian--;
-			if (jian <= 0) {
-				jian = 0;
-			}
-			$(this).next("span").html(jian);
-			//总价
-			var dj = $(this).parent().parent().prev().children(".dj").html().substring(1);
-			var sl = $(this).next("span").html();
-			$(this).parent().parent().parent().children("li:nth-child(5)").children(".zj").html("￥" + dj * sl + ".00")
-			sumSumPrice();
-
-		})
-		//选中当前商品背景变色
-		$(".check").each(function(index) {
-			$(".check").eq(index).click(function() {
-				if ($(this).is(":checked")) {
-					$(this).parent().parent().parent().css("background", "#fff4e8");
-					$(this).parent().parent().parent().parent().children("div:last-child").css("background", "#fff4e8")
-				} else {
-					$(this).parent().parent().parent().parent().children("div:last-child").css("background", "none")
-					$(this).parent().parent().parent().css("background", "none")
-				}
-			})
-		})
-		//商品删除鼠标移入变色
-		$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(6) p").mouseover(function() {
-			$(this).css({
-				"cursor": "pointer",
-				"color": "#e64346"
-			});
-		}).mouseout(function() {
-			$(this).css({
-				"cursor": "pointer",
-				"color": "gray"
-			});
-		})
-		$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(6) p:nth-child(2)").click(function() {
-			$(".One_mb").show();
-			$(".One_moveMyGz").show();
-		})
-		$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(6) p:last-child").click(function() {
-			$(".One_mb").show();
-			$(".One_DengLu").show();
-		})
-		//点击删除
-		//点击删除出现弹框
-		$(".One_isDel>p img").click(function() {
-			$(".One_mb").hide();
-			$(".One_isDel").hide();
-		})
-		$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(6) p:first-child").click(function() {
-			$(".One_mb").show();
-			$(".One_isDel").show();
-			var that = $(this);
-			//确定删除
-			/*        $(".One_isDel>div:last-child button:first-child").click(function(){
-			            $(".One_mb").hide();
-			            $(".One_isDel").hide();
-			            that.parent().parent().parent().parent().remove();
-			            // 移除结账固定定位
-			            // if($(".check").length==1){
-			            // 	$(".fix").remove();
-			            // }
-			            if($(".fix").offset().top>$(".fix1").offset().top){
-			                $(".fix").hide();
-			            }
-			            if($(".check").length==0){
-			                $(".allCheck").prop("checked",false);
-			                $(".sumNum").html("0");
-			                $(".fnt").html("￥ 0.00");
-			            }
-			        })*/
-		})
-		/*    //页面滚动删除去结算固定定位隐藏
-		    $(document).scroll(function(){
-		        if($(".fix").offset().top>$(".fix1").offset().top){
-		            $(".fix").hide();
-		        }
-		    })*/
-		$(".One_isDel>div:last-child button").mouseover(function() {
-			$(this).css("cursor", "pointer");
-		})
-
-		$(".One_ShopFootBuy>div:first-child ul li:not(:first-child)").mouseover(function() {
-			$(this).css({
-				"cursor": "pointer",
-				"color": "#e64346"
-			})
-		}).mouseout(function() {
-			$(this).css("color", "black")
-		})
-
-		//封装总价钱函数
-		function sumSumPrice() {
-			console.log("计算总价");
-			var zzj = 0;
-			$(".check").each(function() {
-
-
-				if ($(this).prop("checked")) {
-					console.log("check!!" + $(this).parents("ol").find(".zj").html());
-					var zj = $(this).parents("ol").find(".zj").html().substring(1);
-					console.log(" 价格：" + zj);
-					zzj = zzj + parseFloat(zj);
-				}
-				$(".fnt").html("￥" + zzj + ".00")
-			})
-
-			/*        $(".One_ShopCon ul li>div:nth-child(2) ol li:nth-child(5) .zj").each(function(){
-			            kong+=parseFloat($(this).html().substring(1))
-			        })
-			        $(".fnt").html("￥"+kong+".00")*/
-		}
-		//封装总数量函数
-		function sumSumNum() {
-			var kong = 0;
-			$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(4) p:first-child span:nth-child(2)").each(function() {
-				kong += parseFloat($(this).html())
-			})
-			$(".sumNum").html(kong);
-		}
-
-		$(".One_ShopCon ul li>div:nth-child(2)>ol>li:nth-child(2)>dd").mouseover(function() {
-			$(this).css({
-				"cursor": "pointer",
-				"color": "#e64346"
-			})
-		}).mouseout(function() {
-			$(this).css("color", "black")
-		})
-		//更多促销下拉
-		$(".One_ShopCon ul li>div:nth-child(2) ol li:nth-child(3) p:nth-child(2)").click(function() {
-			$(this).parent().children(".nmbd").slideToggle(300);
-			var dis = $(this).parent().children(".nmbd").css("display");
-			console.log(dis);
-			// if(dis=="block"){
-			// 	$(".hahaha").css("transform","rotateX(-180deg)")
-			// }else{
-			// 	$(".hahaha").css("transform","rotateX(360deg)")
-			// }
-		})
-		$(".nmbd dd:last-child button:first-child").click(function() {
-			$(this).parent().parent().slideUp(100)
-		})
-		$(".nmbd dd:last-child button:last-child").click(function() {
-			$(this).parent().parent().slideUp(100)
-		})
-
-
-
-
-
-
-
-
-
-
-		//active
-		$(".one_main_div1 .one_main_ul>li").mouseover(function() {
-			$(".one_main_div1 .one_main_ul>li").removeClass("active");
-			$(this).addClass("active");
-		})
-		//选项卡
-		$(".one_main_div1 .one_main_ul li").mouseover(function() {
-			$(".one_main_div1_1").eq($(this).index()).stop(true).show().siblings().stop(true).hide()
-		})
-
-		$(function() {
-			//声明变量记录索引
-			var index = 0;
-			//点击右边按钮
-			//忽略重复点击开关
-			var toggle = true
-			$(".arrow-right").click(function() {
-
-				if (toggle == false) {
-					return
-				}
-				toggle = false
-				index++;
-				if (index > $('.fade li').length - 1) {
-					index = 0;
-				}
-
-			});
-
-			//点击左边按钮
-			$(".arrow-left").click(function() {
-				if (toggle == false) {
-					return
-				}
-				toggle = false
-				index--;
-				if (index < 0) {
-					index = $('.fade li').length - 1;
-				}
-				$('.pagination ul li').eq(index).addClass('active').siblings().removeClass('active')
-				$(".slider>ul>li").eq(index).fadeIn(500, function() {
-					toggle = true
-				}).siblings("li").fadeOut(500);
-			});
-			//点击分页器
-			$('.pagination ul li').mouseover(function() {
-				var paging = $(this).index()
-				//变颜色
-				$(this).addClass('active').siblings().removeClass('active')
-				//与图片关联
-				$(".slider>ul>li").eq(paging).fadeIn(1000).siblings("li").fadeOut(1000);
-
-			})
-		});
-		$(".fade li>div a").mouseover(function() {
-			$(this).children("p").children("img").attr("src", "/static/cart/img/one_mian_gwc2.png")
-		}).mouseout(function() {
-			$(this).children("p").children("img").attr("src", "/static/cart/img/one_mian_gwc1.png")
-		})
-
-		// === 统一接管购物车真实后端持久化交互（数量增减 / 删除 / 全选 / 批量删除 / 搜索 / 精准总价）===
-		$(function() {
-			function recalcCartTotals() {
-				var total = 0, checkedCount = 0, allCount = 0;
-				$(".cart-item-row").each(function() {
-					allCount++;
-					var $row = $(this);
-					var checked = $row.find(".check").is(":checked");
-					var price = parseFloat(($row.find(".dj").text() || "0").replace(/[^0-9.]/g, "")) || 0;
-					var qty = parseInt($row.find(".qty-val").text(), 10) || 1;
-					var sub = price * qty;
-					$row.find(".zj").text("￥" + sub.toFixed(2));
-					if (checked) {
-						total += sub;
-						checkedCount += qty;
-					}
-				});
-				$(".fnt").text("￥" + total.toFixed(2));
-				$(".sumNum").text("已选 " + checkedCount + " 件");
-				var allChecked = allCount > 0 && $(".cart-item-row .check:checked").length === allCount;
-				$(".allCheck").prop("checked", allChecked);
-			}
-
-			// 覆盖旧的仅改DOM的 +/-，改用真实后端 /countItem 持久化
-			$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(4) p:first-child span:last-child").off("click");
-			$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(4) p:first-child span:first-child").off("click");
-			$(".qty-plus").off("click").on("click", function(e) {
-				e.stopPropagation();
-				var skuId = $(this).attr("data-sku-id");
-				var $val = $(this).siblings(".qty-val");
-				var next = (parseInt($val.text(), 10) || 1) + 1;
-				$val.text(next);
-				recalcCartTotals();
-				$.post("/countItem", { skuId: skuId, num: next });
-			});
-			$(".qty-minus").off("click").on("click", function(e) {
-				e.stopPropagation();
-				var skuId = $(this).attr("data-sku-id");
-				var $val = $(this).siblings(".qty-val");
-				var cur = parseInt($val.text(), 10) || 1;
-				if (cur <= 1) return;
-				var next = cur - 1;
-				$val.text(next);
-				recalcCartTotals();
-				$.post("/countItem", { skuId: skuId, num: next });
-			});
-
-			// 单项删除 -> 真实调用 /deleteItem
-			$(".One_ShopCon ul li>div:nth-child(2) ol>li:nth-child(6) p:first-child").off("click");
-			$(".del-item-btn").off("click").on("click", function(e) {
-				e.stopPropagation();
-				var skuId = $(this).attr("data-sku-id");
-				var $row = $(this).closest(".cart-item-row");
-				if (!confirm("确定从购物车删除该商品吗？")) return;
-				$.post("/deleteItem", { skuId: skuId }, function() {
-					$row.remove();
-					recalcCartTotals();
-					if ($(".cart-item-row").length === 0) {
-						location.reload();
-					}
-				});
-			});
-
-			// 全选/反选 -> 同步持久化到后端 /checkCart
-			$(".allCheck").off("click").on("click", function() {
-				var checked = $(this).is(":checked");
-				$(".allCheck").prop("checked", checked);
-				$(".cart-item-row .check").each(function() {
-					$(this).prop("checked", checked);
-					$.post("/checkCart", { skuId: $(this).val(), isChecked: checked ? 1 : 0 });
-				});
-				recalcCartTotals();
-			});
-
-			// 单选变化后重算总价并更新全选状态
-			$(".cart-item-row .check").off("click").on("change", function() {
-				recalcCartTotals();
-			});
-
-			// 删除选中的商品 -> 调用 /clearCheckedItems
-			$(".One_ShopFootBuy>div:first-child ul li:nth-child(2)").off("click").on("click", function() {
-				if ($(".cart-item-row .check:checked").length === 0) {
-					alert("请先勾选要删除的商品！");
-					return;
-				}
-				if (!confirm("确定删除所有已选中的商品吗？")) return;
-				$.post("/clearCheckedItems", function() {
-					location.reload();
-				});
-			});
-
-			// 顶部搜索框
-			function doCartSearch() {
-				var kw = $.trim($("#cartSearchInput").val());
-				location.href = kw ? ("http://search.ggg.com/list.html?keyword=" + encodeURIComponent(kw)) : "http://search.ggg.com/list.html";
-			}
-			$("#cartSearchBtn").click(doCartSearch);
-			$("#cartSearchInput").keydown(function(e) { if (e.which === 13) { e.preventDefault(); doCartSearch(); } });
-
-			// 初始计算一次精准总价与数量
-			recalcCartTotals();
-		});
-	</script>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>购物车 - g商城</title>
+    <link rel="stylesheet" href="/static/cart/css/index.css"/>
+    <link rel="stylesheet" href="/static/common/modern-mall.css"/>
+    <script src="/static/cart/js/jquery-3.1.1.min.js" charset="utf-8"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f4f5f7 !important; color: #22252a; font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif; font-size: 14px; }
+        a { text-decoration: none; color: inherit; }
+        .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+        .topbar { background: #f0f2f5; border-bottom: 1px solid #e6e8ec; height: 34px; line-height: 34px; font-size: 12px; color: #666; }
+        .topbar .wrap { display: flex; justify-content: space-between; align-items: center; }
+        .topbar-right { display: flex; align-items: center; gap: 14px; }
+        .topbar a:hover { color: #e1251b; }
+        .header { background: #fff; border-bottom: 2px solid #e1251b; padding: 18px 0; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+        .header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .brand { display: flex; align-items: center; gap: 16px; }
+        .brand img { height: 48px; width: auto; display: block; }
+        .brand-tag { font-size: 18px; font-weight: 700; color: #333; padding-left: 16px; border-left: 1px solid #e5e7eb; }
+        .search-box { display: flex; width: 420px; max-width: 100%; border: 2px solid #e1251b; border-radius: 6px; overflow: hidden; background: #fff; }
+        .search-box input { flex: 1; border: none; padding: 8px 12px; font-size: 13px; outline: none; }
+        .search-box button { background: #e1251b; color: #fff; border: none; padding: 0 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .search-box button:hover { background: #c81623; }
+
+        .login-tip { margin-top: 16px; padding: 12px 18px; background: #fffbe6; border: 1px solid #ffe58f; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #8c6d1f; }
+        .login-tip a { padding: 5px 14px; background: #e1251b; color: #fff; border-radius: 4px; font-weight: 600; }
+
+        .cart-panel { margin: 20px 0 48px; background: #fff; border-radius: 12px; box-shadow: 0 4px 18px rgba(15,23,42,.05); border: 1px solid #eceef2; overflow: hidden; }
+        .cart-title-bar { padding: 16px 24px; border-bottom: 1px solid #f0f2f5; display: flex; align-items: center; justify-content: space-between; }
+        .cart-title-bar h2 { font-size: 16px; font-weight: 700; color: #e1251b; }
+        .cart-grid-head { display: grid; grid-template-columns: 76px 1fr 130px 140px 130px 90px; align-items: center; padding: 12px 24px; background: #f8f9fb; border-bottom: 1px solid #eceef2; font-size: 13px; color: #666; font-weight: 600; }
+        .cart-grid-head > div:nth-child(3),
+        .cart-grid-head > div:nth-child(4),
+        .cart-grid-head > div:nth-child(5),
+        .cart-grid-head > div:nth-child(6) { text-align: center; }
+
+        .cart-item-row { display: grid; grid-template-columns: 76px 1fr 130px 140px 130px 90px; align-items: center; padding: 18px 24px; border-bottom: 1px solid #f2f3f6; transition: background-color 0.16s ease; }
+        .cart-item-row:hover { background: #fafbfc; }
+        .cart-item-row.row-checked { background: #fff9f8; }
+        .col-check { display: flex; align-items: center; gap: 8px; }
+        .col-check input[type="checkbox"] { width: 16px; height: 16px; accent-color: #e1251b; cursor: pointer; }
+        .col-prod { display: flex; align-items: center; gap: 14px; min-width: 0; padding-right: 16px; }
+        .col-prod-img { width: 80px; height: 80px; border-radius: 8px; border: 1px solid #eceef2; background: #fff; display: flex; align-items: center; justify-content: center; padding: 4px; flex-shrink: 0; }
+        .col-prod-img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .col-prod-title { font-size: 14px; color: #222; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+        .col-prod-title:hover { color: #e1251b; }
+        .col-price { text-align: center; font-size: 14px; color: #444; font-variant-numeric: tabular-nums; }
+        .col-qty { display: flex; justify-content: center; }
+        .qty-stepper { display: inline-flex; align-items: center; border: 1px solid #dcdfe6; border-radius: 6px; overflow: hidden; background: #fff; }
+        .qty-stepper span.qty-btn { width: 30px; height: 30px; line-height: 28px; text-align: center; cursor: pointer; font-size: 16px; color: #555; user-select: none; background: #f8f9fb; }
+        .qty-stepper span.qty-btn:hover { background: #ffeae8; color: #e1251b; }
+        .qty-stepper span.qty-val { min-width: 40px; height: 30px; line-height: 30px; text-align: center; font-size: 14px; font-weight: 600; color: #222; border-left: 1px solid #ebeef5; border-right: 1px solid #ebeef5; }
+        .col-sub { text-align: center; font-size: 15px; font-weight: 700; color: #e1251b; font-variant-numeric: tabular-nums; }
+        .col-op { text-align: center; }
+        .del-item-btn { color: #888; font-size: 13px; cursor: pointer; padding: 4px 10px; border-radius: 4px; display: inline-block; }
+        .del-item-btn:hover { color: #e1251b; background: #fff1f0; }
+
+        .cart-footer { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: #fafbfc; border-top: 1px solid #eceef2; flex-wrap: wrap; gap: 14px; }
+        .cart-footer-left { display: flex; align-items: center; gap: 18px; font-size: 13px; color: #555; }
+        .cart-footer-left label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .cart-footer-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: #e1251b; cursor: pointer; }
+        .cart-footer-action { cursor: pointer; color: #666; }
+        .cart-footer-action:hover { color: #e1251b; }
+        .cart-footer-right { display: flex; align-items: center; gap: 22px; }
+        .sumNum { font-size: 13px; color: #666; }
+        .sumNum b { color: #e1251b; margin: 0 3px; }
+        .total-label { font-size: 14px; color: #333; }
+        .fnt { font-size: 22px; font-weight: 800; color: #e1251b; font-variant-numeric: tabular-nums; margin-left: 4px; }
+        .checkout-btn { padding: 11px 34px; background: #e1251b; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(225,37,27,.26); }
+        .checkout-btn:hover { background: #c81623; }
+
+        .empty-cart { padding: 72px 20px; text-align: center; color: #666; }
+        .empty-cart p { font-size: 15px; margin-bottom: 18px; }
+        .empty-cart a { display: inline-block; padding: 10px 28px; background: #e1251b; color: #fff; border-radius: 6px; font-weight: 600; }
+    </style>
+</head>
+<body class="ggg-cart">
+<div class="topbar">
+    <div class="wrap">
+        <a href="http://mall.ggg.com/">g商城首页</a>
+        <div class="topbar-right">
+            <a th:if="${session.loginUser == null}" href="http://auth.ggg.com/login.html?originUrl=http://cart.ggg.com/cart_list" style="color:#e1251b;">你好，请登录</a>
+            <span th:if="${session.loginUser != null}">
+                欢迎，<a href="http://order.ggg.com/list.html" style="color:#e1251b;font-weight:600;" th:text="${session.loginUser.nickname}">用户</a>
+                <a href="http://auth.ggg.com/logout" style="color:#666;margin-left:6px;">[退出]</a>
+            </span>
+            <a th:if="${session.loginUser == null}" href="http://auth.ggg.com/reg.html">免费注册</a>
+            <a href="http://order.ggg.com/list.html">我的订单</a>
+        </div>
+    </div>
+</div>
+
+<div class="header">
+    <div class="wrap">
+        <div class="brand">
+            <a href="http://mall.ggg.com/"><img src="/static/cart/img/logo1.jpg" alt="g商城"/></a>
+            <span class="brand-tag">购物车</span>
+        </div>
+        <div class="search-box">
+            <input type="text" id="cartSearchInput" placeholder="搜索 g商城 品质好物..."/>
+            <button id="cartSearchBtn" type="button">搜索</button>
+        </div>
+    </div>
+</div>
+
+<div class="wrap">
+    <div class="login-tip" th:if="${session.loginUser == null}">
+        <span>您还没有登录！登录后购物车的商品将自动同步保存到您的账号中。</span>
+        <a href="http://auth.ggg.com/login.html?originUrl=http://cart.ggg.com/cart_list">立即登录</a>
+    </div>
+
+    <div class="cart-panel">
+        <div class="cart-title-bar">
+            <h2>全部商品</h2>
+            <a href="http://mall.ggg.com/" style="font-size:13px;color:#666;">继续购物 &rsaquo;</a>
+        </div>
+
+        <div class="empty-cart" th:if="${cart == null or cart.items == null or #lists.isEmpty(cart.items)}">
+            <p>购物车空空如也，去挑选心仪好物吧~</p>
+            <a href="http://mall.ggg.com/">去商城逛逛</a>
+        </div>
+
+        <div th:if="${cart != null and cart.items != null and !#lists.isEmpty(cart.items)}">
+            <div class="cart-grid-head">
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" class="allCheck" style="width:16px;height:16px;accent-color:#e1251b;"/> 全选
+                </label>
+                <div>商品信息</div>
+                <div>单价</div>
+                <div>数量</div>
+                <div>小计</div>
+                <div>操作</div>
+            </div>
+
+            <div class="cart-item-list">
+                <div class="cart-item-row" th:each="item : ${cart.items}" th:attr="data-sku-id=${item.skuId}" th:classappend="${item.check ? 'row-checked' : ''}">
+                    <div class="col-check">
+                        <input type="checkbox" class="check" th:checked="${item.check}" th:value="${item.skuId}"/>
+                    </div>
+                    <div class="col-prod">
+                        <a class="col-prod-img" th:href="|http://item.ggg.com/${item.skuId}.html|">
+                            <img th:src="${item.image != null ? item.image : '/static/products/cat_1006.png'}" alt=""/>
+                        </a>
+                        <div>
+                            <a class="col-prod-title" th:href="|http://item.ggg.com/${item.skuId}.html|" th:text="${item.title}">商品名称</a>
+                        </div>
+                    </div>
+                    <div class="col-price dj" th:text="'￥' + ${#numbers.formatDecimal(item.price != null ? item.price : 0, 1, 2)}">￥0.00</div>
+                    <div class="col-qty">
+                        <div class="qty-stepper">
+                            <span class="qty-btn qty-minus" th:attr="data-sku-id=${item.skuId}">-</span>
+                            <span class="qty-val" th:text="${item.count}">1</span>
+                            <span class="qty-btn qty-plus" th:attr="data-sku-id=${item.skuId}">+</span>
+                        </div>
+                    </div>
+                    <div class="col-sub zj" th:text="'￥' + ${#numbers.formatDecimal(item.getTotalPrice(), 1, 2)}">￥0.00</div>
+                    <div class="col-op">
+                        <span class="del-item-btn" th:attr="data-sku-id=${item.skuId}">删除</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-footer">
+                <div class="cart-footer-left">
+                    <label><input type="checkbox" class="allCheck"/> 全选</label>
+                    <span class="cart-footer-action" id="delSelectedBtn">删除选中的商品</span>
+                </div>
+                <div class="cart-footer-right">
+                    <span class="sumNum">已选 <b>0</b> 件</span>
+                    <span class="total-label">总价：<span class="fnt" th:text="${cart != null and cart.totalAmount != null ? '￥' + #numbers.formatDecimal(cart.totalAmount,1,2) : '￥0.00'}">￥0.00</span></span>
+                    <button type="button" class="checkout-btn" onclick="toTrade()">去结算</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    function toTrade() {
+        if ($(".cart-item-row .check:checked").length === 0) {
+            alert("请至少勾选一件商品后再去结算！");
+            return;
+        }
+        window.location.href = "http://order.ggg.com/toTrade";
+    }
+
+    $(function() {
+        function recalcCartTotals() {
+            var total = 0, checkedCount = 0, allCount = 0;
+            $(".cart-item-row").each(function() {
+                allCount++;
+                var $row = $(this);
+                var checked = $row.find(".check").is(":checked");
+                $row.toggleClass("row-checked", checked);
+                var price = parseFloat(($row.find(".dj").text() || "0").replace(/[^0-9.]/g, "")) || 0;
+                var qty = parseInt($row.find(".qty-val").text(), 10) || 1;
+                var sub = price * qty;
+                $row.find(".zj").text("￥" + sub.toFixed(2));
+                if (checked) {
+                    total += sub;
+                    checkedCount += qty;
+                }
+            });
+            $(".fnt").text("￥" + total.toFixed(2));
+            $(".sumNum").html("已选 <b>" + checkedCount + "</b> 件");
+            var allChecked = allCount > 0 && $(".cart-item-row .check:checked").length === allCount;
+            $(".allCheck").prop("checked", allChecked);
+        }
+
+        // 单项勾选持久化
+        $(".cart-item-row .check").on("change", function() {
+            var skuId = $(this).val();
+            var isChecked = $(this).is(":checked") ? 1 : 0;
+            recalcCartTotals();
+            $.post("/checkCart", { skuId: skuId, isChecked: isChecked });
+        });
+
+        // 全选/取消全选持久化
+        $(".allCheck").on("change", function() {
+            var checked = $(this).is(":checked");
+            $(".allCheck").prop("checked", checked);
+            $(".cart-item-row .check").each(function() {
+                $(this).prop("checked", checked);
+                $.post("/checkCart", { skuId: $(this).val(), isChecked: checked ? 1 : 0 });
+            });
+            recalcCartTotals();
+        });
+
+        // 数量加减持久化
+        $(".qty-plus").on("click", function() {
+            var skuId = $(this).attr("data-sku-id");
+            var $val = $(this).siblings(".qty-val");
+            var next = (parseInt($val.text(), 10) || 1) + 1;
+            $val.text(next);
+            recalcCartTotals();
+            $.post("/countItem", { skuId: skuId, num: next });
+        });
+        $(".qty-minus").on("click", function() {
+            var skuId = $(this).attr("data-sku-id");
+            var $val = $(this).siblings(".qty-val");
+            var cur = parseInt($val.text(), 10) || 1;
+            if (cur <= 1) return;
+            var next = cur - 1;
+            $val.text(next);
+            recalcCartTotals();
+            $.post("/countItem", { skuId: skuId, num: next });
+        });
+
+        // 删除单项
+        $(".del-item-btn").on("click", function() {
+            var skuId = $(this).attr("data-sku-id");
+            var $row = $(this).closest(".cart-item-row");
+            if (!confirm("确定从购物车删除该商品吗？")) return;
+            $.post("/deleteItem", { skuId: skuId }, function() {
+                $row.remove();
+                recalcCartTotals();
+                if ($(".cart-item-row").length === 0) location.reload();
+            });
+        });
+
+        // 批量删除选中
+        $("#delSelectedBtn").on("click", function() {
+            if ($(".cart-item-row .check:checked").length === 0) {
+                alert("请先勾选要删除的商品！");
+                return;
+            }
+            if (!confirm("确定删除所有已选中的商品吗？")) return;
+            $.post("/clearCheckedItems", function() { location.reload(); });
+        });
+
+        // 顶部搜索
+        function doCartSearch() {
+            var kw = $.trim($("#cartSearchInput").val());
+            location.href = kw ? ("http://search.ggg.com/list.html?keyword=" + encodeURIComponent(kw)) : "http://search.ggg.com/list.html";
+        }
+        $("#cartSearchBtn").click(doCartSearch);
+        $("#cartSearchInput").keydown(function(e){ if(e.which === 13){ e.preventDefault(); doCartSearch(); } });
+
+        recalcCartTotals();
+    });
+</script>
+</body>
 </html>
