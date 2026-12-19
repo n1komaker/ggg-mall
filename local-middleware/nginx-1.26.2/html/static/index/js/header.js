@@ -27,20 +27,23 @@ $(".header_ol a").hover(function() {
 		color: "#111"
 	})
 })
-//轮播图
+//轮播图（丝滑水平滑动切换 + 悬停自动暂停）
 var swiper1 = new Swiper(".swiper1", {
 	loop: true,
-	autoplay: 2000,
-	effect: 'fade',
-	fade: {
-		crossFade: false,
-	},
+	speed: 650,
+	autoplay: 4500,
+	effect: 'slide',
 	pagination: ".swiper-pagination",
 	paginationClickable: true,
 	prevButton: '.swiper-button-prev',
 	nextButton: '.swiper-button-next',
-	autoplayDisableOnInteraction: false,
-})
+	autoplayDisableOnInteraction: false
+});
+$(".swiper1").on("mouseenter", function() {
+	if (swiper1 && swiper1.stopAutoplay) swiper1.stopAutoplay();
+}).on("mouseleave", function() {
+	if (swiper1 && swiper1.startAutoplay) swiper1.startAutoplay();
+});
 
 //货品分类
 $('.header_main_left>ul>li').hover(function() {

@@ -449,3 +449,214 @@ body.ggg-home .header_main_right_ser ul li {
 body.ggg-item .xuanxiangka > li.actives:not(:first-child) {
   display: none;
 }
+
+/* ==========================================================================
+   7. Modern Homepage Hero Carousel & Sub-Banners (Zero Stretching, Silky Slide)
+   ========================================================================== */
+body.ggg-home .header_main_center .swiper1 {
+  width: 100% !important;
+  height: 340px !important;
+  border-radius: var(--ggg-radius-md);
+  overflow: hidden;
+  position: relative;
+}
+body.ggg-home .header_main_center .swiper1 .swiper-slide {
+  width: 100%;
+  height: 340px;
+}
+.ggg-hero-slide {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 340px;
+  padding: 0 56px;
+  box-sizing: border-box;
+  text-decoration: none !important;
+  color: #fff !important;
+  position: relative;
+  overflow: hidden;
+}
+.ggg-hero-slide-1 {
+  background: linear-gradient(125deg, #b71c1c 0%, #e1251b 55%, #ff6b4a 100%);
+}
+.ggg-hero-slide-2 {
+  background: linear-gradient(125deg, #162238 0%, #1e3a5f 58%, #2e5d8f 100%);
+}
+.ggg-hero-slide-3 {
+  background: linear-gradient(125deg, #1f1f24 0%, #32343d 60%, #4b4e5a 100%);
+}
+.ggg-hero-slide-4 {
+  background: linear-gradient(125deg, #c62828 0%, #d84315 58%, #ef6c00 100%);
+}
+.ggg-hero-copy {
+  max-width: 58%;
+  z-index: 2;
+}
+.ggg-hero-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  margin-bottom: 14px;
+}
+.ggg-hero-copy h2 {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 12px 0;
+  letter-spacing: 0.5px;
+  color: #fff;
+}
+.ggg-hero-copy p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+  margin: 0 0 22px 0;
+}
+.ggg-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 22px;
+  background: #fff;
+  color: #e1251b;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ggg-hero-slide:hover .ggg-hero-cta {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
+}
+.ggg-hero-visual {
+  width: 240px;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 18px;
+  box-sizing: border-box;
+  z-index: 2;
+  flex-shrink: 0;
+  transition: transform 0.35s ease;
+}
+.ggg-hero-slide:hover .ggg-hero-visual {
+  transform: scale(1.04) translateY(-3px);
+}
+.ggg-hero-visual img {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border-radius: 12px;
+}
+
+/* Modern Frosted Carousel Arrows & Expanding Pill Pagination */
+body.ggg-home .swiper1 .swiper-button-prev,
+body.ggg-home .swiper1 .swiper-button-next {
+  width: 36px !important;
+  height: 48px !important;
+  margin-top: -24px !important;
+  background-color: rgba(0, 0, 0, 0.24) !important;
+  background-size: 14px 22px !important;
+  border-radius: 8px !important;
+  opacity: 0;
+  transition: opacity 0.22s ease, background-color 0.2s ease;
+}
+body.ggg-home .swiper1:hover .swiper-button-prev,
+body.ggg-home .swiper1:hover .swiper-button-next {
+  opacity: 1;
+}
+body.ggg-home .swiper1 .swiper-button-prev:hover,
+body.ggg-home .swiper1 .swiper-button-next:hover {
+  background-color: rgba(0, 0, 0, 0.48) !important;
+}
+body.ggg-home .swiper1 .swiper-pagination {
+  bottom: 14px !important;
+}
+body.ggg-home .swiper1 .swiper-pagination-bullet {
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.5) !important;
+  opacity: 1 !important;
+  transition: width 0.25s ease, background-color 0.25s ease !important;
+}
+body.ggg-home .swiper1 .swiper-pagination-bullet-active {
+  width: 24px !important;
+  background: #fff !important;
+}
+
+/* Modern 2-Column Split Sub-Banners below Carousel */
+body.ggg-home .header_main_center_b.ggg-sub-banners {
+  display: flex !important;
+  gap: 10px !important;
+  margin-top: 10px !important;
+  height: 130px !important;
+  width: 100% !important;
+}
+.ggg-sub-card {
+  flex: 1;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-radius: var(--ggg-radius-md);
+  text-decoration: none !important;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ggg-sub-card-1 {
+  background: linear-gradient(120deg, #fff4f3 0%, #ffe6e4 100%);
+  border: 1px solid #ffd8d4;
+}
+.ggg-sub-card-2 {
+  background: linear-gradient(120deg, #f3f7ff 0%, #e6f0ff 100%);
+  border: 1px solid #d5e4ff;
+}
+.ggg-sub-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ggg-shadow-md);
+}
+.ggg-sub-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: #e1251b;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.ggg-sub-card-2 .ggg-sub-pill {
+  background: #1d4ed8;
+}
+.ggg-sub-text h4 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222;
+  margin: 0 0 4px 0;
+}
+.ggg-sub-text p {
+  font-size: 12px;
+  color: #666;
+  margin: 0;
+}
+.ggg-sub-card img {
+  width: 92px !important;
+  height: 92px !important;
+  object-fit: contain !important;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
