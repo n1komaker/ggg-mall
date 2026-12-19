@@ -12,33 +12,64 @@
         body { background: #f4f5f7 !important; color: #22252a; font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif; font-size: 14px; }
         a { text-decoration: none; color: inherit; }
         .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+        /* 顶部全站工具栏 */
         .topbar { background: #f0f2f5; border-bottom: 1px solid #e6e8ec; height: 34px; line-height: 34px; font-size: 12px; color: #666; }
         .topbar .wrap { display: flex; justify-content: space-between; align-items: center; }
-        .topbar-right { display: flex; align-items: center; gap: 14px; }
+        .topbar-left, .topbar-right { display: flex; align-items: center; gap: 14px; }
+        .topbar .sep { color: #d5d8de; }
         .topbar a:hover { color: #e1251b; }
-        .header { background: #fff; border-bottom: 2px solid #e1251b; padding: 18px 0; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
-        .header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-        .brand { display: flex; align-items: center; gap: 16px; }
-        .brand img { height: 48px; width: auto; display: block; }
-        .brand-tag { font-size: 18px; font-weight: 700; color: #333; padding-left: 16px; border-left: 1px solid #e5e7eb; }
-        .search-box { display: flex; width: 420px; max-width: 100%; border: 2px solid #e1251b; border-radius: 6px; overflow: hidden; background: #fff; }
-        .search-box input { flex: 1; border: none; padding: 8px 12px; font-size: 13px; outline: none; }
-        .search-box button { background: #e1251b; color: #fff; border: none; padding: 0 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+        /* 头部品牌 + 流程进度 + 搜索 */
+        .header { background: #fff; padding: 16px 0 14px; }
+        .header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+        .brand { display: flex; align-items: center; gap: 14px; }
+        .brand img { height: 46px; width: auto; display: block; }
+        .brand-tag { font-size: 18px; font-weight: 700; color: #333; padding-left: 14px; border-left: 1px solid #e5e7eb; }
+
+        /* 购物流程进度条 */
+        .flow-steps { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #999; }
+        .flow-step { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #f5f6f8; }
+        .flow-step .step-num { width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #ccc; color: #fff; font-weight: 700; font-size: 11px; }
+        .flow-step.active { background: #fff1f0; color: #e1251b; font-weight: 700; }
+        .flow-step.active .step-num { background: #e1251b; }
+        .flow-step-link:hover { color: #e1251b; }
+        .flow-arrow { color: #ccc; font-size: 12px; }
+
+        .search-wrap { width: 380px; max-width: 100%; }
+        .search-box { display: flex; width: 100%; border: 2px solid #e1251b; border-radius: 6px; overflow: hidden; background: #fff; }
+        .search-box input { flex: 1; border: none; padding: 7px 12px; font-size: 13px; outline: none; min-width: 0; }
+        .search-box button { background: #e1251b; color: #fff; border: none; padding: 0 18px; font-size: 13px; font-weight: 600; cursor: pointer; }
         .search-box button:hover { background: #c81623; }
+        .hot-words { margin-top: 5px; display: flex; gap: 10px; font-size: 12px; color: #888; flex-wrap: wrap; }
+        .hot-words a:hover { color: #e1251b; }
+
+        /* 全站频道导航条 */
+        .channel-nav { background: #fff; border-top: 1px solid #f0f2f5; border-bottom: 2px solid #e1251b; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+        .channel-nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 42px; gap: 12px; }
+        .channel-links { display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 600; color: #333; overflow-x: auto; }
+        .channel-links a { white-space: nowrap; padding: 4px 2px; transition: color .15s; }
+        .channel-links a:hover { color: #e1251b; }
+        .channel-links a.hot-ch { color: #e1251b; }
+        .channel-right { display: flex; align-items: center; gap: 14px; font-size: 13px; color: #666; white-space: nowrap; }
+        .channel-right a:hover { color: #e1251b; }
 
         .login-tip { margin-top: 16px; padding: 12px 18px; background: #fffbe6; border: 1px solid #ffe58f; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #8c6d1f; }
         .login-tip a { padding: 5px 14px; background: #e1251b; color: #fff; border-radius: 4px; font-weight: 600; }
 
-        .cart-panel { margin: 20px 0 48px; background: #fff; border-radius: 12px; box-shadow: 0 4px 18px rgba(15,23,42,.05); border: 1px solid #eceef2; overflow: hidden; }
+        .cart-panel { margin: 20px 0 28px; background: #fff; border-radius: 12px; box-shadow: 0 4px 18px rgba(15,23,42,.05); border: 1px solid #eceef2; overflow: hidden; }
         .cart-title-bar { padding: 16px 24px; border-bottom: 1px solid #f0f2f5; display: flex; align-items: center; justify-content: space-between; }
         .cart-title-bar h2 { font-size: 16px; font-weight: 700; color: #e1251b; }
-        .cart-grid-head { display: grid; grid-template-columns: 76px 1fr 130px 140px 130px 90px; align-items: center; padding: 12px 24px; background: #f8f9fb; border-bottom: 1px solid #eceef2; font-size: 13px; color: #666; font-weight: 600; }
+        .cart-title-actions { display: flex; align-items: center; gap: 16px; font-size: 13px; color: #666; }
+        .cart-title-actions a:hover { color: #e1251b; }
+
+        .cart-grid-head { display: grid; grid-template-columns: 76px 1fr 120px 136px 126px 110px; align-items: center; padding: 12px 24px; background: #f8f9fb; border-bottom: 1px solid #eceef2; font-size: 13px; color: #666; font-weight: 600; }
         .cart-grid-head > div:nth-child(3),
         .cart-grid-head > div:nth-child(4),
         .cart-grid-head > div:nth-child(5),
         .cart-grid-head > div:nth-child(6) { text-align: center; }
 
-        .cart-item-row { display: grid; grid-template-columns: 76px 1fr 130px 140px 130px 90px; align-items: center; padding: 18px 24px; border-bottom: 1px solid #f2f3f6; transition: background-color 0.16s ease; }
+        .cart-item-row { display: grid; grid-template-columns: 76px 1fr 120px 136px 126px 110px; align-items: center; padding: 18px 24px; border-bottom: 1px solid #f2f3f6; transition: background-color 0.16s ease; }
         .cart-item-row:hover { background: #fafbfc; }
         .cart-item-row.row-checked { background: #fff9f8; }
         .col-check { display: flex; align-items: center; gap: 8px; }
@@ -48,6 +79,8 @@
         .col-prod-img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
         .col-prod-title { font-size: 14px; color: #222; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
         .col-prod-title:hover { color: #e1251b; }
+        .col-prod-attrs { margin-top: 5px; font-size: 12px; color: #8c939d; display: flex; flex-wrap: wrap; gap: 6px; }
+        .col-prod-attrs span { background: #f4f5f7; padding: 2px 7px; border-radius: 4px; }
         .col-price { text-align: center; font-size: 14px; color: #444; font-variant-numeric: tabular-nums; }
         .col-qty { display: flex; justify-content: center; }
         .qty-stepper { display: inline-flex; align-items: center; border: 1px solid #dcdfe6; border-radius: 6px; overflow: hidden; background: #fff; }
@@ -55,12 +88,14 @@
         .qty-stepper span.qty-btn:hover { background: #ffeae8; color: #e1251b; }
         .qty-stepper span.qty-val { min-width: 40px; height: 30px; line-height: 30px; text-align: center; font-size: 14px; font-weight: 600; color: #222; border-left: 1px solid #ebeef5; border-right: 1px solid #ebeef5; }
         .col-sub { text-align: center; font-size: 15px; font-weight: 700; color: #e1251b; font-variant-numeric: tabular-nums; }
-        .col-op { text-align: center; }
-        .del-item-btn { color: #888; font-size: 13px; cursor: pointer; padding: 4px 10px; border-radius: 4px; display: inline-block; }
+        .col-op { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .del-item-btn { color: #666; font-size: 13px; cursor: pointer; padding: 2px 8px; border-radius: 4px; }
         .del-item-btn:hover { color: #e1251b; background: #fff1f0; }
+        .op-sub-link { color: #888; font-size: 12px; }
+        .op-sub-link:hover { color: #e1251b; }
 
         .cart-footer { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: #fafbfc; border-top: 1px solid #eceef2; flex-wrap: wrap; gap: 14px; }
-        .cart-footer-left { display: flex; align-items: center; gap: 18px; font-size: 13px; color: #555; }
+        .cart-footer-left { display: flex; align-items: center; gap: 18px; font-size: 13px; color: #555; flex-wrap: wrap; }
         .cart-footer-left label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
         .cart-footer-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: #e1251b; cursor: pointer; }
         .cart-footer-action { cursor: pointer; color: #666; }
@@ -73,15 +108,49 @@
         .checkout-btn { padding: 11px 34px; background: #e1251b; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(225,37,27,.26); }
         .checkout-btn:hover { background: #c81623; }
 
-        .empty-cart { padding: 72px 20px; text-align: center; color: #666; }
-        .empty-cart p { font-size: 15px; margin-bottom: 18px; }
-        .empty-cart a { display: inline-block; padding: 10px 28px; background: #e1251b; color: #fff; border-radius: 6px; font-weight: 600; }
+        .empty-cart { padding: 64px 20px; text-align: center; color: #666; }
+        .empty-cart p { font-size: 15px; margin-bottom: 20px; }
+        .empty-cart-btns { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+        .empty-cart a.btn-red { padding: 10px 26px; background: #e1251b; color: #fff; border-radius: 6px; font-weight: 600; }
+        .empty-cart a.btn-gray { padding: 10px 22px; background: #fff; color: #333; border: 1px solid #dcdfe6; border-radius: 6px; font-weight: 600; }
+        .empty-cart a.btn-gray:hover { border-color: #e1251b; color: #e1251b; }
+
+        /* 实时好物推荐 / 凑单专区 */
+        .rec-panel { margin: 0 0 44px; background: #fff; border-radius: 12px; border: 1px solid #eceef2; box-shadow: 0 4px 16px rgba(15,23,42,.04); padding: 20px 24px 24px; }
+        .rec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .rec-head h3 { font-size: 16px; font-weight: 700; color: #222; display: flex; align-items: center; gap: 8px; }
+        .rec-head .rec-badge { font-size: 11px; font-weight: 600; color: #e1251b; background: #fff1f0; padding: 2px 8px; border-radius: 999px; }
+        .rec-head a { font-size: 13px; color: #666; }
+        .rec-head a:hover { color: #e1251b; }
+        .rec-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+        .rec-card { border: 1px solid #f0f2f5; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; transition: all .18s ease; background: #fff; }
+        .rec-card:hover { border-color: #ffd6d2; box-shadow: 0 6px 18px rgba(225,37,27,.08); transform: translateY(-2px); }
+        .rec-img { height: 140px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; background: #fafafa; border-radius: 6px; padding: 8px; }
+        .rec-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .rec-title { font-size: 13px; color: #333; line-height: 1.45; height: 38px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-bottom: 8px; }
+        .rec-title:hover { color: #e1251b; }
+        .rec-price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px; }
+        .rec-price { color: #e1251b; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .rec-orig { color: #aaa; font-size: 12px; text-decoration: line-through; }
+        .rec-add-btn { display: block; width: 100%; text-align: center; padding: 6px 0; border: 1px solid #e1251b; color: #e1251b; background: #fff; border-radius: 6px; font-size: 12px; font-weight: 600; transition: all .15s; }
+        .rec-add-btn:hover { background: #e1251b; color: #fff; }
+
+        /* 统一页脚 */
+        .site-footer { background: #fff; border-top: 1px solid #eceef2; padding: 22px 16px; text-align: center; font-size: 12px; color: #888; }
+        .site-footer-links { display: flex; justify-content: center; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+        .site-footer-links a:hover { color: #e1251b; }
     </style>
 </head>
 <body class="ggg-cart">
 <div class="topbar">
     <div class="wrap">
-        <a href="http://mall.ggg.com/">g商城首页</a>
+        <div class="topbar-left">
+            <a href="http://mall.ggg.com/">g商城首页</a>
+            <span class="sep">|</span>
+            <a href="http://search.ggg.com/list.html">全部商品</a>
+            <span class="sep">|</span>
+            <a href="http://mall.ggg.com/#seckill" style="color:#e1251b;">限时秒杀</a>
+        </div>
         <div class="topbar-right">
             <a th:if="${session.loginUser == null}" href="http://auth.ggg.com/login.html?originUrl=http://cart.ggg.com/cart_list" style="color:#e1251b;">你好，请登录</a>
             <span th:if="${session.loginUser != null}">
@@ -89,7 +158,10 @@
                 <a href="http://auth.ggg.com/logout" style="color:#666;margin-left:6px;">[退出]</a>
             </span>
             <a th:if="${session.loginUser == null}" href="http://auth.ggg.com/reg.html">免费注册</a>
+            <span class="sep">|</span>
             <a href="http://order.ggg.com/list.html">我的订单</a>
+            <span class="sep">|</span>
+            <a href="http://cart.ggg.com/cart_list" style="color:#e1251b;font-weight:600;">购物车</a>
         </div>
     </div>
 </div>
@@ -100,9 +172,45 @@
             <a href="http://mall.ggg.com/"><img src="/static/cart/img/logo1.jpg" alt="g商城"/></a>
             <span class="brand-tag">购物车</span>
         </div>
-        <div class="search-box">
-            <input type="text" id="cartSearchInput" placeholder="搜索 g商城 品质好物..."/>
-            <button id="cartSearchBtn" type="button">搜索</button>
+
+        <div class="flow-steps">
+            <span class="flow-step active"><span class="step-num">1</span>我的购物车</span>
+            <span class="flow-arrow">&rsaquo;</span>
+            <a class="flow-step flow-step-link" href="javascript:toTrade()"><span class="step-num">2</span>确认订单</a>
+            <span class="flow-arrow">&rsaquo;</span>
+            <a class="flow-step flow-step-link" href="http://order.ggg.com/list.html"><span class="step-num">3</span>完成支付</a>
+        </div>
+
+        <div class="search-wrap">
+            <div class="search-box">
+                <input type="text" id="cartSearchInput" placeholder="搜索 g商城 品质好物..."/>
+                <button id="cartSearchBtn" type="button">搜索</button>
+            </div>
+            <div class="hot-words">
+                <a href="http://search.ggg.com/list.html?keyword=%E6%89%8B%E6%9C%BA">手机</a>
+                <a href="http://search.ggg.com/list.html?keyword=%E7%94%B5%E8%A7%86">电视</a>
+                <a href="http://search.ggg.com/list.html?keyword=%E7%AC%94%E8%AE%B0%E6%9C%AC">笔记本</a>
+                <a href="http://search.ggg.com/list.html?keyword=%E8%80%B3%E6%9C%BA">耳机</a>
+                <a href="http://search.ggg.com/list.html?keyword=%E7%A9%BA%E8%B0%83">空调</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="channel-nav">
+    <div class="wrap">
+        <div class="channel-links">
+            <a href="http://mall.ggg.com/">首页</a>
+            <a href="http://search.ggg.com/list.html">全部商品</a>
+            <a href="http://search.ggg.com/list.html?keyword=%E6%89%8B%E6%9C%BA">手机数码</a>
+            <a href="http://search.ggg.com/list.html?keyword=%E7%94%B5%E8%A7%86">家用电器</a>
+            <a href="http://search.ggg.com/list.html?keyword=%E7%94%B5%E8%84%91">电脑办公</a>
+            <a href="http://search.ggg.com/list.html?keyword=%E8%BF%90%E5%8A%A8">运动户外</a>
+            <a href="http://search.ggg.com/list.html?keyword=%E9%A3%9F%E5%93%81">食品生鲜</a>
+            <a href="http://mall.ggg.com/#seckill" class="hot-ch">限时秒杀</a>
+        </div>
+        <div class="channel-right">
+            <a href="http://order.ggg.com/list.html">个人中心 / 我的订单 &rsaquo;</a>
         </div>
     </div>
 </div>
@@ -116,12 +224,19 @@
     <div class="cart-panel">
         <div class="cart-title-bar">
             <h2>全部商品</h2>
-            <a href="http://mall.ggg.com/" style="font-size:13px;color:#666;">继续购物 &rsaquo;</a>
+            <div class="cart-title-actions">
+                <a href="http://search.ggg.com/list.html">去凑单 / 逛分类 &rsaquo;</a>
+                <a href="http://order.ggg.com/list.html">查看我的订单 &rsaquo;</a>
+            </div>
         </div>
 
         <div class="empty-cart" th:if="${cart == null or cart.items == null or #lists.isEmpty(cart.items)}">
             <p>购物车空空如也，去挑选心仪好物吧~</p>
-            <a href="http://mall.ggg.com/">去商城逛逛</a>
+            <div class="empty-cart-btns">
+                <a class="btn-red" href="http://mall.ggg.com/">去商城首页</a>
+                <a class="btn-gray" href="http://search.ggg.com/list.html">浏览全部商品</a>
+                <a class="btn-gray" href="http://order.ggg.com/list.html">查看历史订单</a>
+            </div>
         </div>
 
         <div th:if="${cart != null and cart.items != null and !#lists.isEmpty(cart.items)}">
@@ -145,8 +260,11 @@
                         <a class="col-prod-img" th:href="|http://item.ggg.com/${item.skuId}.html|">
                             <img th:src="${item.image != null ? item.image : '/static/products/cat_1006.png'}" alt=""/>
                         </a>
-                        <div>
+                        <div style="min-width:0;">
                             <a class="col-prod-title" th:href="|http://item.ggg.com/${item.skuId}.html|" th:text="${item.title}">商品名称</a>
+                            <div class="col-prod-attrs" th:if="${item.skuAttr != null and !#lists.isEmpty(item.skuAttr)}">
+                                <span th:each="attr : ${item.skuAttr}" th:text="${attr}"></span>
+                            </div>
                         </div>
                     </div>
                     <div class="col-price dj" th:text="'￥' + ${#numbers.formatDecimal(item.price != null ? item.price : 0, 1, 2)}">￥0.00</div>
@@ -160,6 +278,8 @@
                     <div class="col-sub zj" th:text="'￥' + ${#numbers.formatDecimal(item.getTotalPrice(), 1, 2)}">￥0.00</div>
                     <div class="col-op">
                         <span class="del-item-btn" th:attr="data-sku-id=${item.skuId}">删除</span>
+                        <a class="op-sub-link" th:href="|http://item.ggg.com/${item.skuId}.html|">查看详情</a>
+                        <a class="op-sub-link js-find-similar" href="javascript:void(0)" th:attr="data-title=${item.title}">找相似</a>
                     </div>
                 </div>
             </div>
@@ -168,6 +288,8 @@
                 <div class="cart-footer-left">
                     <label><input type="checkbox" class="allCheck"/> 全选</label>
                     <span class="cart-footer-action" id="delSelectedBtn">删除选中的商品</span>
+                    <a class="cart-footer-action" href="http://mall.ggg.com/">继续购物</a>
+                    <a class="cart-footer-action" href="http://order.ggg.com/list.html">我的订单</a>
                 </div>
                 <div class="cart-footer-right">
                     <span class="sumNum">已选 <b>0</b> 件</span>
@@ -177,6 +299,26 @@
             </div>
         </div>
     </div>
+
+    <!-- 联动推荐：实时拉取热卖 / 秒杀好物，一键跳转详情或加购 -->
+    <div class="rec-panel" id="cartRecPanel" style="display:none;">
+        <div class="rec-head">
+            <h3>猜你想逛 · 热门好物 <span class="rec-badge">限时直降</span></h3>
+            <a href="http://search.ggg.com/list.html">查看更多商品 &rsaquo;</a>
+        </div>
+        <div class="rec-grid" id="cartRecGrid"></div>
+    </div>
+</div>
+
+<div class="site-footer">
+    <div class="site-footer-links">
+        <a href="http://mall.ggg.com/">商城首页</a>
+        <a href="http://search.ggg.com/list.html">全部商品</a>
+        <a href="http://cart.ggg.com/cart_list">我的购物车</a>
+        <a href="http://order.ggg.com/list.html">个人中心 / 我的订单</a>
+        <a href="http://auth.ggg.com/login.html">登录 / 切换账号</a>
+    </div>
+    <div>Copyright © 2026 g商城 ggg.com 版权所有</div>
 </div>
 
 <script type="text/javascript">
@@ -262,6 +404,13 @@
             });
         });
 
+        // 找相似（按商品名称关键词跳转搜索页）
+        $(".js-find-similar").on("click", function() {
+            var title = $.trim($(this).attr("data-title") || "");
+            var kw = title.split(/[\s\/,，]+/)[0] || title.substring(0, 6);
+            location.href = kw ? ("http://search.ggg.com/list.html?keyword=" + encodeURIComponent(kw)) : "http://search.ggg.com/list.html";
+        });
+
         // 批量删除选中
         $("#delSelectedBtn").on("click", function() {
             if ($(".cart-item-row .check:checked").length === 0) {
@@ -279,6 +428,30 @@
         }
         $("#cartSearchBtn").click(doCartSearch);
         $("#cartSearchInput").keydown(function(e){ if(e.which === 13){ e.preventDefault(); doCartSearch(); } });
+
+        // 实时加载热卖 / 秒杀推荐商品，增强与商品详情/加购联动
+        $.get("http://seckill.ggg.com/seckill/currentSeckillSessionSkus", function(res) {
+            if (!res || res.code !== 0 || !res.data || !res.data.length) return;
+            var list = res.data.slice(0, 5);
+            var $grid = $("#cartRecGrid").empty();
+            $.each(list, function(_, item) {
+                var sku = item.skuInfo || {};
+                var skuId = item.skuId || sku.skuId;
+                if (!skuId) return;
+                var img = sku.skuDefaultImg || "/static/products/cat_1001.png";
+                var title = sku.skuTitle || ("精选商品 #" + skuId);
+                var price = (item.seckillPrice != null ? Number(item.seckillPrice) : Number(sku.price || 0)).toFixed(2);
+                var orig = (sku.price != null && Number(sku.price) > Number(price)) ? ("￥" + Number(sku.price).toFixed(2)) : "";
+                var card = '<div class="rec-card">'
+                    + '<a class="rec-img" href="http://item.ggg.com/' + skuId + '.html"><img src="' + img + '" alt=""/></a>'
+                    + '<a class="rec-title" href="http://item.ggg.com/' + skuId + '.html">' + $("<div>").text(title).html() + '</a>'
+                    + '<div class="rec-price-row"><span class="rec-price">￥' + price + '</span>' + (orig ? '<span class="rec-orig">' + orig + '</span>' : '') + '</div>'
+                    + '<a class="rec-add-btn" href="http://cart.ggg.com/addCart?skuId=' + skuId + '&num=1">+ 加入购物车</a>'
+                    + '</div>';
+                $grid.append(card);
+            });
+            if ($grid.children().length > 0) $("#cartRecPanel").show();
+        });
 
         recalcCartTotals();
     });
