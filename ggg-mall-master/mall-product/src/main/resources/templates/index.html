@@ -603,12 +603,8 @@
             </ul>
           </div>
         </div>
-        <div class="swiper-button-prev second_list">
-          <p></p>
-        </div>
-        <div class="swiper-button-next second_list">
-          <p></p>
-        </div>
+        <div class="swiper-button-prev second_list ggg-seckill-arrow ggg-seckill-prev" id="seckillPrev" title="上一批">&lsaquo;</div>
+        <div class="swiper-button-next second_list ggg-seckill-arrow ggg-seckill-next" id="seckillNext" title="下一批">&rsaquo;</div>
       </div>
     </div>
   </div>
@@ -722,20 +718,57 @@
     location.href="http://item.ggg.com/"+skuId+".html"
   }
 
+  // 秒杀多页平滑切换控制器（每页精准展示 5 个商品，左右箭头清晰可见、绝不遮挡）
+  var seckillPageIdx = 0;
+  function renderSeckillPage(idx) {
+      var $slides = $(".swiper_section_second_list_left .swiper-wrapper > .swiper-slide");
+      var total = $slides.length;
+      if (!total) return;
+      seckillPageIdx = (idx + total) % total;
+      $slides.hide().eq(seckillPageIdx).fadeIn(220);
+  }
+  $(document).on("click", "#seckillPrev", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      renderSeckillPage(seckillPageIdx - 1);
+  });
+  $(document).on("click", "#seckillNext", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      renderSeckillPage(seckillPageIdx + 1);
+  });
+  $(function() { renderSeckillPage(0); });
+
   $.get("http://seckill.ggg.com/seckill/currentSeckillSessionSkus",function(resp){
      if(resp && resp.data && resp.data.length > 0){
-        // 说明有秒杀的数据
         var seckillList = $.parseJSON(resp.data);
         if(Array.isArray(seckillList) && seckillList.length > 0){
-          $("#seckillSessionContent").empty();
-          seckillList.forEach(function(item){
-            $("<li style='cursor:pointer;' onclick='goItem("+item.skuId+")'></li>")
-                    .append("<img width='130px' height='130px' src='"+item.skuInfoVo.skuDefaultImg+"'/>")
-                    .append("<p>"+item.skuInfoVo.skuSubtitle+"</p>")
-                    .append("<span>"+item.seckillPrice+"</span>")
-                    .append("<s>"+item.skuInfoVo.price+"</s>")
-                    .appendTo("#seckillSessionContent");
-          })
+          // 按 seckillSort 排序，让 101/102/201/301/401/501 等旗舰秒杀商品排在前面
+          seckillList.sort(function(a, b){ return (a.seckillSort || 999) - (b.seckillSort || 999); });
+          var $wrapper = $(".swiper_section_second_list_left .swiper-wrapper");
+          $wrapper.empty();
+          var pageSize = 5;
+          for (var i = 0; i < seckillList.length; i += pageSize) {
+            var chunk = seckillList.slice(i, i + pageSize);
+            var $slide = $("<div class='swiper-slide'></div>");
+            var $ul = $("<ul></ul>");
+            chunk.forEach(function(item){
+              var info = item.skuInfoVo || {};
+              var title = info.skuTitle || info.skuName || info.skuSubtitle || ("秒杀商品 #" + item.skuId);
+              var img = info.skuDefaultImg || "/static/products/cat_1006.png";
+              var sp = Number(item.seckillPrice || 0).toFixed(2);
+              var op = Number(info.price || item.seckillPrice || 0).toFixed(2);
+              $("<li style='cursor:pointer;' onclick='goItem("+item.skuId+")'></li>")
+                      .append("<img src='"+img+"' alt=''/>")
+                      .append($("<p></p>").text(title))
+                      .append("<span>¥"+sp+"</span>")
+                      .append("<s>¥"+op+"</s>")
+                      .appendTo($ul);
+            });
+            $slide.append($ul);
+            $wrapper.append($slide);
+          }
+          renderSeckillPage(0);
         }
      }
   })

@@ -681,24 +681,70 @@ body.ggg-home .header_main_center_b.ggg-sub-banners a.ggg-sub-card:hover img {
   transform: scale(1.06) !important;
 }
 
-/* 秒杀列表移除右侧广告后铺满 100% 宽度，杜绝遮挡与拖动重叠 */
+/* 秒杀列表铺满 100% 宽度，每页精准 5 列 + 清晰左右切换箭头 */
 body.ggg-home .section_second_list .swiper_section_second_list_left {
   width: 100% !important;
   float: none !important;
   overflow: hidden !important;
+  position: relative !important;
+  padding: 0 42px !important;
+  box-sizing: border-box !important;
+}
+body.ggg-home .section_second_list .swiper_section_second_list_left .swiper-wrapper {
+  display: block !important;
+  width: 100% !important;
+  transform: none !important;
 }
 body.ggg-home .section_second_list .swiper_section_second_list_left .swiper-slide {
-  flex-shrink: 0 !important;
+  width: 100% !important;
   overflow: hidden !important;
-  box-sizing: border-box;
+  box-sizing: border-box !important;
 }
 body.ggg-home .section_second_list ul {
-  display: flex !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 10px !important;
   width: 100% !important;
-  justify-content: space-between;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 body.ggg-home .section_second_list ul li {
-  flex: 1 1 20% !important;
   float: none !important;
-  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0 !important;
+  border-right: 1px solid #f0f0f0 !important;
+  box-sizing: border-box !important;
+}
+body.ggg-home .section_second_list ul li:last-child {
+  border-right: none !important;
+}
+body.ggg-home .ggg-seckill-arrow {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 32px !important;
+  height: 52px !important;
+  margin-top: 0 !important;
+  background: rgba(0, 0, 0, 0.22) !important;
+  background-image: none !important;
+  color: #fff !important;
+  font-size: 26px !important;
+  line-height: 1 !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  z-index: 20 !important;
+  user-select: none;
+  transition: background-color 0.2s ease;
+}
+body.ggg-home .ggg-seckill-arrow:hover {
+  background: rgba(225, 37, 27, 0.85) !important;
+}
+body.ggg-home .ggg-seckill-prev {
+  left: 4px !important;
+}
+body.ggg-home .ggg-seckill-next {
+  right: 4px !important;
 }

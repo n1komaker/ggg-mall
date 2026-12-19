@@ -2,15 +2,7 @@ $(window).scroll(function(event) {
   var hi = $(document).scrollTop();
   console.log(hi)
 })
-var myswiper = new Swiper(".swiper_section_second_list_left", {
-  prevButton: '.swiper-button-prev',
-  nextButton: '.swiper-button-next',
-  loop: true,
-  simulateTouch: false,
-  onlyExternal: true,
-  observer: true,
-  observeParents: true
-})
+// 秒杀列表已由首页 index.html 分页控制器精确接管（每页 5 件，避免 Swiper 3 拖拽错位）
 var myswiper2 = new Swiper(".swiper_section_find_center_list", {
   prevButton: '.swiper-button-prev',
   nextButton: '.swiper-button-next',
@@ -100,12 +92,7 @@ $(".swiper_section_second_list_left li img").mouseover(function() {
 
   }, 500)
 })
-//秒杀左侧轮播按钮
-$(".swiper_section_second_list_left").mouseover(function() {
-  $(".second_list").css("display", "block")
-}).mouseout(function() {
-  $(".second_list").css("display", "none")
-})
+//秒杀左右箭头始终清晰可见，不再隐藏
 //发现center轮播按钮
 $(".swiper_section_find_center_list").mouseover(function() {
   $(".center_list").css("display", "block")
