@@ -5,7 +5,11 @@ $(window).scroll(function(event) {
 var myswiper = new Swiper(".swiper_section_second_list_left", {
   prevButton: '.swiper-button-prev',
   nextButton: '.swiper-button-next',
-  loop: true
+  loop: true,
+  simulateTouch: false,
+  onlyExternal: true,
+  observer: true,
+  observeParents: true
 })
 var myswiper2 = new Swiper(".swiper_section_find_center_list", {
   prevButton: '.swiper-button-prev',

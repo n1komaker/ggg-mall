@@ -681,10 +681,16 @@ body.ggg-home .header_main_center_b.ggg-sub-banners a.ggg-sub-card:hover img {
   transform: scale(1.06) !important;
 }
 
-/* 秒杀列表移除右侧广告后铺满 100% 宽度，杜绝遮挡 */
+/* 秒杀列表移除右侧广告后铺满 100% 宽度，杜绝遮挡与拖动重叠 */
 body.ggg-home .section_second_list .swiper_section_second_list_left {
   width: 100% !important;
   float: none !important;
+  overflow: hidden !important;
+}
+body.ggg-home .section_second_list .swiper_section_second_list_left .swiper-slide {
+  flex-shrink: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box;
 }
 body.ggg-home .section_second_list ul {
   display: flex !important;

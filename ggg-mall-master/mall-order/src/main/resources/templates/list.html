@@ -237,7 +237,7 @@
             </td>
             <td th:if="${stat.index == 0}" th:rowspan="${#lists.size(order.orderItems)}">
               <div th:if="${order.status == 0}" style="display:flex;flex-direction:column;gap:6px;align-items:center;">
-                <button type="button" style="background:#e1251b;color:#fff;border:none;padding:5px 12px;border-radius:3px;cursor:pointer;" th:onclick="|location.href='/payPage?orderSn=${order.orderSn}'|">去支付</button>
+                <a th:href="@{/payPage(orderSn=${order.orderSn})}" style="display:inline-block;background:#e1251b;color:#fff;border:none;padding:5px 14px;border-radius:3px;cursor:pointer;text-decoration:none;font-size:12px;">去支付</a>
                 <button type="button" class="js-cancel-order" style="background:#fff;color:#666;border:1px solid #ddd;padding:4px 10px;border-radius:3px;cursor:pointer;" th:attr="data-sn=${order.orderSn}">取消订单</button>
               </div>
               <div th:if="${order.status == 1 or order.status == 2}" style="display:flex;flex-direction:column;gap:6px;align-items:center;">

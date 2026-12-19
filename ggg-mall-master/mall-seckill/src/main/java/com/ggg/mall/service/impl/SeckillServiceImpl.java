@@ -206,9 +206,9 @@ public class SeckillServiceImpl implements SeckillService {
                                     orderDto.setMemberId(id);
                                     orderDto.setNum(num);
                                     orderDto.setPromotionSessionId(dto.getPromotionSessionId());
-                                    // 通过RocketMQ 发送异步消息
-                                    rocketMQTemplate.sendOneWay(OrderConstant.ROCKETMQ_SECKILL_ORDER_TOPIC
-                                            ,JSON.toJSONString(orderDto));
+                                    // 通过RocketMQ 同步可靠发送秒杀建单消息（确保Broker落盘后再返回）
+                                    rocketMQTemplate.syncSend(OrderConstant.ROCKETMQ_SECKILL_ORDER_TOPIC,
+                                            JSON.toJSONString(orderDto));
                                     return orderSN;
                                 }
                             } catch (InterruptedException e) {
