@@ -24,28 +24,33 @@ var myswiper3 = new Swiper(".swiper_section_ling_right_list", {
   effect: 'fade'
 
 })
-// 倒计时：现实世界每天 14:00 开始、15:00 结束
+// 倒计时：严格按北京时间（UTC+8）每天 14:00 开始、15:00 结束
 (function() {
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function updateSeckillCountdown() {
-    var now = new Date();
-    var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 0, 0, 0);
-    var endToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0, 0, 0);
-    var target, suffix;
-    if (now.getTime() >= startToday.getTime() && now.getTime() < endToday.getTime()) {
-      // 14:00 ~ 15:00 抢购进行中：倒计时至 15:00 结束
-      target = endToday;
+    var BJ_OFFSET_MS = 8 * 3600 * 1000;
+    var bjNowMs = Date.now() + BJ_OFFSET_MS;
+    var bjNow = new Date(bjNowMs);
+    var y = bjNow.getUTCFullYear();
+    var m = bjNow.getUTCMonth();
+    var d = bjNow.getUTCDate();
+    var startTodayMs = Date.UTC(y, m, d, 14, 0, 0);
+    var endTodayMs = Date.UTC(y, m, d, 15, 0, 0);
+    var targetMs, suffix;
+    if (bjNowMs >= startTodayMs && bjNowMs < endTodayMs) {
+      // 北京时间 14:00 ~ 15:00 抢购进行中：倒计时至 15:00 结束
+      targetMs = endTodayMs;
       suffix = "后结束";
-    } else if (now.getTime() < startToday.getTime()) {
-      // 今日 14:00 前：倒计时至今日 14:00 开始
-      target = startToday;
+    } else if (bjNowMs < startTodayMs) {
+      // 北京时间今日 14:00 前：倒计时至今日 14:00 开始
+      targetMs = startTodayMs;
       suffix = "后开始";
     } else {
-      // 今日 15:00 后：倒计时至明日 14:00 开始
-      target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 14, 0, 0, 0);
+      // 北京时间今日 15:00 后：倒计时至明日 14:00 开始
+      targetMs = Date.UTC(y, m, d + 1, 14, 0, 0);
       suffix = "后开始";
     }
-    var diff = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+    var diff = Math.max(0, Math.floor((targetMs - bjNowMs) / 1000));
     var hours = Math.floor(diff / 3600);
     var minutes = Math.floor((diff % 3600) / 60);
     var seconds = diff % 60;
