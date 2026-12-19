@@ -532,33 +532,14 @@
         </span>
       </div>
       <div class="section_second_header_right">
-        <p>当前场次</p>
-        <span class="section_second_header_right_hours" id="secCdH">01</span>
+        <p>14:00 场</p>
+        <span class="section_second_header_right_hours" id="secCdH">00</span>
         <span class="section_second_header_right_mao">：</span>
-        <span class="section_second_header_right_minutes" id="secCdM">59</span>
+        <span class="section_second_header_right_minutes" id="secCdM">00</span>
         <span class="section_second_header_right_mao">：</span>
-        <span class="section_second_header_right_second" id="secCdS">59</span>
+        <span class="section_second_header_right_second" id="secCdS">00</span>
         <p>后结束</p>
       </div>
-      <script>
-        (function(){
-          function pad(n){ return n < 10 ? ('0' + n) : String(n); }
-          function tick(){
-            var now = new Date();
-            var nextEven = new Date(now.getTime());
-            var h = now.getHours();
-            nextEven.setHours(h + (2 - (h % 2)), 0, 0, 0);
-            var diff = Math.max(0, Math.floor((nextEven - now) / 1000));
-            var hh = Math.floor(diff / 3600), mm = Math.floor((diff % 3600) / 60), ss = diff % 60;
-            var eH = document.getElementById('secCdH'), eM = document.getElementById('secCdM'), eS = document.getElementById('secCdS');
-            if(eH) eH.textContent = pad(hh);
-            if(eM) eM.textContent = pad(mm);
-            if(eS) eS.textContent = pad(ss);
-          }
-          tick();
-          setInterval(tick, 1000);
-        })();
-      </script>
     </div>
     <div class="section_second_list">
       <div class="swiper-container swiper_section_second_list_left">
