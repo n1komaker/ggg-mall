@@ -1,138 +1,120 @@
-<!DOCTYPE html >
-<html xmlns:th="http://www.thymeleaf.org">
-	<head>
-		<meta charset="UTF-8">
-		<title>g商城收银台</title>
-    <link rel="stylesheet" href="/static/order/pay/css/style.css">
-    <link rel="stylesheet" href="/static/common/modern-mall.css">
-    <script src="/static/order/pay/js/jquery-3.1.1.min.js" charset="utf-8"></script>
-	</head>
-	<body class="ggg-order">
-    <div class="One_Jdbox">
-      <div class="Jdbox_head">
-        <a href="http://mall.ggg.com/"><img src="/static/order/pay/img/logo1.jpg" alt="g商城"></a><span class="bank">收银台</span>
-        <ul>
-          <li><span th:text="${session.loginUser != null ? session.loginUser.nickname : 'ggg用户'}">ggg用户</span><span><a href="http://auth.ggg.com/logout">退出</a></span></li>
-          <li><a href="http://order.ggg.com/list.html">我的订单</a></li>
-          <li>支付帮助</li>
-        </ul>
-      </div>
-      <div class="Jdbox_BuySuc">
-        <dl>
-          <dt><img src="/static/order/pay/img/saoyisao.png" alt=""></dt>
-          <dd>
-            <span>订单提交成功，请尽快付款！订单号：[[${orderResponseVO.orderEntity.orderSn}]]</span>
-            <span>应付金额<font>[[${#numbers.formatDecimal(orderResponseVO.orderEntity.payAmount != null ? orderResponseVO.orderEntity.payAmount : orderResponseVO.orderEntity.totalAmount,1,2)}]]</font>元</span>
-          </dd>
-          <dd>
-            <span>推荐使用</span>
-            <span>请您在<font>30分钟</font>内完成支付，超时订单将自动关闭并释放库存</span>
-            <span><a th:href="@{/detail.html(orderSn=${orderResponseVO.orderEntity.orderSn})}" style="color:#1890ff;text-decoration:none;">订单详情</a></span>
-          </dd>
-        </dl>
-      </div>
-      <div class="Jd_Con">
-        <p class="JdCon_title"><img src="/static/order/pay/img/title.png" alt=""></p>
-        <div class="Jd_main">
-          <ul>
-            <li>
-              <span>
-                <img src="/static/order/pay/img/XJKCONSUME.png" alt="">ggg商城小金库
-              </span>
-              <span>未开通小金库</span>
-            </li>
-            <li>
-              <span>
-                <img src="/static/order/pay/img/CMB.png" alt="">招商银行
-              </span>
-              <span>信用卡(4337)</span>
-              <span><font>优惠</font>单单减最高99元</span>
-            </li>
-            <li>
-              <button>更多付款方式</button>
-              <button>添加新卡/网银支付</button>
-            </li>
-            <li>
-              <p>请输入6位数字支付密码</p>
-              <input type="password"><span>忘记支付密码？</span>
-            </li>
-            <form action="/orderPay/returnUrl" method="get">
-              <input type="hidden" name="orderSn" th:value="${orderResponseVO.orderEntity.orderSn}">
-              <li>
-                <input type="submit" value="立即支付（模拟即时到账）" style="background:#e1251b;color:#fff;border:none;padding:10px 28px;font-size:15px;font-weight:700;border-radius:4px;cursor:pointer;">
-              </li>
-            </form>
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>g商城收银台</title>
+  <link rel="stylesheet" href="/static/common/modern-mall.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f4f5f7; color: #22252a; font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif; font-size: 14px; }
+    a { text-decoration: none; color: inherit; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+    .pay-header { background: #fff; border-bottom: 2px solid #e1251b; padding: 16px 0; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+    .pay-header .wrap { display: flex; align-items: center; justify-content: space-between; }
+    .pay-brand { display: flex; align-items: center; gap: 14px; }
+    .pay-brand img { height: 44px; width: auto; display: block; }
+    .pay-brand span { font-size: 18px; font-weight: 700; color: #333; padding-left: 14px; border-left: 1px solid #e5e7eb; }
+    .pay-nav { display: flex; align-items: center; gap: 16px; font-size: 13px; color: #666; }
+    .pay-nav a:hover { color: #e1251b; }
 
-          </ul>
-        </div>
-      </div>
-      <div class="Jd_footer">
-        <ul>
-          <li>
-            <img src="/static/order/pay/img/weixin.png" alt="">微信支付
-          </li>
-		  <li>
-            <img src="/static/order/pay/img/zhifubao.png" style="width:auto;height:30px;" alt="">
-            <a th:href="'/payOrder?orderSn='+${orderResponseVO.orderEntity.orderSn}">
-              支付宝
-            </a>
+    .pay-card { margin: 28px 0; background: #fff; border-radius: 12px; border: 1px solid #eceef2; box-shadow: 0 6px 20px rgba(15,23,42,.05); padding: 28px 32px; }
+    .order-banner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 22px; border-bottom: 1px solid #f0f2f5; flex-wrap: wrap; }
+    .order-banner h2 { font-size: 18px; font-weight: 700; color: #222; margin-bottom: 8px; }
+    .order-banner .sub { font-size: 13px; color: #666; line-height: 1.7; }
+    .order-banner .sub b { color: #e1251b; }
+    .order-amount { text-align: right; }
+    .order-amount .label { font-size: 13px; color: #888; }
+    .order-amount .price { font-size: 28px; font-weight: 800; color: #e1251b; font-variant-numeric: tabular-nums; margin-top: 2px; }
 
-          </li>
-        </ul>
+    .pay-methods-title { font-size: 15px; font-weight: 700; color: #333; margin: 24px 0 16px; }
+    .pay-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .pay-option { border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; background: #fafbfc; transition: all .16s ease; }
+    .pay-option.primary { border-color: #e1251b; background: #fff9f8; }
+    .pay-option:hover { box-shadow: 0 6px 18px rgba(15,23,42,.06); }
+    .pay-option-head { display: flex; align-items: center; justify-content: space-between; }
+    .pay-option-name { font-size: 16px; font-weight: 700; color: #222; display: flex; align-items: center; gap: 10px; }
+    .pay-option-name img { height: 26px; width: auto; }
+    .pay-tag { font-size: 11px; font-weight: 700; color: #e1251b; background: #fff1f0; padding: 2px 8px; border-radius: 999px; }
+    .pay-desc { font-size: 13px; color: #666; line-height: 1.5; }
+    .pay-btn { display: inline-block; width: 100%; text-align: center; padding: 11px 20px; border-radius: 6px; font-size: 15px; font-weight: 700; border: none; cursor: pointer; }
+    .pay-btn-red { background: #e1251b; color: #fff; box-shadow: 0 4px 14px rgba(225,37,27,.26); }
+    .pay-btn-red:hover { background: #c81623; }
+    .pay-btn-blue { background: #1677ff; color: #fff; }
+    .pay-btn-blue:hover { background: #0958d9; }
+
+    .pay-footer { text-align: center; padding: 20px 16px; color: #999; font-size: 12px; }
+  </style>
+</head>
+<body class="ggg-order">
+  <div class="pay-header">
+    <div class="wrap">
+      <div class="pay-brand">
+        <a href="http://mall.ggg.com/"><img src="/static/order/pay/img/logo1.jpg" alt="g商城"></a>
+        <span>收银台</span>
       </div>
-      <div class="Jd_foots">
-        <p>
-          <span>Copyright @2026 ggg商城 ggg.com 版权所有</span>
-          <span>
-            <img src="/static/order/pay/img/foots.png" alt="">
-          </span>
-        </p>
+      <div class="pay-nav">
+        <span th:if="${session.loginUser != null}">欢迎，<strong style="color:#333;" th:text="${session.loginUser.nickname}">用户</strong></span>
+        <a href="http://order.ggg.com/list.html">我的订单</a>
+        <a href="http://cart.ggg.com/cart_list">购物车</a>
+        <a href="http://mall.ggg.com/">商城首页</a>
+        <a th:if="${session.loginUser != null}" href="http://auth.ggg.com/logout" style="color:#e1251b;">退出</a>
       </div>
     </div>
-	</body>
-  <script type="text/javascript">
-    //头部订单成功 订单详细鼠标移入效果
-    $(".Jdbox_BuySuc dl dd:last-child span:last-child").mouseover(function(){
-      $(this).css({"cursor":"pointer","color":"#E31613"})
-    }).mouseout(function(){
-      $(this).css("color","#7EA4FF")
-    })
-    //支付方式按钮选择hover效果
-    $(".Jd_main ul li:nth-child(3) button").mouseover(function(){
-      $(this).css({"cursor":"pointer","color":"#E31613"})
-    }).mouseout(function(){
-      $(this).css("color","#67A4FF")
-    })
-    //忘记密码鼠标移入效果
-    $(".Jd_main ul li:nth-child(4) span").mouseover(function(){
-      $(this).css({"cursor":"pointer","color":"#E31613"})
-    }).mouseout(function(){
-      $(this).css("color","#67A4FF")
-    })
-    //立即支付按钮效果
-    $(".Jd_main ul li:nth-child(5) button").mouseover(function(){
-      $(this).css({"cursor":"pointer","background":"#FF5350"})
-    }).mouseout(function(){
-      $(this).css("background","#FC6E6C")
-    })
+  </div>
 
-    $(".Jd_footer ul li").mouseover(function(){
-      $(this).css({"cursor":"pointer","color":"#E31613"})
-    }).mouseout(function(){
-      $(this).css("color","#5E5E5E")
-    })
+  <div class="wrap">
+    <div class="pay-card">
+      <div class="order-banner">
+        <div>
+          <h2>订单提交成功，请尽快完成支付</h2>
+          <div class="sub">
+            订单号：<strong style="color:#333;">[[${orderResponseVO.orderEntity.orderSn}]]</strong>
+            &nbsp;·&nbsp;
+            <a th:href="@{/detail.html(orderSn=${orderResponseVO.orderEntity.orderSn})}" style="color:#1677ff;">查看订单详情 &rsaquo;</a><br>
+            请在 <b>30 分钟</b> 内完成支付，超时订单将自动关闭并释放锁定库存。
+          </div>
+        </div>
+        <div class="order-amount">
+          <div class="label">应付金额</div>
+          <div class="price">￥[[${#numbers.formatDecimal(orderResponseVO.orderEntity.payAmount != null ? orderResponseVO.orderEntity.payAmount : orderResponseVO.orderEntity.totalAmount,1,2)}]]</div>
+        </div>
+      </div>
 
-    $(".Jdbox_head>ul li span").mouseover(function(){
-      $(this).css({"cursor":"pointer","color":"#E31613"})
-    }).mouseout(function(){
-      $(this).css("color","#666666")
-    })
-    $(".Jdbox_head>ul li:not(:first-child)").mouseover(function(){
-      $(this).css({"cursor":"pointer","color":"#E31613"})
-    }).mouseout(function(){
-      $(this).css("color","#666666")
-    })
+      <div class="pay-methods-title">选择支付方式</div>
+      <div class="pay-methods">
+        <div class="pay-option primary">
+          <div>
+            <div class="pay-option-head">
+              <div class="pay-option-name">即时到账支付（演示推荐）</div>
+              <span class="pay-tag">推荐</span>
+            </div>
+            <p class="pay-desc" style="margin-top:8px;">直接触发真实订单支付回调，立即更新订单状态为「已支付 / 待发货」。</p>
+          </div>
+          <form action="/orderPay/returnUrl" method="get">
+            <input type="hidden" name="orderSn" th:value="${orderResponseVO.orderEntity.orderSn}">
+            <button type="submit" class="pay-btn pay-btn-red">立即支付（即时到账）</button>
+          </form>
+        </div>
 
+        <div class="pay-option">
+          <div>
+            <div class="pay-option-head">
+              <div class="pay-option-name">
+                <img src="/static/order/pay/img/zhifubao.png" alt="支付宝">
+                支付宝支付
+              </div>
+            </div>
+            <p class="pay-desc" style="margin-top:8px;">跳转支付宝沙箱收银台完成在线支付并异步回调订单系统。</p>
+          </div>
+          <a class="pay-btn pay-btn-blue" th:href="'/payOrder?orderSn=' + ${orderResponseVO.orderEntity.orderSn}">前往支付宝支付 &rsaquo;</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  </script>
+  <div class="pay-footer">
+    Copyright © 2026 g商城 ggg.com 版权所有
+  </div>
+</body>
 </html>

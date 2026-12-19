@@ -28,20 +28,6 @@
       </div>
     </div>
   </div>
-  <ul class="left_floor">
-    <li class="left_floor_xiang">享品质</li>
-    <li class="left_floor_fu">服饰美妆</li>
-    <li class="left_floor_jia">家电手机</li>
-    <li class="left_floor_dian">电脑数码</li>
-    <li class="left_floor_3C">3C运动</li>
-    <li class="left_floor_ai">爱吃</li>
-    <li class="left_floor_mu">母婴家居</li>
-    <li class="left_floor_tu">图书汽车</li>
-    <li class="left_floor_you">游戏金融</li>
-    <li class="left_floor_lv">旅行健康</li>
-    <li class="left_floor_hai">还没逛够</li>
-    <li class="left_floor_ding">顶部</li>
-  </ul>
   <header>
     <div class="ggg-promo-strip" id="topPromoStrip">
       <a href="http://search.ggg.com/list.html">
@@ -250,14 +236,6 @@
               <img src="/static/products/cat_1016.png" alt="轻薄本与外设好物" />
             </a>
           </div>
-        </div>
-      </div>
-      <div class="header_banner1">
-        <a href="http://search.ggg.com/list.html" class="a">
-  						<img src="/static/index/img/5a1e5ce2N034ce344.png" class="aa" />
-  					</a>
-        <div class="header_banner1_div">
-          <p>X</p>
         </div>
       </div>
     </div>
@@ -517,102 +495,9 @@
   })
 
   $(function () {
-      // 1. 回车触发搜索
+      // 回车触发搜索
       $("#searchText").on("keydown", function (e) { if (e.keyCode === 13) search(); });
       $("#topSearchText").on("keydown", function (e) { if (e.keyCode === 13) searchTop(); });
-
-      // 2. 城市选择切换（记住当前选择）
-      var savedCity = localStorage.getItem("ggg_city");
-      if (savedCity) {
-          $("#currentCity").html('<img src="/static/index/img/img_05.png" style="border-radius: 50%;"/> ' + savedCity);
-          $(".header_head_p_cs a").each(function () {
-              var isMatch = $(this).text().trim() === savedCity;
-              $(this).css({ background: isMatch ? "#C81623" : "", color: isMatch ? "#fff" : "" });
-          });
-      }
-      $(".header_head_p_cs a").on("click", function (e) {
-          e.preventDefault();
-          var city = $(this).text().trim();
-          localStorage.setItem("ggg_city", city);
-          $("#currentCity").html('<img src="/static/index/img/img_05.png" style="border-radius: 50%;"/> ' + city);
-          $(".header_head_p_cs a").css({ background: "", color: "" });
-          $(this).css({ background: "#C81623", color: "#fff" });
-      });
-
-      // 3. 促销 / 公告 Tab 切换与条目点击
-      $(".header_new_t > p > a").on("click", function (e) {
-          e.preventDefault();
-          var idx = $(this).parent().index();
-          $(".header_new_t > p").removeClass("active").eq(idx).addClass("active");
-          $(".header_new_connter_1").hide().eq(idx).show();
-      });
-      $(".header_new_t > a").attr("href", "http://search.ggg.com/list.html");
-      $(".header_new_connter_1 a").on("click", function (e) {
-          e.preventDefault();
-          var text = $(this).text().trim();
-          window.location.href = "http://search.ggg.com/list.html?keyword=" + encodeURIComponent(text.slice(0, 6));
-      });
-
-      // 4. 左侧楼层导航点击
-      var floorKeywords = {
-          "享品质": "",
-          "服饰美妆": "Nike",
-          "家电手机": "手机",
-          "电脑数码": "ThinkPad",
-          "3C运动": "罗技",
-          "爱吃": "",
-          "母婴家居": "空调",
-          "图书汽车": "",
-          "游戏金融": "鼠标",
-          "旅行健康": "耳机",
-          "还没逛够": ""
-      };
-      $(".left_floor li").on("click", function () {
-          var label = $(this).text().trim();
-          if (label === "顶部") {
-              $("html, body").animate({ scrollTop: 0 }, 300);
-              return;
-          }
-          var kw = floorKeywords[label] || "";
-          window.location.href = "http://search.ggg.com/list.html" + (kw ? ("?keyword=" + encodeURIComponent(kw)) : "");
-      });
-
-      // 5. 右侧 12 个生活服务入口与弹窗按钮
-      $(".ser_box_item > a").on("click", function (e) {
-          e.preventDefault();
-          var idx = $(this).parent().index();
-          $(".ser_box_aaa").show();
-          $(".ser_box_aaa_nav ol li").removeClass("active").eq(idx).addClass("active");
-          $(".ser_ol .ser_ol_li").hide().eq(idx).show();
-      });
-      $(".ser_box_aaa_nav ol li a").on("click", function (e) {
-          e.preventDefault();
-          var idx = $(this).parent().index();
-          $(".ser_box_aaa_nav ol li").removeClass("active").eq(idx).addClass("active");
-          $(".ser_ol .ser_ol_li").hide().eq(idx).show();
-      });
-      $(".ser_ol .guanbi").on("click", function () {
-          $(".ser_box_aaa").hide();
-      });
-      $(".ser_ol .ser_ol_li button").on("click", function (e) {
-          e.preventDefault();
-          var btnText = $(this).text().trim();
-          var inputs = $(this).closest("ul").find("input[type='text']");
-          var val = inputs.first().val() ? inputs.first().val().trim() : "";
-          if (!val) {
-              alert("请先填写相关信息后再点击「" + btnText + "」");
-              inputs.first().focus();
-              return;
-          }
-          alert("已提交「" + btnText + "」请求（" + val + "），演示环境暂不实际扣费。");
-          $(".ser_box_aaa").hide();
-      });
-      $(".ser_box_item1 > a").on("click", function (e) {
-          e.preventDefault();
-          var name = $(this).find("span").text().trim();
-          alert("「" + name + "」为增值生活服务模块，演示环境暂未接入外部接口，为您跳转精选商品页。");
-          window.location.href = "http://search.ggg.com/list.html";
-      });
   });
 
 </script>
