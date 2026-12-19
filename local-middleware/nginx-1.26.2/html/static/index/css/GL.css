@@ -9562,22 +9562,15 @@ header .header_main .header_banner .header_main_center .swiper1 .swiper-slide im
 }
 header .header_main .header_banner .header_main_center .header_main_center_b {
   display: flex !important;
-  gap: 10px;
+  gap: 12px;
   width: 100% !important;
   height: 130px !important;
 }
 header .header_main .header_banner .header_main_center .header_main_center_b a {
   flex: 1 1 50%;
-  display: block;
   height: 130px;
   overflow: hidden;
-  border-radius: 3px;
-}
-header .header_main .header_banner .header_main_center .header_main_center_b a img {
-  width: 100% !important;
-  height: 130px !important;
-  object-fit: cover;
-  display: block;
+  border-radius: 10px;
 }
 header .header_main .header_banner .header_main_right {
   float: none !important;
