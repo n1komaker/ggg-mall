@@ -86,4 +86,39 @@ public class CartController {
         return com.ggg.common.utils.R.ok();
     }
 
+    /**
+     * 取消勾选当前购物车全部商品（用于「再次购买」精准原样拉起订单，不清空用户原有购物车商品）
+     */
+    @org.springframework.web.bind.annotation.PostMapping("/uncheckAllItems")
+    @ResponseBody
+    public com.ggg.common.utils.R uncheckAllItems() {
+        Cart cart = cartService.getCartList();
+        if (cart != null && cart.getItems() != null) {
+            for (CartItem ci : cart.getItems()) {
+                if (ci.getSkuId() != null && ci.isCheck()) {
+                    cartService.checkItem(ci.getSkuId(), 0);
+                }
+            }
+        }
+        return com.ggg.common.utils.R.ok();
+    }
+
+    /**
+     * 供「再次购买」Feign 调用：将原订单商品按原数量加入并勾选，准备直接进入结算页
+     */
+    @org.springframework.web.bind.annotation.PostMapping("/addCartApi")
+    @ResponseBody
+    public com.ggg.common.utils.R addCartApi(@RequestParam("skuId") Long skuId,
+                                             @RequestParam("num") Integer num) {
+        int qty = (num != null && num > 0) ? num : 1;
+        try {
+            cartService.addCart(skuId, qty);
+            cartService.changeItemCount(skuId, qty);
+            cartService.checkItem(skuId, 1);
+            return com.ggg.common.utils.R.ok();
+        } catch (Exception e) {
+            return com.ggg.common.utils.R.error(500, "加购失败: " + e.getMessage());
+        }
+    }
+
 }

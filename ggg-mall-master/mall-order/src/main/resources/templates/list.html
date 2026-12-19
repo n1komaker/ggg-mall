@@ -377,7 +377,7 @@
                 <a th:if="${order.status == 0}" class="btn-op btn-op-primary" th:href="@{/payPage(orderSn=${order.orderSn})}">立即支付</a>
                 <button th:if="${order.status == 0}" type="button" class="btn-op btn-op-outline js-cancel-order" th:attr="data-sn=${order.orderSn}">取消订单</button>
                 <button th:if="${order.status == 1 or order.status == 2}" type="button" class="btn-op btn-op-green js-confirm-receipt" th:attr="data-sn=${order.orderSn}">确认收货</button>
-                <a th:if="${order.status == 3 or order.status == 4}" class="btn-op btn-op-outline" href="http://mall.ggg.com/">再次购买</a>
+                <a th:if="${order.status == 3 or order.status == 4}" class="btn-op btn-op-outline" th:href="@{/order/buyAgain(orderSn=${order.orderSn})}">再次购买</a>
                 <a class="btn-op-link" th:href="@{/detail.html(orderSn=${order.orderSn})}">查看订单详情 &rsaquo;</a>
               </div>
             </div>

@@ -111,6 +111,7 @@
                     <a th:if="${order.status == 0}" th:href="@{/payPage(orderSn=${order.orderSn})}" class="btn btn-primary">立即支付</a>
                     <button th:if="${order.status == 0}" type="button" class="btn" id="detailCancelBtn" th:attr="data-sn=${order.orderSn}">取消订单</button>
                     <button th:if="${order.status == 1 or order.status == 2}" type="button" class="btn btn-success" id="detailConfirmBtn" th:attr="data-sn=${order.orderSn}">确认收货</button>
+                    <a th:if="${order.status == 3 or order.status == 4}" th:href="@{/order/buyAgain(orderSn=${order.orderSn})}" class="btn btn-primary">再次购买</a>
                     <a href="http://order.ggg.com/list.html" class="btn">返回订单列表</a>
                 </div>
             </div>

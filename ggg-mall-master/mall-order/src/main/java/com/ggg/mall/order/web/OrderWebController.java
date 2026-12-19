@@ -33,6 +33,9 @@ public class OrderWebController {
     @Autowired
     com.ggg.mall.order.fegin.MemberFeginService memberFeginService;
 
+    @Autowired
+    com.ggg.mall.order.fegin.CartFeginService cartFeginService;
+
     @GetMapping("/toTrade")
     public String toTrade(Model model){
         // TODO 查询订单确认页需要的信息
@@ -110,6 +113,30 @@ public class OrderWebController {
         boolean ok = orderService.confirmReceipt(orderSn);
         return ok ? com.ggg.common.utils.R.ok("已确认收货，订单完成")
                 : com.ggg.common.utils.R.error(400, "当前订单状态不可确认收货");
+    }
+
+    /**
+     * 再次购买：按原订单商品与数量恢复至购物车并精准勾选，直接拉起结算确认页
+     */
+    @GetMapping("/order/buyAgain")
+    public String buyAgain(@RequestParam("orderSn") String orderSn) {
+        com.ggg.mall.order.entity.OrderEntity order = orderService.getOrderDetail(orderSn);
+        if (order == null || order.getOrderItems() == null || order.getOrderItems().isEmpty()) {
+            return "redirect:http://order.ggg.com/list.html";
+        }
+        try {
+            cartFeginService.uncheckAllItems();
+            for (com.ggg.mall.order.entity.OrderItemEntity item : order.getOrderItems()) {
+                if (item.getSkuId() != null) {
+                    int qty = (item.getSkuQuantity() != null && item.getSkuQuantity() > 0) ? item.getSkuQuantity() : 1;
+                    cartFeginService.addCartApi(item.getSkuId(), qty);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "redirect:http://cart.ggg.com/cart_list";
+        }
+        return "redirect:http://order.ggg.com/toTrade";
     }
 
     /**
