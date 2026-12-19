@@ -33,39 +33,6 @@
       </div>
       <div class="Jd_Con">
         <p class="JdCon_title"><img src="/static/order/pay/img/title.png" alt=""></p>
-        <div class="Jd_Fenqi">
-          <ul>
-            <li><img src="/static/order/pay/img/BAITIAO_2.0.png" alt="">打白条</li>
-            <li>
-              <span>可用额度 7275.38元</span>
-              <span>白条还款日 2018-01-27</span>
-              <span><font>优惠</font>随机立减(最高10元)</span>
-            </li>
-            <li>支付<font>[[${#numbers.formatDecimal(orderResponseVO.orderEntity.payAmount != null ? orderResponseVO.orderEntity.payAmount : orderResponseVO.orderEntity.totalAmount,1,2)}]]</font>元</li>
-          </ul>
-          <ol>
-            <li>
-              <p>不分期</p>
-              <p>0服务费</p>
-            </li>
-            <li>
-              <p>3期</p>
-              <p>9.48元/期</p>
-            </li>
-            <li>
-              <p>6期</p>
-              <p>4.94元/期</p>
-            </li>
-            <li>
-              <p>12期</p>
-              <p>2.35元/期</p>
-            </li>
-            <li>
-              <p>24期</p>
-              <p>1.44元/期</p>
-            </li>
-          </ol>
-        </div>
         <div class="Jd_main">
           <ul>
             <li>
@@ -130,12 +97,6 @@
     }).mouseout(function(){
       $(this).css("color","#7EA4FF")
     })
-    //分期付款鼠标移入hover效果
-    $(".Jd_Fenqi>ol li:not(:first-child)").mouseover(function(){
-      $(this).css({"cursor":"pointer","border":"1px solid #E31613"})
-    }).mouseout(function(){
-      $(this).css("border","1px solid #C9DFFF")
-    })
     //支付方式按钮选择hover效果
     $(".Jd_main ul li:nth-child(3) button").mouseover(function(){
       $(this).css({"cursor":"pointer","color":"#E31613"})
@@ -173,10 +134,5 @@
     })
 
 
-    $(".Jd_Fenqi ul li:first-child").mouseover(function(){
-      $(this).css({"cursor":"pointer","color":"#666666"})
-    }).mouseout(function(){
-      $(this).css({"color":"black"})
-    })
   </script>
 </html>
