@@ -87,6 +87,26 @@ public class CartController {
     }
 
     /**
+     * 支付成功后精准清理：只移除本订单包含的商品，不误删用户勾选的其他商品
+     */
+    @org.springframework.web.bind.annotation.PostMapping("/deleteItemsApi")
+    @ResponseBody
+    public com.ggg.common.utils.R deleteItemsApi(@RequestParam("skuIds") String skuIds,
+                                                 @RequestParam(value = "memberId", required = false) Long memberId) {
+        java.util.List<Long> ids = new java.util.ArrayList<>();
+        if (skuIds != null && !skuIds.trim().isEmpty()) {
+            for (String s : skuIds.split(",")) {
+                try {
+                    ids.add(Long.parseLong(s.trim()));
+                } catch (NumberFormatException ignore) {
+                }
+            }
+        }
+        cartService.removeItemsBySku(memberId, ids);
+        return com.ggg.common.utils.R.ok();
+    }
+
+    /**
      * 取消勾选当前购物车全部商品（用于「再次购买」精准原样拉起订单，不清空用户原有购物车商品）
      */
     @org.springframework.web.bind.annotation.PostMapping("/uncheckAllItems")

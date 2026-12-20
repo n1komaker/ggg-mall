@@ -1,8 +1,11 @@
 package com.ggg.mall.order.service.impl;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ggg.common.constant.OrderConstant;
 import com.ggg.common.dto.SeckillOrderDto;
+import com.ggg.common.dto.SkuHasStockDto;
 import com.ggg.common.exception.NoStockExecption;
 import com.ggg.common.utils.R;
 import com.ggg.common.vo.MemberVO;
@@ -29,6 +32,7 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
@@ -117,6 +121,28 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
             // 2.查询购物车中选中的商品信息
             List<OrderItemVo> userCartItems = cartFeginService.getUserCartItems();
             vo.setItems(userCartItems);
+        }, executor).thenRunAsync(() -> {
+            // 2.1 实时校验每个勾选商品的真实可用库存（可售量 >= 购买数才标记有货）
+            List<OrderItemVo> items = vo.getItems();
+            if (items != null && !items.isEmpty()) {
+                try {
+                    List<Long> skuIds = items.stream().map(OrderItemVo::getSkuId).distinct().collect(Collectors.toList());
+                    List<SkuHasStockDto> stocks = wareFeignService.getSkusHasStock(skuIds);
+                    if (stocks != null) {
+                        Map<Long, Long> stockMap = stocks.stream().collect(Collectors.toMap(
+                                SkuHasStockDto::getSkuId,
+                                s -> s.getStock() != null ? s.getStock() : (Boolean.TRUE.equals(s.getHasStock()) ? 999L : 0L),
+                                (a, b) -> a));
+                        for (OrderItemVo item : items) {
+                            long avail = stockMap.getOrDefault(item.getSkuId(), 0L);
+                            int need = item.getCount() != null ? item.getCount() : 1;
+                            item.setHasStack(avail >= need);
+                        }
+                    }
+                } catch (Exception e) {
+                    System.err.println("confirmOrder check stock failed: " + e.getMessage());
+                }
+            }
         }, executor);
 
         // 主线程需要等待所有的子线程完成后继续
@@ -132,12 +158,9 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
 
         // 3.计算订单的总金额和需要支付的总金额 VO自动计算
 
-        // 4.生成防重的Token
+        // 4.生成防重的Token（设置 30 分钟过期，避免 Redis Key 长期残留）
         String token = UUID.randomUUID().toString().replaceAll("-", "");
-        // 我们需要把这个Token信息存储在Redis中
-        // order:token:用户编号
-        redisTemplate.opsForValue().set(OrderConstant.ORDER_TOKEN_PREFIX+":"+memberVO.getId(),token);
-        // 然后我们需要将这个Token绑定在响应的数据对象中
+        redisTemplate.opsForValue().set(OrderConstant.ORDER_TOKEN_PREFIX+":"+memberVO.getId(), token, 30, TimeUnit.MINUTES);
         vo.setOrderToken(token);
         return vo;
     }
@@ -224,15 +247,22 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
     @Override
     public void handleOrderComplete(String orderSn) {
         if (StringUtils.isEmpty(orderSn)) return;
-        OrderEntity order = this.getBaseMapper().getOrderByOrderSn(orderSn);
-        if (order == null || order.getStatus() == null || order.getStatus() != OrderConstant.OrderStateEnum.FOR_THE_PAYMENT.getCode()) {
-            // 幂等保护：订单不存在或已处理过
+        // 1.CAS 原子抢占支付成功状态（待付款 -> 待发货），杜绝同步/异步回调并发重复扣库存与写流水
+        int updated = this.getBaseMapper().markPaidIf(
+                orderSn,
+                OrderConstant.OrderStateEnum.FOR_THE_PAYMENT.getCode(),
+                OrderConstant.OrderStateEnum.TO_SEND_GOODS.getCode());
+        if (updated <= 0) {
             return;
         }
-        // 1.更新订单状态为待发货，并记录支付时间
-        order.setStatus(OrderConstant.OrderStateEnum.TO_SEND_GOODS.getCode());
-        order.setPaymentTime(new Date());
-        this.updateById(order);
+        OrderEntity order = this.getBaseMapper().getOrderByOrderSn(orderSn);
+        if (order == null) return;
+
+        // 支付成功清理秒杀回滚标记（不再需要归还名额）
+        try {
+            redisTemplate.delete(OrderConstant.SECKILL_ORDER_KEY_PREFIX + orderSn);
+        } catch (Exception ignored) {
+        }
 
         // 2.扣减已锁定库存（stock -= locked, stock_locked -= locked）
         try {
@@ -241,11 +271,23 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
             System.err.println("deductOrderStock failed for " + orderSn + ": " + e.getMessage());
         }
 
-        // 3.清理购物车中已支付勾选商品
+        // 3.精准清理购物车中本订单对应的 SKU（不误删用户勾选的其他商品）
         try {
-            cartFeginService.clearCheckedItems(order.getMemberId());
+            List<OrderItemEntity> items = orderItemService.list(
+                    new QueryWrapper<OrderItemEntity>().eq("order_sn", orderSn));
+            if (items != null && !items.isEmpty()) {
+                String skuCsv = items.stream()
+                        .map(OrderItemEntity::getSkuId)
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .map(String::valueOf)
+                        .collect(Collectors.joining(","));
+                if (!StringUtils.isEmpty(skuCsv)) {
+                    cartFeginService.deleteItemsApi(skuCsv, order.getMemberId());
+                }
+            }
         } catch (Exception e) {
-            System.err.println("clearCheckedItems failed for member " + order.getMemberId() + ": " + e.getMessage());
+            System.err.println("deleteItemsApi failed for member " + order.getMemberId() + ": " + e.getMessage());
         }
 
         // 4.写入支付流水记录 oms_payment_info
@@ -262,19 +304,36 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
         paymentInfoService.save(payInfo);
     }
 
+    /** 若该订单属于秒杀单，释放 Redis 抢购信号量与用户幂等占位 */
+    private void triggerSeckillRollbackIfNeeded(String orderSn) {
+        try {
+            String key = OrderConstant.SECKILL_ORDER_KEY_PREFIX + orderSn;
+            String payload = redisTemplate.opsForValue().get(key);
+            if (!StringUtils.isEmpty(payload)) {
+                redisTemplate.delete(key);
+                orderMsgProducer.sendSeckillRollback(payload);
+            }
+        } catch (Exception e) {
+            System.err.println("triggerSeckillRollbackIfNeeded failed for " + orderSn + ": " + e.getMessage());
+        }
+    }
+
     @Transactional
     @Override
     public void closeExpiredOrder(String orderSn) {
         if (StringUtils.isEmpty(orderSn)) return;
-        OrderEntity order = this.getBaseMapper().getOrderByOrderSn(orderSn);
-        if (order != null && order.getStatus() != null && order.getStatus() == OrderConstant.OrderStateEnum.FOR_THE_PAYMENT.getCode()) {
-            // 超时未支付：关闭订单并解锁库存
-            this.updateOrderStatus(orderSn, OrderConstant.OrderStateEnum.CLOSE.getCode());
+        // CAS 关单：仅当仍处于待付款状态时关闭，避免与用户支付/手动取消并发冲突
+        int updated = this.getBaseMapper().updateStatusIf(
+                orderSn,
+                OrderConstant.OrderStateEnum.FOR_THE_PAYMENT.getCode(),
+                OrderConstant.OrderStateEnum.CLOSE.getCode());
+        if (updated > 0) {
             try {
                 wareFeignService.unlockOrderStock(orderSn);
             } catch (Exception e) {
                 System.err.println("unlockOrderStock failed for " + orderSn + ": " + e.getMessage());
             }
+            triggerSeckillRollbackIfNeeded(orderSn);
         }
     }
 
@@ -335,12 +394,19 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
                 || order.getStatus() != OrderConstant.OrderStateEnum.FOR_THE_PAYMENT.getCode()) {
             return false;
         }
-        this.updateOrderStatus(orderSn, OrderConstant.OrderStateEnum.CLOSE.getCode());
+        int updated = this.getBaseMapper().updateStatusIf(
+                orderSn,
+                OrderConstant.OrderStateEnum.FOR_THE_PAYMENT.getCode(),
+                OrderConstant.OrderStateEnum.CLOSE.getCode());
+        if (updated <= 0) {
+            return false;
+        }
         try {
             wareFeignService.unlockOrderStock(orderSn);
         } catch (Exception e) {
             System.err.println("unlockOrderStock failed on cancel for " + orderSn + ": " + e.getMessage());
         }
+        triggerSeckillRollbackIfNeeded(orderSn);
         return true;
     }
 
@@ -369,30 +435,99 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
     }
 
     /**
-     * 快速完成订单的处理  秒杀活动
+     * 快速完成订单的处理  秒杀活动（幂等 + 补全商品/收货人信息 + 真实锁仓 + 失败回滚秒杀名额）
      * @param orderDto
      */
     @Transactional
     @Override
     public void quickCreateOrder(SeckillOrderDto orderDto) {
-        BigDecimal total = orderDto.getSeckillPrice().multiply(new BigDecimal(orderDto.getNum()));
+        if (orderDto == null || StringUtils.isEmpty(orderDto.getOrderSN())) return;
+        // 1.幂等保护：RocketMQ 重复投递同一秒杀单直接跳过
+        OrderEntity existed = this.getBaseMapper().getOrderByOrderSn(orderDto.getOrderSN());
+        if (existed != null) {
+            return;
+        }
+        int qty = (orderDto.getNum() != null && orderDto.getNum() > 0) ? orderDto.getNum() : 1;
+        BigDecimal total = orderDto.getSeckillPrice().multiply(new BigDecimal(qty));
+
         OrderEntity orderEntity = new OrderEntity();
         orderEntity.setOrderSn(orderDto.getOrderSN());
         orderEntity.setStatus(OrderConstant.OrderStateEnum.FOR_THE_PAYMENT.getCode());
         orderEntity.setMemberId(orderDto.getMemberId());
         orderEntity.setTotalAmount(total);
         orderEntity.setPayAmount(total);
+        orderEntity.setPayType(1);
         orderEntity.setCreateTime(new Date());
-        this.save(orderEntity);
+
+        // 2.自动补全会员默认收货地址，保证秒杀单与普通单信息一致
+        try {
+            List<MemberAddressVo> addrs = memberFeginService.getAddress(orderDto.getMemberId());
+            if (addrs != null && !addrs.isEmpty()) {
+                MemberAddressVo addr = addrs.get(0);
+                orderEntity.setReceiverName(addr.getName());
+                orderEntity.setReceiverPhone(addr.getPhone());
+                orderEntity.setReceiverProvince(addr.getProvince());
+                orderEntity.setReceiverCity(addr.getCity());
+                orderEntity.setReceiverRegion(addr.getRegion());
+                orderEntity.setReceiverDetailAddress(addr.getDetailAddress());
+                orderEntity.setReceiverPostCode(addr.getPostCode());
+            }
+        } catch (Exception ignored) {
+        }
+
         OrderItemEntity itemEntity = new OrderItemEntity();
         itemEntity.setOrderSn(orderDto.getOrderSN());
         itemEntity.setSkuPrice(orderDto.getSeckillPrice());
         itemEntity.setSkuId(orderDto.getSkuId());
         itemEntity.setRealAmount(total);
-        itemEntity.setSkuQuantity(orderDto.getNum());
+        itemEntity.setSkuQuantity(qty);
 
-        orderItemService.save(itemEntity);
-        orderMsgProducer.sendOrderMessage(orderDto.getOrderSN());
+        // 3.补全商品标题、图片、规格属性，避免秒杀订单在个人中心缺失商品信息
+        try {
+            R skuR = productService.skuInfo(orderDto.getSkuId());
+            if (skuR != null && skuR.getCode() == 0 && skuR.get("skuInfoJSON") != null) {
+                JSONObject skuObj = JSON.parseObject((String) skuR.get("skuInfoJSON"));
+                if (skuObj != null) {
+                    itemEntity.setSkuName(skuObj.getString("skuTitle"));
+                    itemEntity.setSkuPic(skuObj.getString("skuDefaultImg"));
+                    itemEntity.setSpuId(skuObj.getLong("spuId"));
+                    itemEntity.setCategoryId(skuObj.getLong("catalogId"));
+                }
+            }
+            List<String> attrs = productService.getSkuSaleAttrs(orderDto.getSkuId());
+            if (attrs != null && !attrs.isEmpty()) {
+                itemEntity.setSkuAttrsVals(StringUtils.collectionToDelimitedString(attrs, ";"));
+            }
+        } catch (Exception ignored) {
+        }
+
+        // 4.锁定仓库真实库存，保持秒杀库存与仓储库存一致
+        WareSkuLockVO lockVO = new WareSkuLockVO();
+        lockVO.setOrderSN(orderDto.getOrderSN());
+        OrderItemVo lockItem = new OrderItemVo();
+        lockItem.setSkuId(orderDto.getSkuId());
+        lockItem.setTitle(itemEntity.getSkuName() != null ? itemEntity.getSkuName() : ("秒杀商品 #" + orderDto.getSkuId()));
+        lockItem.setCount(qty);
+        lockVO.setItems(Collections.singletonList(lockItem));
+        R lockR = wareFeignService.orderLockStock(lockVO);
+        if (lockR == null || lockR.getCode() != 0) {
+            triggerSeckillRollbackIfNeeded(orderDto.getOrderSN());
+            throw new NoStockExecption(orderDto.getSkuId());
+        }
+
+        try {
+            this.save(orderEntity);
+            itemEntity.setOrderId(orderEntity.getId());
+            orderItemService.save(itemEntity);
+            orderMsgProducer.sendOrderMessage(orderDto.getOrderSN());
+        } catch (Exception e) {
+            try {
+                wareFeignService.unlockOrderStock(orderDto.getOrderSN());
+            } catch (Exception ignored) {
+            }
+            triggerSeckillRollbackIfNeeded(orderDto.getOrderSN());
+            throw e;
+        }
     }
 
     /**

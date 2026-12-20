@@ -20,7 +20,8 @@ public class AuthInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         // 内部订单支付完成后清理购物车接口允许携带 memberId 放行
-        if ("/clearCheckedItems".equals(request.getRequestURI()) && request.getParameter("memberId") != null) {
+        if (("/clearCheckedItems".equals(request.getRequestURI()) || "/deleteItemsApi".equals(request.getRequestURI()))
+                && request.getParameter("memberId") != null) {
             return true;
         }
         // 通过HttpSession获取当前登录的用户信息

@@ -176,14 +176,17 @@
     $("#succSearchInput").keydown(function(e){ if(e.which === 13){ e.preventDefault(); doSuccSearch(); } });
 
     $.get("http://seckill.ggg.com/seckill/currentSeckillSessionSkus", function(res) {
-        if (!res || res.code !== 0 || !res.data || !res.data.length) return;
+        if (!res || res.code !== 0 || !res.data) return;
+        var raw = (typeof res.data === "string") ? $.parseJSON(res.data) : res.data;
+        if (!Array.isArray(raw) || !raw.length) return;
+        raw.sort(function(a, b) { return (a.seckillSort || 999) - (b.seckillSort || 999); });
         var $grid = $("#succRecGrid").empty();
-        $.each(res.data.slice(0, 5), function(_, item) {
-            var sku = item.skuInfo || {};
+        $.each(raw.slice(0, 5), function(_, item) {
+            var sku = item.skuInfoVo || item.skuInfo || {};
             var skuId = item.skuId || sku.skuId;
             if (!skuId) return;
             var img = sku.skuDefaultImg || "/static/products/cat_1001.png";
-            var title = sku.skuTitle || ("精选商品 #" + skuId);
+            var title = sku.skuTitle || sku.skuName || ("精选商品 #" + skuId);
             var price = (item.seckillPrice != null ? Number(item.seckillPrice) : Number(sku.price || 0)).toFixed(2);
             $grid.append(
                 '<div class="rec-card">'

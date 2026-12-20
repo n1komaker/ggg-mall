@@ -19,4 +19,12 @@ public class OrderMsgProducer {
         // RocketMQ delayLevel=16 对应 30 分钟自动关单
         rocketMQTemplate.syncSend(OrderConstant.ROCKETMQ_ORDER_TOPIC, MessageBuilder.withPayload(orderSN).build(), 5000, 16);
     }
+
+    /**
+     * 秒杀订单取消 / 关闭 / 建单失败时，通知秒杀服务归还抢购名额
+     * @param payload seckill:order:{orderSn} 中保存的 JSON（randCode / num / userKey）
+     */
+    public void sendSeckillRollback(String payload){
+        rocketMQTemplate.syncSend(OrderConstant.ROCKETMQ_SECKILL_ROLLBACK_TOPIC, payload);
+    }
 }

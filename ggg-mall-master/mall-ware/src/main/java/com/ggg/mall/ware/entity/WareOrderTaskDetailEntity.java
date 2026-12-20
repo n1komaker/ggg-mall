@@ -40,5 +40,9 @@ public class WareOrderTaskDetailEntity implements Serializable {
 	 * 工作单id
 	 */
 	private Long taskId;
+	/**
+	 * 实际锁定库存的仓库id（精确到仓库，解锁/扣减时按仓库原路返还，避免跨仓库存泄露）
+	 */
+	private Long wareId;
 
 }

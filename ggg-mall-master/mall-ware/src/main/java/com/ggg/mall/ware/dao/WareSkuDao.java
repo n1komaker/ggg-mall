@@ -29,4 +29,10 @@ public interface WareSkuDao extends BaseMapper<WareSkuEntity> {
 
     Integer deductSkuStock(@Param("skuId") Long skuId, @Param("count") Integer count);
 
+    /** 按「商品+仓库」精确解锁库存 */
+    Integer unlockSkuStockExact(@Param("skuId") Long skuId, @Param("wareId") Long wareId, @Param("count") Integer count);
+
+    /** 按「商品+仓库」精确扣减库存 */
+    Integer deductSkuStockExact(@Param("skuId") Long skuId, @Param("wareId") Long wareId, @Param("count") Integer count);
+
 }

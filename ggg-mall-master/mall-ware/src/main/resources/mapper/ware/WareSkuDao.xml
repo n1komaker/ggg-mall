@@ -28,8 +28,16 @@
         WHERE sku_id=#{skuId} AND stock_locked &gt;= #{count}
         LIMIT 1
     </update>
+    <update id="unlockSkuStockExact">
+        UPDATE `wms_ware_sku` SET stock_locked = GREATEST(0, stock_locked - #{count})
+        WHERE sku_id=#{skuId} AND ware_id=#{wareId}
+    </update>
+    <update id="deductSkuStockExact">
+        UPDATE `wms_ware_sku` SET stock = GREATEST(0, stock - #{count}), stock_locked = GREATEST(0, stock_locked - #{count})
+        WHERE sku_id=#{skuId} AND ware_id=#{wareId}
+    </update>
     <select id="getSkuStock" resultType="java.lang.Long">
-        SELECT SUM(stock - stock_locked ) FROM wms_ware_sku WHERE sku_id = #{skuId} ;
+        SELECT IFNULL(SUM(stock - stock_locked), 0) FROM wms_ware_sku WHERE sku_id = #{skuId}
     </select>
     <select id="listHashStock" resultMap="wareSkuMap">
         SELECT * FROM `wms_ware_sku` WHERE sku_id = #{skuId} AND stock - stock_locked > 0

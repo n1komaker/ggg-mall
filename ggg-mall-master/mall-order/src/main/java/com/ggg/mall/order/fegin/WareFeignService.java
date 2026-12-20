@@ -19,4 +19,7 @@ public interface WareFeignService {
 
     @PostMapping("/ware/waresku/deduct/order")
     R deductOrderStock(@RequestParam("orderSn") String orderSn);
+
+    @PostMapping("/ware/waresku/hasStock")
+    java.util.List<com.ggg.common.dto.SkuHasStockDto> getSkusHasStock(@RequestBody java.util.List<Long> skuIds);
 }

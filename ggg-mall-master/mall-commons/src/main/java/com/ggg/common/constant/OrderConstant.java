@@ -10,6 +10,12 @@ public class OrderConstant {
 
     public static final String ROCKETMQ_SECKILL_ORDER_TOPIC = "SECKILL-ORDER-TOPIC";
 
+    /** 秒杀订单取消 / 超时关闭 / 建单失败后，通知秒杀服务归还 Redis 抢购名额 */
+    public static final String ROCKETMQ_SECKILL_ROLLBACK_TOPIC = "SECKILL-ROLLBACK-TOPIC";
+
+    /** 秒杀订单与抢购名额的映射：seckill:order:{orderSn} -> {randCode,num,userKey} */
+    public static final String SECKILL_ORDER_KEY_PREFIX = "seckill:order:";
+
     // 订单状态【0->待付款；1->待发货；2->已发货；3->已完成；4->已关闭；5->无效订单】
     public enum OrderStateEnum{
         FOR_THE_PAYMENT(0,"待付款"),

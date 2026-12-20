@@ -26,4 +26,7 @@ public interface ICartService {
     void deleteItem(Long skuId);
 
     void clearCheckedItems(Long memberId);
+
+    /** 按商品精确移除购物车项（支付成功后只清理本订单内的商品） */
+    void removeItemsBySku(Long memberId, java.util.List<Long> skuIds);
 }

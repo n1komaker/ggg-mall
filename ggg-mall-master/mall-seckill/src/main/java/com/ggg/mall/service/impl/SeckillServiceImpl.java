@@ -163,7 +163,11 @@ public class SeckillServiceImpl implements SeckillService {
      */
     @Override
     public String kill(String killId, String code, Integer num) {
-        // 1.根据killId获取当前秒杀的商品的信息  Redis中
+        // 1.校验购买数量合法性
+        if (num == null || num <= 0) {
+            return null;
+        }
+        // 2.根据killId获取当前秒杀的商品的信息  Redis中
         BoundHashOperations<String, String, String> ops = redisTemplate.boundHashOps(SeckillConstant.SKU_CHACE_PREFIX);
         String json = ops.get(killId);
         if(StringUtils.isNotBlank(json)){
@@ -178,40 +182,54 @@ public class SeckillServiceImpl implements SeckillService {
                 String randCode = dto.getRandCode();
                 Long skuId = dto.getSkuId();
                 String redisKillId = dto.getPromotionSessionId() + "_" + skuId;
-                if(randCode.equals(code) && killId.equals(redisKillId)){
-                    // 随机码校验合法
+                if(randCode != null && randCode.equals(code) && killId.equals(redisKillId)){
                     // 3.判断抢购商品数量是否合法
                     if(num <= dto.getSeckillLimit().intValue()){
-                        // 满足限购的条件
-                        // 4.判断是否满足 幂等性
-                        // 只要抢购成功我们就在Redis中 存储一条信息 userId + sessionID + skuId
+                        // 4.判断是否满足幂等性（userId + sessionId + skuId）
                         MemberVO memberVO = (MemberVO) AuthInterceptor.threadLocal.get();
+                        if (memberVO == null) return null;
                         Long id = memberVO.getId();
                         String redisKey = id + "_" + redisKillId;
                         Boolean aBoolean = redisTemplate.opsForValue()
                                 .setIfAbsent(redisKey, num.toString(), (endTime - now), TimeUnit.MILLISECONDS);
-                        if(aBoolean){
-                            // 表示数据插入成功 是第一次操作
+                        if(Boolean.TRUE.equals(aBoolean)){
                             RSemaphore semaphore = redissonClient.getSemaphore(SeckillConstant.SKU_STOCK_SEMAPHORE+randCode);
+                            boolean acquired = false;
                             try {
-                                boolean b = semaphore.tryAcquire(num, 100, TimeUnit.MILLISECONDS);
-                                if(b){
-                                    // 表示秒杀成功
+                                acquired = semaphore.tryAcquire(num, 100, TimeUnit.MILLISECONDS);
+                                if(acquired){
                                     String orderSN = UUID.randomUUID().toString().replace("-", "");
-                                    // 继续完成快速下订单操作  --> RocketMQ
-                                    SeckillOrderDto orderDto = new SeckillOrderDto() ;
+                                    // 记录秒杀单回滚元数据（TTL 45 分钟），供取消/超时关单时归还信号量与用户占位
+                                    java.util.Map<String, Object> rollbackMeta = new java.util.HashMap<>();
+                                    rollbackMeta.put("randCode", randCode);
+                                    rollbackMeta.put("num", num);
+                                    rollbackMeta.put("userKey", redisKey);
+                                    redisTemplate.opsForValue().set(
+                                            OrderConstant.SECKILL_ORDER_KEY_PREFIX + orderSN,
+                                            JSON.toJSONString(rollbackMeta),
+                                            45, TimeUnit.MINUTES);
+
+                                    SeckillOrderDto orderDto = new SeckillOrderDto();
                                     orderDto.setOrderSN(orderSN);
                                     orderDto.setSkuId(skuId);
                                     orderDto.setSeckillPrice(dto.getSeckillPrice());
                                     orderDto.setMemberId(id);
                                     orderDto.setNum(num);
                                     orderDto.setPromotionSessionId(dto.getPromotionSessionId());
-                                    // 通过RocketMQ 同步可靠发送秒杀建单消息（确保Broker落盘后再返回）
+                                    // 同步可靠发送秒杀建单消息；若 MQ 异常立即回滚信号量与占位，防止名额泄露
                                     rocketMQTemplate.syncSend(OrderConstant.ROCKETMQ_SECKILL_ORDER_TOPIC,
                                             JSON.toJSONString(orderDto));
                                     return orderSN;
+                                } else {
+                                    // 信号量不足：释放用户占位 Key，避免失败后被误判重复抢购
+                                    redisTemplate.delete(redisKey);
                                 }
-                            } catch (InterruptedException e) {
+                            } catch (Exception e) {
+                                log.error("秒杀抢购异常，执行名额回滚 killId={}, userId={}", killId, id, e);
+                                if (acquired) {
+                                    semaphore.release(num);
+                                }
+                                redisTemplate.delete(redisKey);
                                 return null;
                             }
                         }

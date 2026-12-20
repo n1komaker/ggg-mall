@@ -133,6 +133,23 @@ public class CartServiceImpl implements ICartService {
         }).filter(item -> {
             return item.isCheck();
         }).collect(Collectors.toList());
+        // 下单前以商品服务的最新价格为准，防止购物车中缓存的旧价格被用于结算（价格可信性保护）
+        BoundHashOperations<String, Object, Object> priceOps = getCartKeyOperation();
+        for (CartItem ci : list) {
+            try {
+                R r = productFeignService.info(ci.getSkuId());
+                if (r != null && r.getCode() == 0 && r.get("skuInfoJSON") != null) {
+                    SkuInfoVo vo = JSON.parseObject((String) r.get("skuInfoJSON"), SkuInfoVo.class);
+                    if (vo != null && vo.getPrice() != null && ci.getPrice() != null
+                            && vo.getPrice().compareTo(ci.getPrice()) != 0) {
+                        ci.setPrice(vo.getPrice());
+                        priceOps.put(ci.getSkuId().toString(), JSON.toJSONString(ci));
+                    }
+                }
+            } catch (Exception ignore) {
+                // 商品服务暂不可用时沿用购物车价格，不阻断结算
+            }
+        }
         return list;
     }
 
@@ -187,6 +204,20 @@ public class CartServiceImpl implements ICartService {
                     operations.delete(k);
                 }
             }
+        }
+    }
+
+    @Override
+    public void removeItemsBySku(Long memberId, List<Long> skuIds) {
+        Long uid = memberId;
+        if (uid == null) {
+            MemberVO memberVO = AuthInterceptor.threadLocal.get();
+            if (memberVO != null) uid = memberVO.getId();
+        }
+        if (uid == null || skuIds == null || skuIds.isEmpty()) return;
+        BoundHashOperations<String, Object, Object> operations = redisTemplate.boundHashOps(CartConstant.CART_PERFIX + uid);
+        for (Long skuId : skuIds) {
+            if (skuId != null) operations.delete(skuId.toString());
         }
     }
 

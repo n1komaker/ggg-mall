@@ -21,6 +21,9 @@ public interface CartFeginService {
     @PostMapping("/uncheckAllItems")
     R uncheckAllItems();
 
+    @PostMapping("/deleteItemsApi")
+    R deleteItemsApi(@RequestParam("skuIds") String skuIds, @RequestParam(value = "memberId", required = false) Long memberId);
+
     @PostMapping("/addCartApi")
     R addCartApi(@RequestParam("skuId") Long skuId, @RequestParam("num") Integer num);
 }

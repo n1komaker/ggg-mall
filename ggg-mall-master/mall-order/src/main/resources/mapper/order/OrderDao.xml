@@ -51,6 +51,14 @@
     <update id="updateOrderStatus">
         UPDATE  `oms_order` SET STATUS=#{status} WHERE order_sn = #{orderSn}
     </update>
+    <update id="updateStatusIf">
+        UPDATE `oms_order` SET status = #{toStatus}, modify_time = NOW()
+        WHERE order_sn = #{orderSn} AND status = #{fromStatus}
+    </update>
+    <update id="markPaidIf">
+        UPDATE `oms_order` SET status = #{toStatus}, payment_time = NOW(), modify_time = NOW()
+        WHERE order_sn = #{orderSn} AND status = #{fromStatus}
+    </update>
     <select id="getOrderByOrderSn" resultType="com.ggg.mall.order.entity.OrderEntity">
         SELECT * FROM oms_order WHERE order_sn = #{orderSn}
     </select>

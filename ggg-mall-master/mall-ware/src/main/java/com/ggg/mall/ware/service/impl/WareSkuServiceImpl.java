@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ggg.common.utils.PageUtils;
@@ -116,9 +117,11 @@ public class WareSkuServiceImpl extends ServiceImpl<WareSkuDao, WareSkuEntity> i
     public List<SkuHasStockDto> getSkusHasStock(List<Long> skuIds) {
         List<SkuHasStockDto> list = skuIds.stream().map(skuId -> {
             Long count = baseMapper.getSkuStock(skuId);
+            long available = count == null ? 0L : count;
             SkuHasStockDto dto = new SkuHasStockDto();
             dto.setSkuId(skuId);
-            dto.setHasStock(count > 0);
+            dto.setStock(available);
+            dto.setHasStock(available > 0);
             return dto;
         }).collect(Collectors.toList());
         return list;
@@ -135,6 +138,14 @@ public class WareSkuServiceImpl extends ServiceImpl<WareSkuDao, WareSkuEntity> i
         List<OrderItemVo> items = vo.getItems();
         if (items == null || items.isEmpty()) {
             throw new NoStockExecption(0L);
+        }
+        // 幂等保护：同一订单重复锁库存（如重试 / 重复消息）直接视为成功，避免重复占用库存
+        if (!StringUtils.isEmpty(vo.getOrderSN())) {
+            WareOrderTaskEntity exist = wareOrderTaskService.getOne(
+                    new QueryWrapper<WareOrderTaskEntity>().eq("order_sn", vo.getOrderSN()).last("LIMIT 1"));
+            if (exist != null) {
+                return true;
+            }
         }
         // 保存库存工作单（taskStatus: 1=已锁定, 2=已解锁, 3=已扣减）
         WareOrderTaskEntity task = new WareOrderTaskEntity();
@@ -155,23 +166,27 @@ public class WareSkuServiceImpl extends ServiceImpl<WareSkuDao, WareSkuEntity> i
                 int canStock = wareSkuEntity.getStock() - wareSkuEntity.getStockLocked();
                 if (canStock <= 0) continue;
                 int toLock = Math.min(remaining, canStock);
+                // 条件更新（stock - stock_locked >= toLock）保证并发下绝不超卖
                 Integer affected = this.baseMapper.lockSkuStock(skuId, wareSkuEntity.getWareId(), toLock);
                 if (affected != null && affected > 0) {
                     remaining -= toLock;
+                    // 按仓库分别记录锁定明细，后续解锁 / 扣减原路返还，杜绝跨仓拆分后的库存泄露
+                    WareOrderTaskDetailEntity detail = new WareOrderTaskDetailEntity();
+                    detail.setTaskId(task.getId());
+                    detail.setSkuId(skuId);
+                    detail.setSkuName(item.getTitle());
+                    detail.setSkuNum(toLock);
+                    detail.setWareId(wareSkuEntity.getWareId());
+                    wareOrderTaskDetailService.save(detail);
                 }
                 if (remaining <= 0) {
                     break;
                 }
             }
             if (remaining > 0) {
+                // 抛出异常触发整体事务回滚：已锁定的部分库存与工作单一并撤销
                 throw new NoStockExecption(skuId);
             }
-            WareOrderTaskDetailEntity detail = new WareOrderTaskDetailEntity();
-            detail.setTaskId(task.getId());
-            detail.setSkuId(skuId);
-            detail.setSkuName(item.getTitle());
-            detail.setSkuNum(count);
-            wareOrderTaskDetailService.save(detail);
         }
         return true;
     }
@@ -181,15 +196,22 @@ public class WareSkuServiceImpl extends ServiceImpl<WareSkuDao, WareSkuEntity> i
     public void unlockOrderStock(String orderSn) {
         if (StringUtils.isEmpty(orderSn)) return;
         WareOrderTaskEntity task = wareOrderTaskService.getOne(
-                new QueryWrapper<WareOrderTaskEntity>().eq("order_sn", orderSn).eq("task_status", 1));
+                new QueryWrapper<WareOrderTaskEntity>().eq("order_sn", orderSn).eq("task_status", 1).last("LIMIT 1"));
         if (task == null) return;
+        // CAS 抢占工作单：并发重复解锁（超时关单 / 手动取消 / 消息重投）只有一个线程能执行
+        boolean claimed = wareOrderTaskService.update(new UpdateWrapper<WareOrderTaskEntity>()
+                .set("task_status", 2).eq("id", task.getId()).eq("task_status", 1));
+        if (!claimed) return;
         List<WareOrderTaskDetailEntity> details = wareOrderTaskDetailService.list(
                 new QueryWrapper<WareOrderTaskDetailEntity>().eq("task_id", task.getId()));
         for (WareOrderTaskDetailEntity d : details) {
-            this.baseMapper.unlockSkuStock(d.getSkuId(), d.getSkuNum());
+            if (d.getWareId() != null) {
+                this.baseMapper.unlockSkuStockExact(d.getSkuId(), d.getWareId(), d.getSkuNum());
+            } else {
+                // 兼容旧版本无仓库信息的历史工作单
+                this.baseMapper.unlockSkuStock(d.getSkuId(), d.getSkuNum());
+            }
         }
-        task.setTaskStatus(2);
-        wareOrderTaskService.updateById(task);
     }
 
     @Transactional
@@ -197,15 +219,20 @@ public class WareSkuServiceImpl extends ServiceImpl<WareSkuDao, WareSkuEntity> i
     public void deductOrderStock(String orderSn) {
         if (StringUtils.isEmpty(orderSn)) return;
         WareOrderTaskEntity task = wareOrderTaskService.getOne(
-                new QueryWrapper<WareOrderTaskEntity>().eq("order_sn", orderSn).eq("task_status", 1));
+                new QueryWrapper<WareOrderTaskEntity>().eq("order_sn", orderSn).eq("task_status", 1).last("LIMIT 1"));
         if (task == null) return;
+        boolean claimed = wareOrderTaskService.update(new UpdateWrapper<WareOrderTaskEntity>()
+                .set("task_status", 3).eq("id", task.getId()).eq("task_status", 1));
+        if (!claimed) return;
         List<WareOrderTaskDetailEntity> details = wareOrderTaskDetailService.list(
                 new QueryWrapper<WareOrderTaskDetailEntity>().eq("task_id", task.getId()));
         for (WareOrderTaskDetailEntity d : details) {
-            this.baseMapper.deductSkuStock(d.getSkuId(), d.getSkuNum());
+            if (d.getWareId() != null) {
+                this.baseMapper.deductSkuStockExact(d.getSkuId(), d.getWareId(), d.getSkuNum());
+            } else {
+                this.baseMapper.deductSkuStock(d.getSkuId(), d.getSkuNum());
+            }
         }
-        task.setTaskStatus(3);
-        wareOrderTaskService.updateById(task);
     }
 
     @Data
