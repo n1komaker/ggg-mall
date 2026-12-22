@@ -400,24 +400,6 @@
     </div>
 </div>
 
-<!--当前分类面包屑-->
-<div class="JD_ipone">
-    <div class="JD_ipone_bar">
-        <div class="JD_ipone_one a">
-            <a href="http://mall.ggg.com/">全部结果</a>
-        </div>
-        <i>&gt;</i>
-        <div class="JD_ipone_one b">
-            <a href="http://search.ggg.com/list.html" class="qqq"
-               th:text="${param.keyword != null && !#strings.isEmpty(param.keyword[0]) ? param.keyword[0] : (param.catalog3Id != null && !#lists.isEmpty(result.catalogs) ? result.catalogs[0].catalogName : '全部商品')}">全部商品</a>
-        </div>
-        <i th:if="${param.catalog3Id != null && !#lists.isEmpty(result.catalogs)}">&gt;</i>
-        <div class="JD_ipone_one c" th:if="${param.catalog3Id != null && !#lists.isEmpty(result.catalogs)}">
-            <a href="javascript:void(0)" class="qqq" th:text="${result.catalogs[0].catalogName}">当前分类</a>
-        </div>
-    </div>
-</div>
-
 <!--商品筛选和排序-->
 <div class="JD_banner w">
     <div class="JD_nav">
@@ -682,12 +664,6 @@
         $(this).parents('ul').prev().find('img').prop('src',a);
         $(this).parents('ul').siblings('.tab_JE').find('a').eq(index).css('display','block').siblings('a').css('display','none');
         $(this).parents('ul').siblings('.tab_R').find('span').eq(index).css('display','block').siblings('span').css('display','none')
-    });
-
-    $(".JD_ipone_one").hover(function(){
-        $(this).children("div").css({display:"block"})
-    },function(){
-        $(this).children("div").css({display:"none"})
     });
 
     $("#tab>li").click(function() {
