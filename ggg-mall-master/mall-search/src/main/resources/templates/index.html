@@ -11,6 +11,76 @@
     <!--<script src="/static/search/js/jquery-3.2.1.min.js"></script>-->
     <script src="/static/search/js/jquery-1.12.4.js"></script>
     <title>商品搜索 - g商城</title>
+    <style>
+        /* 多选筛选选中态与已选条件条 */
+        .JD_nav_logo .sl_value_logo ul li a.filter-selected {
+            border: 2px solid #e1251b !important;
+            background: #fff5f5 !important;
+            position: relative;
+        }
+        .JD_nav_logo .sl_value_logo ul li a.filter-selected::after {
+            content: "✓";
+            position: absolute;
+            right: 2px;
+            top: 2px;
+            width: 16px;
+            height: 16px;
+            line-height: 16px;
+            text-align: center;
+            border-radius: 50%;
+            background: #e1251b;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            z-index: 5;
+        }
+        .JD_pre .sl_value ul li a.filter-selected {
+            color: #e1251b !important;
+            font-weight: 700 !important;
+            background: #fff1f0 !important;
+            border: 1px solid #e1251b !important;
+            border-radius: 4px;
+            padding: 2px 8px !important;
+        }
+        .JD_pre .sl_value ul li a.filter-selected::before {
+            content: "✓ ";
+            font-weight: 800;
+        }
+        .active-filter-bar {
+            display: none;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 14px;
+            background: #fafbfc;
+            border-bottom: 1px solid #eceef2;
+            font-size: 12px;
+        }
+        .active-filter-bar .af-label { color: #666; font-weight: 600; }
+        .af-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #fff1f0;
+            border: 1px solid #ffccc7;
+            color: #e1251b;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .15s;
+        }
+        .af-chip:hover { background: #e1251b; color: #fff; border-color: #e1251b; }
+        .af-clear {
+            margin-left: auto;
+            color: #666;
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .af-clear:hover { color: #e1251b; background: #fff1f0; }
+        .rig_tab.is-loading { opacity: 0.45; transition: opacity .15s ease; pointer-events: none; }
+    </style>
 </head>
 <body class="ggg-search">
 <!--头部-->
@@ -354,9 +424,10 @@
         <div class="JD_selector">
             <!--当前分类商品筛选-->
             <div class="title">
-                <h3><b th:text="${param.catalog3Id != null && !#lists.isEmpty(result.catalogs) ? result.catalogs[0].catalogName : (param.keyword != null && !#strings.isEmpty(param.keyword[0]) ? param.keyword[0] : '全部')}">全部</b><em>商品筛选</em></h3>
+                <h3><b th:text="${param.catalog3Id != null && !#lists.isEmpty(result.catalogs) ? result.catalogs[0].catalogName : (param.keyword != null && !#strings.isEmpty(param.keyword[0]) ? param.keyword[0] : '全部')}">全部</b><em>商品筛选（支持多选）</em></h3>
                 <div class="st-ext">共&nbsp;<span th:text="${result.total}">0</span>个商品 </div>
             </div>
+            <div class="active-filter-bar" id="activeFilterBar"></div>
             <div class="JD_nav_logo">
                 <!--品牌-->
                 <div class="JD_nav_wrap">
@@ -367,7 +438,10 @@
                         <div class="sl_value_logo">
                             <ul>
                                 <li th:each="brand: ${result.brands}">
-                                    <a th:href="${'javascript:searchProduct(&quot;brandId&quot;,'+brand.brandId+')'}">
+                                    <a href="javascript:void(0);"
+                                       class="js-filter-opt"
+                                       data-filter-type="brandId"
+                                       th:attr="data-filter-val=${brand.brandId},data-filter-label=${'品牌: ' + brand.brandName}">
                                         <img th:src="${brand.brandImg}" alt="">
                                         <div th:text="${brand.brandName}">
                                             华为(HUAWEI)
@@ -378,18 +452,6 @@
                             </ul>
                         </div>
                     </div>
-                    <div class="sl_ext">
-                        <a href="http://search.ggg.com/list.html?keyword=%E6%9B%B4%E5%A4%9A">
-                            更多
-                            <i style='background: url("/static/search/image/search.ele.png")no-repeat 3px 7px'></i>
-                            <b style='background: url("/static/search/image/search.ele.png")no-repeat 3px -44px'></b>
-                        </a>
-                        <a href="http://search.ggg.com/list.html?keyword=%E5%A4%9A%E9%80%89%0A%20%20%20%20%20%20%20">
-                            多选
-                            <i>+</i>
-                            <span>+</span>
-                        </a>
-                    </div>
                 </div>
                 <!--类别-->
                 <div class="JD_pre">
@@ -399,7 +461,10 @@
                     <div class="sl_value">
                         <ul>
                             <li th:each="catalog:${result.catalogs}">
-                                <a th:href="${'javascript:searchProduct(&quot;catalog3Id&quot;,'+catalog.catalogId+')'}"
+                                <a href="javascript:void(0);"
+                                   class="js-filter-opt"
+                                   data-filter-type="catalog3Id"
+                                   th:attr="data-filter-val=${catalog.catalogId},data-filter-label=${'类别: ' + catalog.catalogName}"
                                    th:text="${catalog.catalogName}">
                                     0-499
                                 </a>
@@ -416,7 +481,10 @@
                     <div class="sl_value">
                         <ul>
                             <li th:each="val : ${attr.attrValue}">
-                                <a th:href="${'javascript:searchProduct(&quot;attrs&quot;,&quot;'+attr.attrId+ '_'+val+'&quot;)'}"
+                                <a href="javascript:void(0);"
+                                   class="js-filter-opt"
+                                   data-filter-type="attrs"
+                                   th:attr="data-filter-val=${attr.attrId + '_' + val},data-filter-label=${attr.attrName + ': ' + val}"
                                    th:text="${val}">0-安卓（Android）</a>
                             </li>
                         </ul>
@@ -487,21 +555,6 @@
                                th:classappend="${#strings.startsWith(pSort,'skuId_') or (#strings.isEmpty(pSort) and pKw == '上架时间') ? 'sort_active' : ''}">
                                 上架时间<span th:if="${#strings.startsWith(pSort,'skuId_')}" th:text="${#strings.endsWith(pSort,'_asc') ? ' ↑' : ' ↓'}"></span>
                             </a>
-                            <!-- skuPrice=3000_5000 -->
-                            <input id="skuPriceFrom" th:value="${#strings.isEmpty(priceRange)?'':#strings.substringBefore(priceRange,'_')}"
-                                   style="margin-left: 40px;" type="number">
-                            -
-                            <input id="skuPriceTo" th:value="${#strings.isEmpty(priceRange)?'':#strings.substringAfter(priceRange,'_')}"
-                                   type="number">
-                            <input type="button"
-                                   id="skuPriceSearchBtn" value="查询">
-                        </div>
-                        <div class="filter_top_right">
-                            <span class="fp-text">
-                               <b th:text="${result.pageNum}">1</b><em>/</em><i th:text="${result.totalPages}">1</i>
-                           </span>
-                            <a href="javascript:void(0);" class="prev page_cls" th:attr="pn=${result.pageNum > 1 ? result.pageNum - 1 : 1}">&lt;</a>
-                            <a href="javascript:void(0);" class="next page_cls" th:attr="pn=${result.pageNum < result.totalPages ? result.pageNum + 1 : result.totalPages}">&gt;</a>
                         </div>
                     </div>
                     <div class="filter_bottom">
@@ -622,20 +675,6 @@
 </footer>
 
 <script>
-    $(".sl_ext a:nth-child(1)").hover(function(){
-        $(this).children("b").stop(true).animate({top:"3px"},50);
-        $(this).children("i").stop(true).animate({top:"-23px"},50)
-    },function(){
-        $(this).children("b").stop(true).animate({top:"24px"},50);
-        $(this).children("i").stop(true).animate({top:"3px"},50)
-    });
-    $(".sl_ext a:nth-child(2)").hover(function(){
-        $(this).children("span").stop(true).animate({top:"-1px"},100);
-        $(this).children("i").stop(true).animate({top:"-14px"},100).css({display:"none"})
-    },function(){
-        $(this).children("span").stop(true).animate({top:"14px"},100);
-        $(this).children("i").stop(true).animate({top:"-1px"},100).css({display:"block"})
-    });
     $('.tab_im img').hover(function(){
         var a=$(this).prop('src');
         var index=$(this).parents('li').index();
@@ -736,31 +775,141 @@
         $(this).css("color","#727272")
     })
 
-    function searchProduct(name,value){
+    var searchReqSeq = 0;
+
+    function syncFilterSelectionUI() {
         var url = new URL(window.location.href);
-        if (name === "attrs") {
-            var existing = url.searchParams.getAll("attrs");
-            if (existing.indexOf(String(value)) === -1) {
-                url.searchParams.append("attrs", String(value));
+        var selectedMap = {
+            brandId: url.searchParams.getAll("brandId"),
+            catalog3Id: url.searchParams.getAll("catalog3Id"),
+            attrs: url.searchParams.getAll("attrs")
+        };
+        var chips = [];
+        $(".js-filter-opt").each(function() {
+            var $a = $(this);
+            var type = $a.attr("data-filter-type");
+            var val = String($a.attr("data-filter-val") || "");
+            var list = selectedMap[type] || [];
+            var isSel = list.indexOf(val) !== -1;
+            $a.toggleClass("filter-selected", isSel);
+            if (isSel) {
+                chips.push({
+                    type: type,
+                    val: val,
+                    label: $a.attr("data-filter-label") || val
+                });
             }
+        });
+        var $bar = $("#activeFilterBar");
+        if (chips.length > 0) {
+            $bar.empty().append('<span class="af-label">已选条件：</span>');
+            $.each(chips, function(_, c) {
+                $('<span class="af-chip"></span>')
+                    .text(c.label + " ×")
+                    .attr("data-filter-type", c.type)
+                    .attr("data-filter-val", c.val)
+                    .appendTo($bar);
+            });
+            $('<span class="af-clear" id="clearAllFiltersBtn">清空筛选</span>').appendTo($bar);
+            $bar.css("display", "flex");
         } else {
-            if (name === "catalog3Id") {
-                url.searchParams.delete("brandId");
-                url.searchParams.delete("attrs");
+            $bar.empty().hide();
+        }
+    }
+
+    function ajaxReloadSearch(nextUrl, refreshFacets, skipPush) {
+        var reqId = ++searchReqSeq;
+        if (!skipPush && window.history && window.history.pushState) {
+            window.history.pushState({ url: nextUrl }, "", nextUrl);
+        }
+        syncFilterSelectionUI();
+        $(".rig_tab").addClass("is-loading");
+        fetch(nextUrl, { credentials: "same-origin" })
+            .then(function(resp) { return resp.text(); })
+            .then(function(html) {
+                if (reqId !== searchReqSeq) return;
+                var doc = new DOMParser().parseFromString(html, "text/html");
+                var swapPairs = [
+                    ".st-ext",
+                    ".filter_top_left",
+                    ".rig_tab",
+                    ".filter_page",
+                    ".JD_con_left"
+                ];
+                if (refreshFacets) swapPairs.push(".JD_nav_logo");
+                swapPairs.forEach(function(sel) {
+                    var newEl = doc.querySelector(sel);
+                    var curEl = document.querySelector(sel);
+                    if (newEl && curEl) {
+                        curEl.innerHTML = newEl.innerHTML;
+                    }
+                });
+                var newTemai = doc.querySelector(".JD_temai");
+                var curTemai = document.querySelector(".JD_temai");
+                if (newTemai && curTemai) {
+                    curTemai.innerHTML = newTemai.innerHTML;
+                    curTemai.style.display = "";
+                } else if (!newTemai && curTemai) {
+                    curTemai.style.display = "none";
+                }
+                $(".rig_tab").removeClass("is-loading");
+                syncFilterSelectionUI();
+            })
+            .catch(function() {
+                $(".rig_tab").removeClass("is-loading");
+                window.location.href = nextUrl;
+            });
+    }
+
+    function toggleFilterParam(name, value) {
+        var url = new URL(window.location.href);
+        var valStr = String(value);
+        var existing = url.searchParams.getAll(name);
+        url.searchParams.delete(name);
+        var found = false;
+        existing.forEach(function(v) {
+            if (v === valStr) {
+                found = true;
+            } else {
+                url.searchParams.append(name, v);
             }
-            url.searchParams.set(name, String(value));
+        });
+        if (!found) {
+            url.searchParams.append(name, valStr);
         }
         url.searchParams.set("pageNum", "1");
-        window.location.href = url.toString();
+        ajaxReloadSearch(url.toString(), false, false);
     }
+
+    function searchProduct(name, value) {
+        toggleFilterParam(name, value);
+    }
+
+    $(document).on("click", ".js-filter-opt", function(e) {
+        e.preventDefault();
+        toggleFilterParam($(this).attr("data-filter-type"), $(this).attr("data-filter-val"));
+        return false;
+    });
+
+    $(document).on("click", ".af-chip", function() {
+        toggleFilterParam($(this).attr("data-filter-type"), $(this).attr("data-filter-val"));
+    });
+
+    $(document).on("click", "#clearAllFiltersBtn", function() {
+        var url = new URL(window.location.href);
+        url.searchParams.delete("brandId");
+        url.searchParams.delete("catalog3Id");
+        url.searchParams.delete("attrs");
+        url.searchParams.set("pageNum", "1");
+        ajaxReloadSearch(url.toString(), false, false);
+    });
 
     function searchByKeyword(){
         var kw = $.trim($("#keyword_input").val());
-        if (kw) {
-            location.href = "http://search.ggg.com/list.html?keyword=" + encodeURIComponent(kw);
-        } else {
-            location.href = "http://search.ggg.com/list.html";
-        }
+        var nextUrl = kw
+            ? ("http://search.ggg.com/list.html?keyword=" + encodeURIComponent(kw))
+            : "http://search.ggg.com/list.html";
+        ajaxReloadSearch(nextUrl, true, false);
     }
 
     function goToPage(pn){
@@ -770,35 +919,27 @@
         if (target > total) target = total;
         var url = new URL(window.location.href);
         url.searchParams.set("pageNum", String(target));
-        window.location.href = url.toString();
+        ajaxReloadSearch(url.toString(), false, false);
     }
 
-    $(".page_cls").click(function(){
+    $(document).on("click", ".page_cls", function(){
         goToPage($(this).attr("pn"));
         return false;
     });
 
-    $("#jumpPageBtn").click(function(){
+    $(document).on("click", "#jumpPageBtn", function(){
         goToPage($("#jumpPageInput").val());
         return false;
     });
 
-    $("#jumpPageInput").keydown(function(e){
+    $(document).on("keydown", "#jumpPageInput", function(e){
         if (e.key === "Enter" || e.keyCode === 13) {
             goToPage($(this).val());
             return false;
         }
     });
 
-    function replaceParamVal(url,paramName,replaceVal){
-        var oUrl = url.toString();
-        var re = eval('/('+paramName+'=)([^&]*)/gi');
-        var nUrl = oUrl.replace(re,paramName + "=" + replaceVal);
-        return nUrl;
-
-    }
-
-    $(".sort_a").click(function(){
+    $(document).on("click", ".sort_a", function(){
         var field = $(this).attr("data-sort");
         var url = new URL(window.location.href);
         var curSort = url.searchParams.get("sort") || "";
@@ -810,56 +951,31 @@
         } else if (field === "skuPrice") {
             nextDir = "asc";
         }
-        // 清理旧的错误 keyword 排序值
         var kw = url.searchParams.get("keyword");
         if (kw === "综合排序" || kw === "销量" || kw === "价格" || kw === "评论分" || kw === "上架时间") {
             url.searchParams.delete("keyword");
         }
         url.searchParams.set("sort", field + "_" + nextDir);
         url.searchParams.set("pageNum", "1");
-        window.location.href = url.toString();
+        ajaxReloadSearch(url.toString(), false, false);
         return false;
     });
 
-    $("#skuPriceSearchBtn").click(function(){
-        var from = $("#skuPriceFrom").val();
-        var to = $("#skuPriceTo").val();
-        // 200_300
-        var msg = from + "_" + to;
-        var href = location.href;
-        if(href.indexOf("?") != -1){
-            //href = location.href +  "&pageNum=" + pn;
-            if(href.indexOf("skuPrice") != -1){
-                // 说明有pageNum
-                location.href = replaceParamVal(href,"skuPrice",msg);
-            }else{
-                location.href = href + "&skuPrice=" + msg;
-            }
-        }else{
-            location.href = location.href +  "?skuPrice=" + msg;
-        }
+    $(document).on("change", "#showHasStock", function(){
+        var url = new URL(window.location.href);
+        url.searchParams.set("hasStock", $(this).prop("checked") ? "1" : "0");
+        url.searchParams.set("pageNum", "1");
+        ajaxReloadSearch(url.toString(), false, false);
+        return false;
     });
 
-    $("#showHasStock").change(function(){
-        var hasStock = 0
-        if($(this).prop("checked")){
-            // 表示选中  查询有货的商品
-            hasStock = 1;
-        }
-        var href = location.href;
-        if(href.indexOf("?") != -1){
-            if(href.indexOf("hasStock") != -1){
-                // 说明有pageNum
-                location.href = replaceParamVal(href,"hasStock",hasStock);
-            }else{
-                location.href = href + "&hasStock=" + hasStock;
-            }
-        }else{
-            location.href = location.href +  "?hasStock=" + hasStock;
-        }
+    window.addEventListener("popstate", function() {
+        ajaxReloadSearch(window.location.href, false, true);
+    });
 
-        return false;
-    })
+    $(function() {
+        syncFilterSelectionUI();
+    });
 
 </script>
 </body>

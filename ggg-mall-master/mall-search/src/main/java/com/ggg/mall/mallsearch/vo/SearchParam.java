@@ -11,7 +11,7 @@ import java.util.List;
 public class SearchParam {
 
     private String keyword; // 页面传递的查询全文匹配的关键字
-    private Long catalog3Id;// 需要根据分类查询的编号
+    private List<Long> catalog3Id;// 需要根据分类查询的编号，支持多选
 
     /**
      * sort=salaCount_asc/desc

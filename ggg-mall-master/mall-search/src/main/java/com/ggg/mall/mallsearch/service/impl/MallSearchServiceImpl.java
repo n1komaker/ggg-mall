@@ -40,7 +40,11 @@ import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -109,9 +113,9 @@ public class MallSearchServiceImpl implements MallSearchService {
                 }
             }
         }
-        // 1.2 类别的检索条件
-        if(param.getCatalog3Id() != null){
-            boolQuery.filter(QueryBuilders.termQuery("catalogId",param.getCatalog3Id()));
+        // 1.2 类别的检索条件（支持多选 OR 过滤）
+        if(param.getCatalog3Id() != null && !param.getCatalog3Id().isEmpty()){
+            boolQuery.filter(QueryBuilders.termsQuery("catalogId", param.getCatalog3Id()));
         }
         // 1.3 品牌的检索条件
         if(param.getBrandId() != null && param.getBrandId().size() > 0){
@@ -142,20 +146,26 @@ public class MallSearchServiceImpl implements MallSearchService {
             }
             boolQuery.filter(skuPrice);
         }
-        // 1.6 属性的检索条件 attrs=20_8英寸:10英寸&attrs=19_64GB:32GB
-        if(param.getAttrs() != null && param.getAttrs().size() > 0){
+        // 1.6 属性的检索条件：按 attrId 分组，同属性多选为 OR，跨属性为 AND（兼容 attrs=1_A&attrs=1_B 与 attrs=1_A:B）
+        if(param.getAttrs() != null && !param.getAttrs().isEmpty()){
+            Map<String, Set<String>> groupedAttrs = new LinkedHashMap<>();
             for (String attrStr : param.getAttrs()) {
+                if (StringUtils.isEmpty(attrStr)) continue;
+                int sepIdx = attrStr.indexOf('_');
+                if (sepIdx <= 0 || sepIdx >= attrStr.length() - 1) continue;
+                String attrId = attrStr.substring(0, sepIdx).trim();
+                String rawVals = attrStr.substring(sepIdx + 1);
+                Set<String> valSet = groupedAttrs.computeIfAbsent(attrId, k -> new LinkedHashSet<>());
+                for (String v : rawVals.split(":")) {
+                    String tv = v.trim();
+                    if (!tv.isEmpty()) valSet.add(tv);
+                }
+            }
+            for (Map.Entry<String, Set<String>> entry : groupedAttrs.entrySet()) {
+                if (entry.getValue().isEmpty()) continue;
                 BoolQueryBuilder boolNestedQuery = QueryBuilders.boolQuery();
-                // attrs=19_64GB:32GB 我们首先需要根据 _ 做分割
-                String[] attrStrArray = attrStr.split("_");
-                // 属性的编号
-                String attrId = attrStrArray[0];
-                // 64GB:32GB  获取属性的值
-                String[] values = attrStrArray[1].split(":");
-                // 拼接组合条件
-                boolNestedQuery.must(QueryBuilders.termQuery("attrs.attrId",attrId));
-                boolNestedQuery.must(QueryBuilders.termsQuery("attrs.attrValue",values));
-
+                boolNestedQuery.must(QueryBuilders.termQuery("attrs.attrId", entry.getKey()));
+                boolNestedQuery.must(QueryBuilders.termsQuery("attrs.attrValue", entry.getValue()));
                 NestedQueryBuilder nestedQuery = QueryBuilders.nestedQuery("attrs", boolNestedQuery, ScoreMode.None);
                 boolQuery.filter(nestedQuery);
             }
